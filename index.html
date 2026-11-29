@@ -11,7 +11,10 @@ window.addEventListener('unhandledrejection',function(e){bootLog('오류',String
 window.addEventListener('load',function(){bootLog('load')});
 var hiddenAt=0;
 document.addEventListener('visibilitychange',function(){
- if(document.hidden){hiddenAt=Date.now();bootLog('숨김');return}
+ if(document.hidden){hiddenAt=Date.now();bootLog('숨김');
+  /* 설치 앱: 뒤로 가면 창을 닫아, 크롬이 얼린 화면을 남기지 않게 함(다시 열 때 시작 화면 멈춤 방지) */
+  if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches){try{if(window.save)window.save()}catch(e){}bootLog('창 닫기');setTimeout(function(){if(document.hidden)window.close()},50)}
+  return}
  bootLog('보임');
  /* 크롬이 살려 둔 화면을 다시 보여줄 때 새 그림을 강제로 그려 시작 화면이 걷히게 함 */
  requestAnimationFrame(function(){document.documentElement.style.outline=document.documentElement.style.outline?'':'0 solid transparent';requestAnimationFrame(function(){bootLog('다시 그림')})});
@@ -1035,10 +1038,10 @@ $('demoParty').addEventListener('click',()=>{closePanel();party()});
 
 let cloud=false;
 function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 기기(2곳)에 저장 중이에요. 기기를 바꿔도 기록이 이어져요.':'이 기기 안 2곳에 겹쳐서 저장 중이에요. 브라우저 데이터를 지우면 함께 지워질 수 있으니 가끔 백업해 주세요.'}
-render();setMode();bootLog('화면 준비');
+render();setMode();bootLog('화면 준비');window.save=save;
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261129-175004';
+const APP_VERSION='20261129-175437';
 let swReg=null;
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
 /* 새 버전이 있으면: 크롬에 저장된 옛 화면을 새것으로 바꿔 두고,
@@ -1053,10 +1056,8 @@ async function checkUpdate(){
   if(!ok)return; // 서버에 아직 반영 전: 다음에 다시 확인
   updReady=j.v;bootLog('새 버전 준비',j.v);
   try{if(swReg)await swReg.update()}catch(e){}
-  if(document.hidden){bootLog('숨김 중 새로 불러옴');location.reload()}
-  else toast('새 버전 준비 완료! 다음에 열면 바뀌어요');
+  if(!document.hidden)toast('새 버전 준비 완료! 다음에 열면 바뀌어요');
  }catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&updReady&&!$('stage').classList.contains('on')){bootLog('숨김 중 새로 불러옴');location.reload()}});
 checkUpdate();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 (async()=>{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
