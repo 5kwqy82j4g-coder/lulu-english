@@ -1038,7 +1038,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261129-174358';
+const APP_VERSION='20261129-175004';
 let swReg=null;
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
 /* 새 버전이 있으면: 크롬에 저장된 옛 화면을 새것으로 바꿔 두고,
