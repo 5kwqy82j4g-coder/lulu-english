@@ -1021,7 +1021,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261129-171235';
+const APP_VERSION='20261129-171629';
 let swReg=null;
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
 async function checkUpdate(){
@@ -1031,10 +1031,12 @@ async function checkUpdate(){
   let tried=null;try{tried=sessionStorage.getItem('lulu-upd')}catch(e){}
   if(tried===j.v)return;
   if($('stage').classList.contains('on')||$('party').classList.contains('on')||$('pPanel').classList.contains('on')){pendingUpd=true;return}
+  const pr=await fetch(location.pathname+'?v='+encodeURIComponent(j.v),{cache:'no-store'});if(!pr.ok)return;const html=await pr.text();
+  if(html.indexOf("APP_VERSION='"+j.v+"'")<0)return; // 서버에 새 화면이 아직 안 올라옴: 다음에 다시 확인
   try{sessionStorage.setItem('lulu-upd',j.v)}catch(e){}
   $('upd').classList.add('on');save();
   try{if(swReg)await swReg.update()}catch(e){}
-  setTimeout(()=>location.reload(),1200)
+  setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(j.v)),1200)
  }catch(e){}}
 let pendingUpd=false;
 checkUpdate();
