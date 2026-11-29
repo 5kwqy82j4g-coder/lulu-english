@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>채원이를 위한 Lulu와 영어 놀이</title>
+<title>Lulu와 영어 놀이</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#cfeeff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -171,7 +171,7 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
 <body>
 <div class="wrap">
 <header>
-  <div><h1>채원이를 위한 Lulu와 영어 놀이</h1><div class="date" id="date"></div><div class="weekinfo" id="weekInfo"></div></div>
+  <div><h1 id="appTitle">Lulu와 영어 놀이</h1><div class="date" id="date"></div><div class="weekinfo" id="weekInfo"></div></div>
   <div class="chips">
     <div class="chip" title="연속 일수"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff8a3d"/><path d="M12 13c1 1.5 3 2.5 3 4.5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3 .3 1 .8 1.5 1.5 1.5z" fill="#ffc23a"/></svg><span id="cStreak">0</span>일 연속</div>
     <div class="chip" title="목소리 별"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="#ff6f9f"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="#ff6f9f" stroke-width="2.2" fill="none"/></svg><span id="cVoice">0</span>개</div>
@@ -215,8 +215,11 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
 <div id="pGate" class="modal" role="dialog" aria-modal="true" aria-labelledby="gT"><div class="pc"><h3 id="gT" style="font-size:26px;color:var(--ink);font-family:Jua;font-weight:400">부모님 확인</h3><p>아래 문제의 답을 입력해 주세요</p><p class="en" id="gQ" style="font-size:34px"></p><input id="gA" inputmode="numeric" autocomplete="off" aria-label="답"><p id="gErr" style="color:var(--pink);min-height:1.5em"></p><div class="row"><button class="btn" id="gOk">확인</button><button class="btn alt" id="gNo">닫기</button></div></div></div>
 <div id="pPanel" class="modal" role="dialog" aria-modal="true" aria-labelledby="ppT"><div class="pc pp">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 id="ppT">부모님 메뉴</h3><button class="x" id="ppX" aria-label="닫기">✕</button></div>
+  <h4>아이 이름</h4>
+  <p>이름을 넣으면 제목과 안내 문구에 나와요. 이름은 이 태블릿에만 저장돼요.</p>
+  <input id="kidName" maxlength="8" placeholder="예: 지우" style="font:inherit;font-size:18px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);width:160px"> <button class="pbtn" id="kidSave">저장</button>
   <h4>오늘의 한마디 확인</h4>
-  <p>채원이가 가족에게 이 문장을 영어로 말했으면 눌러 주세요. 목소리 별 3개와 축하 화면이 나와요.</p>
+  <p>아이가 가족에게 이 문장을 영어로 말했으면 눌러 주세요. 목소리 별 3개와 축하 화면이 나와요.</p>
   <p class="en" id="ppFam" style="font-size:22px;color:var(--ink)"></p>
   <button class="pbtn" id="famOk">잘 말했어요! (목소리 별 +3)</button>
   <h4>기록 저장</h4>
@@ -253,6 +256,12 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
 
 <script>
 {
+let kidName='';try{kidName=(localStorage.getItem('lulu-name')||'').trim().slice(0,8)}catch(e){}
+const KID={};
+function setKid(n){kidName=n;const last=n?n.charCodeAt(n.length-1):0;const bat=last>=0xAC00&&last<=0xD7A3&&(last-0xAC00)%28!==0;
+ const call=n?(bat?n+'이':n):'';KID.turn=n?call+' 차례!':'내 차례!';KID.ga=n?call+'가':'내가';KID.teacher=n?`고마워요, ${n} 선생님!`:'고마워요, 선생님!';
+ const t=n?`${call}를 위한 Lulu와 영어 놀이`:'Lulu와 영어 놀이';document.title=t;const h=document.getElementById('appTitle');if(h)h.textContent=t}
+setKid(kidName);
 const MISSIONS=[
  {id:'review',t:'어제 복습',s:'Warm-up · 먼저 해요!',ic:'<path d="M4 12a8 8 0 1 0 3-6.2" stroke="#ff6f9f" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M3 3v5h5" stroke="#ff6f9f" stroke-width="2.4" fill="none" stroke-linecap="round"/>'},
  {id:'words',t:'오늘의 단어 10개',s:'Words · 카드 보기',ic:'<rect x="4" y="4" width="16" height="16" rx="3" fill="#ffc23a"/><path d="M8 15l2.5-7 2.5 7M9 12.5h3" stroke="#fff" stroke-width="1.8" fill="none"/><circle cx="16" cy="14" r="1.8" fill="#ff6f9f"/>'},
@@ -797,17 +806,17 @@ function actSpeak(){const w=W(),lv=w.lv,rate=RATE[lv];const words=shuffle(w.word
   const did=$('did');did.disabled=true;const my=runId;
   $('hint').onclick=()=>{quiet();say(right?`Yes! ${x}!`:`No! ${x}!`,'lulu',rate)};
   await say(`Hmm... ${guess}?`,'bobo',rate);if(my!==runId)return;
-  $('tip').textContent='채원이 차례! 크게 말해 줘요';$('tip').classList.add('pulse');$('cd').textContent=lv<2?(right?'Yes! ___!':'No! ___!'):'';speakGate(did,1500);
+  $('tip').textContent=KID.turn+' 크게 말해 줘요';$('tip').classList.add('pulse');$('cd').textContent=lv<2?(right?'Yes! ___!':'No! ___!'):'';speakGate(did,1500);
   did.onclick=async()=>{did.disabled=true;quiet();chime(false);addVoice(1);const my2=runId;
-   $('bq').textContent=right?"Yay! I'm right!":`Oh! ${x}!`;$('tip').classList.remove('pulse');$('tip').textContent=right?'보보가 맞혔대요!':'고마워요, 채원 선생님!';$('cd').textContent='';
+   $('bq').textContent=right?"Yay! I'm right!":`Oh! ${x}!`;$('tip').classList.remove('pulse');$('tip').textContent=right?'보보가 맞혔대요!':KID.teacher;$('cd').textContent='';
    await say(right?"Yay! I'm right! Thank you!":`Oh! ${x}! Thank you, teacher!`,'bobo',rate);if(my2!==runId)return;await wait(500);if(my2!==runId)return;i++;teach()}};
  const roleIntro=()=>{const L=w.review?w.lessons[seeded([0,1,2,3,4],w.i)[0]]:w;const lines=L.story.filter(l=>!l.ask);
   $('stTitle').textContent='말하기 놀이 · 역할극';
-  sb.innerHTML=`<div class="scene" style="max-width:520px">${scene({who:'lulu'})}</div><div class="sub">이번엔 채원이가 루루예요!</div><div class="subk">루루 대사가 나오면 채원이가 크게 말해요. 친구들이 대답해 줄 거예요.</div><div class="subk en">${L.title}</div><div class="row"><button class="btn" id="go">${SPK}역할극 시작</button></div>`;
+  sb.innerHTML=`<div class="scene" style="max-width:520px">${scene({who:'lulu'})}</div><div class="sub">이번엔 ${KID.ga} 루루예요!</div><div class="subk">루루 대사가 나오면 ${KID.ga} 크게 말해요. 친구들이 대답해 줄 거예요.</div><div class="subk en">${L.title}</div><div class="row"><button class="btn" id="go">${SPK}역할극 시작</button></div>`;
   $('go').onclick=()=>play(L,lines)};
  const play=async(L,lines)=>{const my=runId;let mine=0;
   for(const l of lines){if(my!==runId)return;const me=l.who==='lulu',all=l.who==='all';
-   sb.innerHTML=`<div>${me?'<span class="turn">채원이 차례!</span>':all?'<span class="turn all">다 같이!</span>':''}</div><div class="scene" style="max-width:560px">${scene(l)}</div><div class="sub en">${l.text}</div><div class="subk" style="visibility:${lv<2||me?'visible':'hidden'}">${l.ko}</div><div class="cd" id="cd"></div>${me?`<div class="row"><button class="btn alt" id="hint">${SPK}힌트 듣기</button><button class="btn" id="did">말했어요!</button></div>`:''}`;
+   sb.innerHTML=`<div>${me?`<span class="turn">${KID.turn}</span>`:all?'<span class="turn all">다 같이!</span>':''}</div><div class="scene" style="max-width:560px">${scene(l)}</div><div class="sub en">${l.text}</div><div class="subk" style="visibility:${lv<2||me?'visible':'hidden'}">${l.ko}</div><div class="cd" id="cd"></div>${me?`<div class="row"><button class="btn alt" id="hint">${SPK}힌트 듣기</button><button class="btn" id="did">말했어요!</button></div>`:''}`;
    if(me){mine++;$('hint').onclick=()=>{quiet();say(l.text,'lulu',rate)};const did=$('did');did.disabled=true;
     for(const c of ['3','2','1']){if(my!==runId)return;$('cd').textContent=c;chime(false);await wait(650)}if(my!==runId)return;$('cd').textContent='지금 말해요!';$('cd').classList.add('pulse');speakGate(did,900);
     await new Promise(res=>{did.onclick=()=>{did.disabled=true;res()}});if(my!==runId)return;quiet();addVoice(1,true);chime(true);$('cd').classList.remove('pulse');$('cd').textContent='Great voice!';await wait(700)}
@@ -984,6 +993,8 @@ $('week').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if
 $('wkPrev').addEventListener('click',()=>{wkOff++;render()});$('wkNext').addEventListener('click',()=>{if(wkOff>0){wkOff--;render()}});
 $('roomGo').addEventListener('click',actRoom);
 $('famL').innerHTML=SPK+'듣기';$('famL').addEventListener('click',()=>{hush();say(phraseOf(W()),'lulu',RATE[W().lv])});
+$('kidName').value=kidName;
+$('kidSave').addEventListener('click',()=>{const n=$('kidName').value.replace(/[<>&"']/g,'').trim().slice(0,8);try{if(n)localStorage.setItem('lulu-name',n);else localStorage.removeItem('lulu-name')}catch(e){}setKid(n);toast(n?'이름을 저장했어요: '+n:'이름을 지웠어요')});
 $('famOk').addEventListener('click',()=>{if(state.fam&&state.fam[TODAY])return;state.fam=Object.assign({},state.fam,{[TODAY]:true});addVoice(3,true);closePanel();confetti(60);chime(true);toast('오늘의 한마디 성공! 목소리 별 +3');say('Great job! You did it!','lulu')});
 $('mus').addEventListener('click',()=>{if(mus.on&&!mus.timer)mStart();else if(mus.on){mus.on=false;mStop()}else{mus.on=true;mStart()}try{localStorage.setItem('lulu-music',mus.on?'1':'0')}catch(e){}});
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#mus'))return;if(mus.on&&!mus.timer)mStart()},true);
@@ -1010,7 +1021,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261129-164908';
+const APP_VERSION='20261129-170055';
 let swReg=null;
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
 async function checkUpdate(){

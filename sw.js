@@ -1,6 +1,6 @@
-/* 채원이를 위한 Lulu와 영어 놀이 — 서비스 워커
+/* Lulu와 영어 놀이 — 서비스 워커
    화면(HTML)은 항상 인터넷에서 새로 받고, 인터넷이 없을 때만 저장본을 씁니다. */
-const VERSION='20261129-164908';
+const VERSION='20261129-170055';
 const CACHE='lulu-'+VERSION;
 const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
