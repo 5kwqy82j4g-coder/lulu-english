@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>채원이를 위한 Lulu와 영어 놀이</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#cfeeff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 신나는 아이용 놀이판, 칭찬이 크게 들리는 목소리
+   IDEA: 냉장고에 붙이는 칭찬 스티커판 + 루루의 방 꾸미기
+   PICTURE: 진척 링 안에서 표정이 바뀌는 토끼 루루
+   COLOUR and TYPE: 하늘색 바탕, 코랄 핑크, 햇살 노랑 / Jua + Baloo 2
+   LAYOUT: 루루와 링 → 오늘 미션 → 이번 주 → 루루의 방 → 부모 메모 */
+:root{color-scheme:light dark;
+--bg:light-dark(#cfeeff,#141d45);--bg2:light-dark(#e9f7ff,#1c2757);--card:light-dark(#ffffff,#24306a);
+--ink:light-dark(#1f2a5a,#f3f5ff);--soft:light-dark(#5b6796,#aeb8e8);
+--pink:#ff6f9f;--pinkL:light-dark(#ffe1ec,#5a2a4a);--sun:#ffc23a;--sunL:light-dark(#fff2c8,#4d4220);
+--mint:#3cc9a0;--line:light-dark(#d5e6f5,#34407e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Jua","Baloo 2",system-ui,sans-serif;overflow-x:clip}
+.en{font-family:"Baloo 2","Jua",sans-serif;font-weight:800}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;font-weight:400}
+h2{font-size:24px;margin:0 0 12px;font-weight:400}
+.date{color:var(--soft);font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--card);border-radius:999px;padding:8px 14px;display:flex;align-items:center;gap:6px;font-size:17px;box-shadow:0 3px 0 var(--line)}
+.chip svg{width:22px;height:22px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;margin-top:18px;background:var(--bg2);border-radius:32px;padding:clamp(16px,3vw,28px)}
+.ringbox{position:relative;width:min(100%,340px);aspect-ratio:1;margin:0 auto}
+.ringbox>svg{position:absolute;inset:0;width:100%;height:100%}
+.bubble{background:var(--card);border-radius:22px;padding:14px 18px;font-size:22px;position:relative;box-shadow:0 4px 0 var(--line)}
+.bubble small{display:block;font-size:16px;color:var(--soft);font-family:"Jua"}
+.big{font-size:clamp(44px,8vw,64px);line-height:1;color:var(--pink)}
+.side{display:grid;gap:14px}
+.rank{background:var(--sunL);border-radius:22px;padding:14px 18px}
+.rank b{font-size:30px;color:light-dark(#c47a00,var(--sun));font-weight:400}
+.lvl{background:var(--card);border-radius:22px;padding:14px 18px;box-shadow:0 4px 0 var(--line)}
+.bar{height:16px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--sun));border-radius:99px;transition:width .6s}
+.band{margin-top:28px}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.m{appearance:none;border:0;font:inherit;color:inherit;text-align:left;background:var(--card);border-radius:24px;padding:16px;min-height:150px;display:grid;gap:6px;align-content:start;cursor:pointer;box-shadow:0 6px 0 var(--line);transition:transform .15s}
+.m:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.m:focus-visible,button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+.m .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--pinkL)}
+.m .ic svg{width:30px;height:30px}
+.m .t{font-size:20px;line-height:1.2}
+.m .s{font-size:15px;color:var(--soft)}
+.m.done{background:var(--pink);color:#fff;box-shadow:0 6px 0 #d94d7d}
+.m.done .ic{background:rgba(255,255,255,.25)}.m.done .s{color:#ffe4ee}
+.m .ok{justify-self:end;margin-top:-4px;font-size:15px;opacity:0}.m.done .ok{opacity:1}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.d{background:var(--card);border-radius:18px;padding:10px 4px;text-align:center;box-shadow:0 4px 0 var(--line)}
+.d.today{outline:3px solid var(--pink)}
+.d svg{width:min(42px,100%);height:auto;display:block;margin:4px auto}
+.d .n{font-size:13px;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:14px}
+.st{background:var(--card);border-radius:20px;padding:12px 16px;box-shadow:0 4px 0 var(--line)}
+.st b{display:block;font-size:30px;font-weight:400;color:var(--pink)}
+.st span{font-size:15px;color:var(--soft)}
+.room{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.it{background:var(--card);border-radius:20px;padding:12px 8px;text-align:center;box-shadow:0 4px 0 var(--line)}
+.it svg{width:54px;height:54px}
+.it .w{font-size:20px;color:var(--ink)}.it .k{font-size:14px;color:var(--soft)}
+.it.lock{opacity:.55}.it.lock .w{color:var(--soft)}
+button.it{border:0;font:inherit;color:inherit;cursor:pointer}button.it:disabled{cursor:default}
+.wkhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nav{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font:inherit;font-size:26px;line-height:1;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line)}.nav:disabled{opacity:.35;cursor:default}
+button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:disabled{opacity:.4;cursor:default}
+.roomPrev{display:block;position:relative;width:100%;border:0;padding:0;background:none;cursor:pointer;border-radius:28px;overflow:hidden;box-shadow:0 6px 0 var(--line)}
+.roomPrev svg{display:block;width:100%;height:auto}.roomPrev .go{position:absolute;right:14px;bottom:14px}
+.roomEd{width:100%;max-width:820px;border-radius:24px;overflow:hidden;box-shadow:0 5px 0 var(--line)}
+.roomEd svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.roomEd [data-it]{cursor:grab}
+.itg.bob{animation:hop .5s;transform-box:fill-box;transform-origin:bottom}
+.coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;width:100%;max-width:820px}
+.swr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}.swr span{font-size:17px;color:var(--soft);margin-right:4px}
+#mus{position:fixed;left:12px;bottom:12px;width:46px;height:46px;border-radius:50%;border:0;background:var(--card);box-shadow:0 3px 0 var(--line);z-index:11;cursor:pointer;display:grid;place-items:center;padding:0}
+#mus svg{width:24px;height:24px}
+.modal{position:fixed;inset:0;background:rgba(20,29,69,.55);display:none;place-items:center;z-index:9;padding:16px;overflow:auto}
+.modal.on{display:grid}
+.pc.pp{text-align:left;padding:22px;max-width:580px;max-height:92vh;overflow:auto;font-size:15px;color:var(--soft)}
+.pc.pp h3{font-size:28px;color:var(--ink);font-weight:400;font-family:"Jua";margin:0 0 6px}
+.pc.pp h4{font-size:19px;color:var(--ink);font-weight:400;margin:18px 0 4px}
+.pc.pp p{font-size:15px;margin:4px 0}
+.pp .pbtn{background:var(--bg2);box-shadow:0 3px 0 var(--line)}
+.pp textarea{width:100%;min-height:72px;font:14px/1.4 ui-monospace,monospace;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);padding:8px;margin-top:6px}
+.warn{background:var(--sunL);color:var(--ink);border-radius:12px;padding:8px 12px}
+#gA{font:inherit;font-size:28px;width:160px;text-align:center;border-radius:14px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);padding:6px;margin:8px 0}
+#pLock{position:fixed;right:12px;bottom:12px;width:46px;height:46px;border-radius:50%;border:0;padding:0;cursor:pointer;opacity:.5;z-index:4;--p:0;background:conic-gradient(var(--pink) calc(var(--p)*360deg),var(--card) 0);display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pLock span{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+#pLock svg{width:18px;height:18px}
+.pbtn{font:inherit;font-size:16px;border:0;border-radius:14px;padding:10px 16px;min-height:44px;background:var(--card);color:var(--ink);cursor:pointer;margin:6px 6px 0 0}
+#toast{z-index:12;position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg2);padding:14px 22px;border-radius:999px;font-size:18px;transition:transform .35s;z-index:5;max-width:92vw;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+#party{position:fixed;inset:0;background:rgba(20,29,69,.55);display:none;place-items:center;z-index:9;padding:16px}
+#party.on{display:grid}
+.pc{background:var(--card);border-radius:32px;padding:28px 24px;text-align:center;max-width:420px;width:100%;position:relative;overflow:hidden}
+.pc h3{font-size:44px;margin:4px 0;color:var(--pink);font-weight:800}
+.pc p{margin:6px 0;font-size:19px}
+.pc .yay{font:inherit;font-size:22px;border:0;border-radius:18px;background:var(--pink);color:#fff;padding:12px 36px;margin-top:14px;cursor:pointer;min-height:48px}
+.cf{position:fixed;top:-20px;width:12px;height:16px;border-radius:3px;z-index:10;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+.hop{animation:hop .5s 2}
+#stage{position:fixed;inset:0;background:var(--bg);z-index:8;display:none;flex-direction:column;overflow:auto}
+#stage.on{display:flex}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:12px max(4vw,14px);gap:10px;font-size:20px}
+.x{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--card);font:inherit;font-size:22px;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.sb{flex:1;display:grid;align-content:center;justify-items:center;gap:16px;padding:4px max(4vw,14px) 28px;max-width:900px;width:100%;margin:0 auto}
+.scene{width:100%;max-width:720px;aspect-ratio:16/10;background:linear-gradient(light-dark(#e9f7ff,#22306a) 62%,light-dark(#bfe8c9,#2a5560) 62%);border-radius:28px;overflow:hidden}
+.scene svg{width:100%;height:100%;display:block}
+.scene .hop{transform-box:fill-box;transform-origin:bottom}
+.sub{font-size:clamp(26px,5vw,38px);text-align:center;line-height:1.2;min-height:1.2em}
+.subk{font-size:18px;color:var(--soft);text-align:center;min-height:1.5em}
+.btn{font:inherit;font-size:21px;border:0;border-radius:20px;background:var(--pink);color:#fff;padding:12px 26px;min-height:52px;cursor:pointer;box-shadow:0 5px 0 #d94d7d;display:inline-flex;align-items:center;gap:8px}
+.btn svg{width:24px;height:24px}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn[hidden]{display:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.wc{background:var(--card);border:0;border-radius:24px;padding:12px;width:clamp(120px,20vw,160px);display:grid;justify-items:center;gap:2px;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 5px 0 var(--line);transition:transform .2s,background .2s}
+.wc svg{width:82%;height:auto;aspect-ratio:1}
+.wc .w{font-size:26px}.wc .k{font-size:14px;color:var(--soft)}
+.wc.lit{background:var(--sun);transform:scale(1.08)}
+.wc.right{background:var(--mint);color:#fff}
+.wc.wrong{animation:shake .4s}
+.wc.txt{min-height:84px;align-content:center}.wc.txt .w{font-size:30px}
+.wc:active{transform:scale(.94)}
+.wc.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(1)}25%{transform:scale(.86)}60%{transform:scale(1.15) rotate(-4deg)}80%{transform:scale(.97) rotate(2deg)}100%{transform:scale(1)}}
+.sub .bt{display:inline-block;opacity:.35;transition:opacity .15s,transform .15s}
+.sub .bt.past{opacity:.7}
+.sub .bt.now{opacity:1;color:var(--pink);transform:scale(1.25)}
+.sub .sep{opacity:.35}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(100%,460px)}
+.grid4 .wc{width:100%}
+.letter{font-size:clamp(110px,22vw,170px);line-height:.9;color:var(--pink)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--sun)}.dots i.miss{background:var(--soft)}
+.padwrap{position:relative;width:min(100%,640px);aspect-ratio:4/3}
+#pad{position:absolute;inset:0;width:100%;height:100%;background:#fff;border-radius:24px;touch-action:none;box-shadow:0 5px 0 var(--line)}
+.guide{position:absolute;inset:12%;pointer-events:none;opacity:.13}
+.sw{width:44px;height:44px;border-radius:50%;border:4px solid var(--card);cursor:pointer;box-shadow:0 2px 0 var(--line)}
+.sw.on{outline:3px solid var(--ink);outline-offset:2px}
+.chipw{font:inherit;font-size:20px;border:0;border-radius:999px;padding:8px 18px;min-height:44px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.chipw.on{background:var(--pink);color:#fff}
+.pulse{animation:hop .7s infinite}
+.teach{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%}
+.bobw{display:grid;justify-items:center;gap:8px}.bobw .bubble{font-size:28px;padding:10px 18px}
+.turn{display:inline-block;background:var(--pink);color:#fff;border-radius:999px;padding:6px 20px;font-size:24px}
+.turn.all{background:var(--mint)}
+.cd{font-size:44px;color:var(--pink);min-height:1.1em;line-height:1.1}
+.fam{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--sunL);border-radius:24px;padding:16px 20px}
+.fam .sub{text-align:left;font-size:clamp(24px,4.5vw,32px)}
+.weekinfo{display:inline-block;margin-top:6px;background:var(--card);border-radius:999px;padding:4px 12px;font-size:15px}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}.wc.pop{animation:none}}
+@media(prefers-reduced-motion:reduce){.cf{display:none}.hop{animation:none}.bar i{transition:none}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.week{gap:4px}.d{padding:8px 2px;border-radius:12px}.d .n{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>채원이를 위한 Lulu와 영어 놀이</h1><div class="date" id="date"></div><div class="weekinfo" id="weekInfo"></div></div>
+  <div class="chips">
+    <div class="chip" title="연속 일수"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ff8a3d"/><path d="M12 13c1 1.5 3 2.5 3 4.5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3 .3 1 .8 1.5 1.5 1.5z" fill="#ffc23a"/></svg><span id="cStreak">0</span>일 연속</div>
+    <div class="chip" title="목소리 별"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="#ff6f9f"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="#ff6f9f" stroke-width="2.2" fill="none"/></svg><span id="cVoice">0</span>개</div>
+    <div class="chip" title="모은 별"><svg viewBox="0 0 24 24"><path id="starP" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#ffc23a"/></svg><span id="cStars">0</span>개</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="ringbox"><svg viewBox="0 0 200 200" id="ring" aria-label="오늘 진척률"></svg></div>
+  <div class="side">
+    <div class="bubble"><span class="en" id="say">Let's play!</span><small id="sayKo">오늘도 루루랑 놀자!</small></div>
+    <div><span class="big en" id="pct">0%</span> <span style="font-size:20px">오늘 미션 완료</span></div>
+    <div class="rank" id="rankBox"></div>
+    <div class="lvl"><div><span id="lvName"></span> <span class="date" id="lvNext"></span></div><div class="bar"><i id="lvBar" style="width:0"></i></div></div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>오늘의 미션 <span class="date" id="todayT"></span></h2>
+  <div class="missions" id="missions"></div>
+  <div class="fam" style="margin-top:16px"><div><div class="date">오늘의 한마디 · 엄마 아빠에게 영어로 말해요!</div><div class="sub en" id="famP"></div><div class="date" id="famS"></div></div><button class="btn alt" id="famL"></button></div>
+</section>
+
+<section class="band">
+  <div class="wkhead"><h2 id="wkTitle">이번 주 별 스티커</h2><div class="row" style="gap:8px"><button class="nav" id="wkPrev" aria-label="지난주">‹</button><button class="nav" id="wkNext" aria-label="다음 주">›</button></div></div>
+  <p class="date" style="margin:-6px 0 12px">날짜를 누르면 그날 한 것을 다시 할 수 있어요</p>
+  <div class="week" id="week"></div>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section class="band">
+  <h2>루루의 방 <span class="date" id="roomHint"></span></h2>
+  <button class="roomPrev" id="roomGo" aria-label="루루의 방 꾸미러 가기"><svg id="roomSvg" viewBox="0 0 400 260" aria-hidden="true"></svg><span class="btn go">방 꾸미러 가기</span></button>
+</section>
+
+
+</div>
+
+<button id="mus" aria-label="배경 음악 켜기/끄기"></button>
+<button id="pLock" aria-label="부모님 메뉴: 2초 동안 길게 누르기"><span><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="var(--soft)"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="var(--soft)" stroke-width="2.2" fill="none"/></svg></span></button>
+<div id="pGate" class="modal" role="dialog" aria-modal="true" aria-labelledby="gT"><div class="pc"><h3 id="gT" style="font-size:26px;color:var(--ink);font-family:Jua;font-weight:400">부모님 확인</h3><p>아래 문제의 답을 입력해 주세요</p><p class="en" id="gQ" style="font-size:34px"></p><input id="gA" inputmode="numeric" autocomplete="off" aria-label="답"><p id="gErr" style="color:var(--pink);min-height:1.5em"></p><div class="row"><button class="btn" id="gOk">확인</button><button class="btn alt" id="gNo">닫기</button></div></div></div>
+<div id="pPanel" class="modal" role="dialog" aria-modal="true" aria-labelledby="ppT"><div class="pc pp">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 id="ppT">부모님 메뉴</h3><button class="x" id="ppX" aria-label="닫기">✕</button></div>
+  <h4>오늘의 한마디 확인</h4>
+  <p>채원이가 가족에게 이 문장을 영어로 말했으면 눌러 주세요. 목소리 별 3개와 축하 화면이 나와요.</p>
+  <p class="en" id="ppFam" style="font-size:22px;color:var(--ink)"></p>
+  <button class="pbtn" id="famOk">잘 말했어요! (목소리 별 +3)</button>
+  <h4>기록 저장</h4>
+  <p id="saveMode"></p>
+  <div id="bkWarn"></div>
+  <h4>기록 백업</h4>
+  <p>백업 코드를 복사해서 카톡 "나와의 채팅" 같은 곳에 붙여 두세요. 기록이 지워져도 이 코드로 되살릴 수 있어요.</p>
+  <button class="pbtn" id="bkCopy">백업 코드 복사</button>
+  <textarea id="bkOut" readonly aria-label="백업 코드"></textarea>
+  <h4>기록 복원</h4>
+  <p>백업 코드를 붙여 넣으세요. 지금 기록에 합쳐지기만 하고, 지금 기록은 지워지지 않아요.</p>
+  <textarea id="bkIn" aria-label="복원할 백업 코드" placeholder="LULU1. 로 시작하는 코드"></textarea>
+  <button class="pbtn" id="bkLoad">복원하기</button> <span id="bkMsg"></span>
+  <h4>진도 조정</h4>
+  <p>하루에 레슨 하나씩 진행돼요. 7일 중 5일은 새 레슨, 2일은 복습과 도전이에요(8주, 레슨 40개). 2주마다 난이도가 올라가요: 말 속도, 한국어 자막, 게임(듣기 → 읽기), 따라 말할 문장 길이. 진도를 옮기려면 고르세요.</p>
+  <div id="weekPick"></div>
+  <h4>알아두기</h4>
+  <p>순위와 "상위 %" 숫자는 동기부여를 위한 연출용 가짜 수치예요. 별, 연속 일수, 완료율은 실제 기록이에요.</p>
+  <p>미션은 끝까지 하면 자동으로 완료돼요. 완료한 미션도 다시 할 수 있어요. 목소리는 기기에 따라 Claude 음성 또는 기기 내장 영어 음성으로 나와요.</p>
+  <button class="pbtn" id="resetToday">오늘 기록 지우기</button>
+  <button class="pbtn" id="demoParty">축하 화면 미리보기</button>
+</div></div>
+<div id="stage" role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="sh"><div id="stTitle"></div><button class="x" id="stX" aria-label="닫기">✕</button></div><div class="sb" id="sb"></div></div>
+<div id="toast" role="status"></div>
+<div id="upd" class="modal" role="status"><div class="pc"><svg viewBox="0 0 24 24" width="80" height="80" class="hop"><use href="#starP"/></svg><h3 class="en" style="font-size:32px">New!</h3><p>새 버전을 받고 있어요. 잠깐만 기다려 줘요!</p></div></div>
+<div id="party" role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="pc">
+  <svg viewBox="0 0 24 24" width="96" height="96" class="hop" id="pStar"><use href="#starP"/></svg>
+  <h3 class="en" id="pTitle">Perfect Day!</h3>
+  <p>오늘 미션 5개를 모두 끝냈어요!</p>
+  <p id="pRank"></p>
+  <p id="pStreak"></p>
+  <button class="yay en" id="yay">Yay!</button>
+</div></div>
+
+<script>
+{
+const MISSIONS=[
+ {id:'review',t:'어제 복습',s:'Warm-up · 먼저 해요!',ic:'<path d="M4 12a8 8 0 1 0 3-6.2" stroke="#ff6f9f" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M3 3v5h5" stroke="#ff6f9f" stroke-width="2.4" fill="none" stroke-linecap="round"/>'},
+ {id:'words',t:'오늘의 단어 10개',s:'Words · 카드 보기',ic:'<rect x="4" y="4" width="16" height="16" rx="3" fill="#ffc23a"/><path d="M8 15l2.5-7 2.5 7M9 12.5h3" stroke="#fff" stroke-width="1.8" fill="none"/><circle cx="16" cy="14" r="1.8" fill="#ff6f9f"/>'},
+ {id:'watch',t:'루루 영상 보기',s:'Watch · 3분',ic:'<path d="M8 5v14l11-7z" fill="#ff6f9f"/>'},
+ {id:'sing',t:'Pip 소리 노래',s:'Sing · 따라 부르기',ic:'<path d="M9 18V5l11-2v13" stroke="#ff6f9f" stroke-width="2.4" fill="none"/><circle cx="6.5" cy="18" r="3" fill="#ff6f9f"/><circle cx="17.5" cy="16" r="3" fill="#ff6f9f"/>'},
+ {id:'cards',t:'단어 카드 게임',s:'Play · 듣고 고르기',ic:'<rect x="3" y="6" width="11" height="14" rx="2" fill="#ffc23a"/><rect x="10" y="3" width="11" height="14" rx="2" fill="#ff6f9f"/>'},
+ {id:'speak',t:'말하기 놀이',s:'Speak · 보보 가르치기 + 역할극',ic:'<rect x="9" y="3" width="6" height="11" rx="3" fill="#ff6f9f"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="#ff6f9f" stroke-width="2.2" fill="none"/>'},
+ {id:'draw',t:'오늘 단어 그리기',s:'Draw · 그림 일기',ic:'<path d="M4 20l3-1 11-11-2-2L5 17z" fill="#ffc23a"/><path d="M15 5l2-2 2 2-2 2z" fill="#ff6f9f"/>'}
+];
+const ROOM=[['bed','침대','#ff9ec0'],['lamp','램프','#ffc23a'],['plant','화분','#3cc9a0'],['rug','러그','#a68cff'],['book','책','#5aa8ff'],['teddy','곰인형','#c8925a'],['piano','피아노','#1f2a5a'],['clock','시계','#ff8a3d'],['star','별','#ffc23a'],['rocket','로켓','#ff6f9f'],['castle','성','#a68cff'],['crown','왕관','#ffc23a']];
+const IT={
+bed:'<rect x="-44" y="-50" width="8" height="50" rx="3" fill="#a8743f"/><rect x="36" y="-34" width="8" height="34" rx="3" fill="#a8743f"/><rect x="-40" y="-30" width="80" height="18" rx="5" fill="#fff"/><rect x="-14" y="-34" width="56" height="22" rx="6" fill="#ff9ec0"/><rect x="-36" y="-42" width="22" height="13" rx="6" fill="#fff" stroke="#e5d9e0"/><rect x="-40" y="-12" width="80" height="6" fill="#c8925a"/>',
+lamp:'<ellipse cx="0" cy="-3" rx="14" ry="4" fill="#5b6796"/><rect x="-2" y="-58" width="4" height="56" fill="#5b6796"/><ellipse cx="0" cy="-52" rx="24" ry="9" fill="#ffe58a" opacity=".55"/><path d="M-18 -56 L18 -56 L10 -80 L-10 -80Z" fill="#ffc23a"/>',
+plant:'<path d="M0 -24 q-20 -10 -18 -36 q14 8 18 36z M0 -24 q20 -12 16 -40 q-14 10 -16 40z M0 -24 q-2 -26 4 -46 q8 22 -4 46z" fill="#3cc9a0"/><path d="M-14 -24 H14 L10 0 H-10Z" fill="#e07b4f"/>',
+rug:'<ellipse cx="0" cy="-8" rx="46" ry="12" fill="#a68cff"/><ellipse cx="0" cy="-8" rx="34" ry="8" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>',
+book:'<rect x="-20" y="-12" width="40" height="12" rx="2" fill="#5aa8ff"/><rect x="-16" y="-24" width="34" height="12" rx="2" fill="#ff6f9f"/><rect x="-18" y="-36" width="36" height="12" rx="2" fill="#ffc23a"/><path d="M-14 -30h28M-12 -18h26M-16 -6h32" stroke="#fff" stroke-width="1.5" opacity=".7"/>',
+teddy:'<circle cx="-12" cy="-46" r="7" fill="#c8925a"/><circle cx="12" cy="-46" r="7" fill="#c8925a"/><ellipse cx="0" cy="-14" rx="16" ry="14" fill="#c8925a"/><circle cx="0" cy="-36" r="14" fill="#c8925a"/><ellipse cx="0" cy="-32" rx="6" ry="4.5" fill="#f0d5b0"/><circle cx="-5" cy="-39" r="2" fill="#1f2a5a"/><circle cx="5" cy="-39" r="2" fill="#1f2a5a"/><circle cx="0" cy="-33" r="1.8" fill="#1f2a5a"/><circle cx="-15" cy="-5" r="6" fill="#b07a46"/><circle cx="15" cy="-5" r="6" fill="#b07a46"/>',
+piano:'<rect x="-36" y="-56" width="72" height="44" rx="4" fill="#1f2a5a"/><rect x="-32" y="-30" width="64" height="12" fill="#fff"/>'+[-26,-18,-6,2,10,22].map(x=>`<rect x="${x}" y="-30" width="4" height="7" fill="#1f2a5a"/>`).join('')+'<rect x="-32" y="-12" width="6" height="12" fill="#1f2a5a"/><rect x="26" y="-12" width="6" height="12" fill="#1f2a5a"/><circle cx="0" cy="-44" r="5" fill="#ffc23a"/>',
+clock:'<circle cx="0" cy="-26" r="24" fill="#ff8a3d"/><circle cx="0" cy="-26" r="19" fill="#fff"/><path d="M0 -26V-40M0 -26h9" stroke="#1f2a5a" stroke-width="3" stroke-linecap="round"/>',
+star:'<path d="M0 -62 l9 18 20 3 -15 14 4 20 -18 -10 -18 10 4 -20 -15 -14 20 -3z" fill="#ffc23a" stroke="#e8a300" stroke-width="2"/>',
+rocket:'<path d="M-14 -28 l-10 16 h10z M14 -28 l10 16 h-10z" fill="#ff6f9f"/><path d="M0 -80 q16 18 14 52 H-14 q-2 -34 14 -52z" fill="#fff" stroke="#d5e6f5" stroke-width="2"/><circle cx="0" cy="-50" r="6" fill="#5aa8ff"/><path d="M-7 -28 q7 22 14 0" fill="#ffc23a"/>',
+castle:'<rect x="-34" y="-44" width="68" height="44" fill="#d9ccff"/><rect x="-40" y="-64" width="18" height="64" fill="#c4b2ff"/><rect x="22" y="-64" width="18" height="64" fill="#c4b2ff"/><path d="M-42 -64 l11 -16 11 16z M20 -64 l11 -16 11 16z" fill="#ff6f9f"/><path d="M-10 0 v-18 a10 10 0 0 1 20 0 v18z" fill="#a68cff"/>',
+mic:'<rect x="-2" y="-60" width="4" height="58" fill="#5b6796"/><ellipse cx="0" cy="-2" rx="14" ry="4" fill="#5b6796"/><rect x="-8" y="-82" width="16" height="24" rx="8" fill="#1f2a5a"/><path d="M-8 -74h16M-8 -67h16" stroke="#8a93b8" stroke-width="1.5"/>',
+stage:'<path d="M-48 -10 v6 a48 12 0 0 0 96 0 v-6" fill="#d94d7d"/><ellipse cx="0" cy="-10" rx="48" ry="12" fill="#ff6f9f"/><ellipse cx="0" cy="-10" rx="40" ry="8" fill="none" stroke="#ffc23a" stroke-width="2" stroke-dasharray="3 5"/>',
+note:'<path d="M-6 -20V-62l26-6v34" stroke="#a68cff" stroke-width="6" fill="none"/><circle cx="-12" cy="-18" r="9" fill="#a68cff"/><circle cx="14" cy="-26" r="9" fill="#a68cff"/>',
+crown:'<path d="M-30 -12 L-34 -50 L-16 -32 L0 -56 L16 -32 L34 -50 L30 -12Z" fill="#ffc23a" stroke="#e8a300" stroke-width="2"/><circle cx="0" cy="-30" r="5" fill="#ff6f9f"/><circle cx="-18" cy="-22" r="3.5" fill="#5aa8ff"/><circle cx="18" cy="-22" r="3.5" fill="#3cc9a0"/>'};
+const DEFPOS={bed:[318,232],lamp:[372,200],plant:[40,212],rug:[200,248],book:[112,238],teddy:[262,210],piano:[150,190],clock:[330,92],star:[236,66],rocket:[78,252],castle:[372,256],crown:[200,140]};
+const ITSAY={bed:'I like my bed!',lamp:'My lamp is on!',plant:'My plant is green!',rug:'A soft rug!',book:'I love books!',teddy:'My teddy bear!',piano:'Play the piano!',clock:'Tick, tock! A clock!',star:'Twinkle, twinkle! A star!',rocket:'My rocket goes up!',castle:'A big castle!',crown:'I am a princess!'};
+const WALLS={pink:'#ffd6e6',blue:'#cfe6ff',yellow:'#fff1b8',green:'#d4f5e3',purple:'#e6dcff',white:'#ffffff'};
+const FLOORS={brown:'#c8925a',orange:'#f2b880',gray:'#b9c0d4',white:'#efe8dc'};
+const VROOM=[['mic','마이크',10],['stage','무대',25],['note','음표',45]];
+Object.assign(DEFPOS,{mic:[132,246],stage:[200,254],note:[300,44]});Object.assign(ITSAY,{mic:'Sing into the mic!',stage:'I am a star on the stage!',note:'La, la, la! Music!'});
+const VBADGE=[[0,'목소리 아기'],[10,'수다쟁이 새싹'],[30,'수다쟁이'],[60,'영어 수다왕'],[100,'영어 가수']];
+const ROOMKEYS=new Set(ROOM.map(r=>r[0]).concat(VROOM.map(v=>v[0])));const has=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
+const LEVELS=[[0,'아기 토끼'],[20,'새싹 탐험가'],[60,'단어 모험가'],[120,'파닉스 마법사'],[210,'영어 공주'],[400,'영어 여왕']];const RS=7;
+const KO_DAYS=['일','월','화','수','목','금','토'];
+const $=id=>document.getElementById(id);
+const key=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const TODAY=key(new Date());
+const VALID=new Set(MISSIONS.map(m=>m.id));
+let state={days:{}};let ref=null;let saveTimer=null;
+
+function clean(o){const out={days:{}};if(o&&o.days&&typeof o.days==='object'){for(const k of Object.keys(o.days)){if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(o.days[k]))out.days[k]=o.days[k].filter(x=>VALID.has(x))}}
+ if(o&&typeof o.start==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.start))out.start=o.start;
+ if(o&&Number.isInteger(o.week)&&o.week>=0&&o.week<4)out.week=o.week;
+ if(o&&typeof o.lastBackup==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.lastBackup))out.lastBackup=o.lastBackup;
+ if(o&&o.room&&typeof o.room==='object'){out.room={};for(const k of Object.keys(o.room)){const v=o.room[k];if(ROOMKEYS.has(k)&&Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&isFinite(n)))out.room[k]=[Math.max(20,Math.min(380,v[0])),Math.max(30,Math.min(258,v[1]))]}}
+ if(o&&o.voice&&typeof o.voice==='object'){out.voice={};for(const k of Object.keys(o.voice)){const v=o.voice[k];if(/^\d{4}-\d\d-\d\d$/.test(k)&&Number.isInteger(v)&&v>=0&&v<1000)out.voice[k]=v}}
+ if(o&&o.fam&&typeof o.fam==='object'){out.fam={};for(const k of Object.keys(o.fam))if(/^\d{4}-\d\d-\d\d$/.test(k)&&o.fam[k]===true)out.fam[k]=true}
+ if(o&&has(WALLS,o.wall))out.wall=o.wall;if(o&&has(FLOORS,o.floor))out.floor=o.floor;
+ return out}
+function merge(o){const r=clean(o);for(const k of Object.keys(r.days)){state.days[k]=[...new Set([...(state.days[k]||[]),...r.days[k]])]}
+ if(r.start&&(!state.start||r.start<state.start))state.start=r.start;
+
+ if(r.lastBackup&&(!state.lastBackup||r.lastBackup>state.lastBackup))state.lastBackup=r.lastBackup;
+ if(r.voice){state.voice=state.voice||{};for(const k of Object.keys(r.voice))state.voice[k]=Math.max(state.voice[k]||0,r.voice[k])}if(r.fam)state.fam=Object.assign({},state.fam||{},r.fam);
+ if(r.room)state.room=Object.assign({},r.room,state.room||{});if(r.wall&&!state.wall)state.wall=r.wall;if(r.floor&&!state.floor)state.floor=r.floor;
+ return Object.keys(r.days).length}
+let idbP=null;
+function idb(){return idbP||(idbP=new Promise(res=>{try{const r=indexedDB.open('lulu',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}}))}
+async function idbGet(){const d=await idb();if(!d)return null;return new Promise(res=>{try{const q=d.transaction('kv').objectStore('kv').get('progress');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})}
+async function idbSet(v){const d=await idb();if(!d)return;try{d.transaction('kv','readwrite').objectStore('kv').put(v,'progress')}catch(e){}}
+try{const s=localStorage.getItem('lulu-progress');if(s)state=clean(JSON.parse(s))}catch(e){}
+if(!state.start)state.start=TODAY;
+if(Number.isInteger(state.week)){const d=new Date(TODAY+'T00:00');d.setDate(d.getDate()-7*state.week);state.start=key(d);delete state.week}
+
+/* ---------- 영어 콘텐츠 (4주 커리큘럼) ---------- */
+const ICON={
+cat:'<path d="M22 40 L28 14 L44 32Z M78 40 L72 14 L56 32Z" fill="#ff9f43"/><circle cx="50" cy="55" r="32" fill="#ff9f43"/><circle cx="39" cy="50" r="4" fill="#1f2a5a"/><circle cx="61" cy="50" r="4" fill="#1f2a5a"/><path d="M46 60h8l-4 4z" fill="#ff6f9f"/><path d="M18 60h18M18 67h18M64 60h18M64 67h18" stroke="#1f2a5a" stroke-width="2"/>',
+hat:'<ellipse cx="50" cy="70" rx="42" ry="10" fill="#5aa8ff"/><path d="M28 70 V34 q22-12 44 0 V70z" fill="#5aa8ff"/><rect x="28" y="56" width="44" height="8" fill="#ff6f9f"/>',
+bag:'<path d="M34 36 q0-18 16-18 q16 0 16 18" stroke="#c0392b" stroke-width="6" fill="none"/><rect x="18" y="36" width="64" height="50" rx="10" fill="#ff5a5a"/><rect x="40" y="52" width="20" height="8" rx="3" fill="#ffc23a"/>',
+map:'<path d="M12 24 L36 16 L64 26 L88 18 V78 L64 86 L36 76 L12 84Z" fill="#fff2c8" stroke="#c8925a" stroke-width="3"/><path d="M36 16V76M64 26V86" stroke="#e8d29a" stroke-width="3"/><path d="M22 70 q14-20 30-10 t24-26" stroke="#ff6f9f" stroke-width="3" stroke-dasharray="5 5" fill="none"/><path d="M70 28l10 10M80 28l-10 10" stroke="#e8452c" stroke-width="4"/>',
+pig:'<path d="M24 34 L30 16 L42 30Z M76 34 L70 16 L58 30Z" fill="#ff9ec0"/><circle cx="50" cy="54" r="34" fill="#ffb3cb"/><ellipse cx="50" cy="62" rx="14" ry="10" fill="#ff8fb3"/><circle cx="45" cy="62" r="3" fill="#c2185b"/><circle cx="55" cy="62" r="3" fill="#c2185b"/><circle cx="38" cy="46" r="4" fill="#1f2a5a"/><circle cx="62" cy="46" r="4" fill="#1f2a5a"/>',
+fish:'<path d="M70 50 L92 32 V68Z" fill="#3c8dde"/><ellipse cx="44" cy="50" rx="32" ry="22" fill="#5aa8ff"/><circle cx="30" cy="45" r="4" fill="#1f2a5a"/><path d="M48 36 q8 14 0 28" stroke="#3c8dde" stroke-width="3" fill="none"/>',
+six:'<rect x="14" y="14" width="72" height="72" rx="14" fill="#fff" stroke="#a68cff" stroke-width="4"/>'+[[34,32],[34,50],[34,68],[66,32],[66,50],[66,68]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#a68cff"/>`).join(''),
+lips:'<path d="M14 50 q18-22 36-10 q18-12 36 10 q-18 26-36 26 q-18 0-36-26z" fill="#ff4f7b"/><path d="M14 50 q36 8 72 0" stroke="#c2185b" stroke-width="3" fill="none"/>',
+dog:'<ellipse cx="22" cy="48" rx="12" ry="24" fill="#8b5a2b"/><ellipse cx="78" cy="48" rx="12" ry="24" fill="#8b5a2b"/><circle cx="50" cy="52" r="30" fill="#c8925a"/><ellipse cx="50" cy="66" rx="14" ry="10" fill="#f0d5b0"/><ellipse cx="50" cy="60" rx="6" ry="4.5" fill="#1f2a5a"/><circle cx="39" cy="46" r="4" fill="#1f2a5a"/><circle cx="61" cy="46" r="4" fill="#1f2a5a"/>',
+box:'<path d="M14 36 L50 22 L86 36 L50 50Z" fill="#e0b07a"/><path d="M14 36 V74 L50 88 V50Z" fill="#c8925a"/><path d="M86 36 V74 L50 88 V50Z" fill="#a8743f"/>',
+sock:'<path d="M38 12 H64 V56 q0 8 8 12 l10 6 q8 6 2 14 q-6 6-16 2 L36 82 q-10-6-8-18 L38 56Z" fill="#3cc9a0"/><rect x="38" y="12" width="26" height="10" fill="#2a9d7c"/>',
+pot:'<path d="M50 6 q-6 8 0 14 M62 8 q-6 8 0 14 M38 8 q-6 8 0 14" stroke="#aeb8e8" stroke-width="3" fill="none"/><rect x="18" y="34" width="64" height="8" rx="4" fill="#5b6796"/><path d="M22 42 H78 V76 q0 10-10 10 H32 q-10 0-10-10Z" fill="#7a86b8"/><rect x="6" y="48" width="14" height="6" rx="3" fill="#5b6796"/><rect x="80" y="48" width="14" height="6" rx="3" fill="#5b6796"/>',
+red:'<path d="M50 12 C70 12 74 26 84 30 C94 36 88 52 86 60 C84 74 72 88 54 86 C36 90 18 80 16 62 C12 48 20 40 22 30 C26 18 38 12 50 12Z" fill="#e8452c"/><circle cx="38" cy="38" r="6" fill="#fff" opacity=".5"/>',
+bed:'<rect x="10" y="30" width="10" height="56" rx="3" fill="#a8743f"/><rect x="80" y="50" width="10" height="36" rx="3" fill="#a8743f"/><rect x="14" y="54" width="72" height="20" rx="4" fill="#5aa8ff"/><rect x="22" y="44" width="22" height="12" rx="6" fill="#fff" stroke="#d5e6f5"/><rect x="40" y="48" width="46" height="10" rx="4" fill="#ff9ec0"/>',
+hen:'<path d="M50 24 q2-10 8-6 q6-6 9 3 q3 6-3 7z" fill="#e8452c"/><ellipse cx="46" cy="62" rx="30" ry="22" fill="#fff" stroke="#e0d6c8" stroke-width="2"/><circle cx="60" cy="38" r="13" fill="#fff" stroke="#e0d6c8" stroke-width="2"/><path d="M72 38 l10 4 -10 4z" fill="#ffc23a"/><circle cx="63" cy="35" r="3" fill="#1f2a5a"/><path d="M30 60 q10 10 22 0" stroke="#e0d6c8" stroke-width="3" fill="none"/><path d="M40 84v8M52 84v8" stroke="#ffc23a" stroke-width="4"/>',
+pen:'<g transform="rotate(-40 50 50)"><rect x="40" y="10" width="20" height="62" rx="4" fill="#5aa8ff"/><rect x="40" y="18" width="20" height="8" fill="#3c8dde"/><path d="M40 72 L50 92 L60 72Z" fill="#f0d5b0"/><path d="M47 86 L50 92 L53 86Z" fill="#1f2a5a"/></g>'};
+const KO={cat:'고양이',hat:'모자',bag:'가방',map:'지도',pig:'돼지',fish:'물고기',six:'여섯',lips:'입술',dog:'강아지',box:'상자',sock:'양말',pot:'냄비',red:'빨간색',bed:'침대',hen:'암탉',pen:'펜'};
+/* ---------- 8주 40레슨 커리큘럼 ---------- */
+/* 단어: [끝소리 조각(없으면 단어 그대로 3번), 그림, 뜻] */
+const WD={
+cat:['at','🐱','고양이'],hat:['at','👒','모자'],map:['ap','🗺️','지도'],bag:['ag','👜','가방'],van:['an','🚐','승합차'],can:['an','🥫','깡통'],
+bat:['at','🦇','박쥐'],rat:['at','🐀','쥐'],ant:['','🐜','개미'],pan:['an','🍳','프라이팬'],ham:['am','🍖','햄'],dad:['ad','👨','아빠'],cap:['ap','🧢','캡모자'],nap:['ap','😴','낮잠'],
+pig:['ig','🐷','돼지'],fish:['ish','🐟','물고기'],six:['ix','6️⃣','여섯'],gift:['ift','🎁','선물'],kid:['id','🧒','아이'],milk:['ilk','🥛','우유'],pin:['in','📌','핀'],lips:['ips','👄','입술'],zip:['ip','🤐','지퍼'],
+hit:['it','⚾','치다'],win:['in','🏆','이기다'],fist:['ist','👊','주먹'],dig:['ig','⛏️','파다'],hill:['ill','⛰️','언덕'],
+box:['ox','📦','상자'],fox:['ox','🦊','여우'],sock:['ock','🧦','양말'],dog:['og','🐶','강아지'],frog:['og','🐸','개구리'],log:['og','🪵','통나무'],pot:['ot','🍲','냄비'],hot:['ot','🔥','뜨거운'],rock:['ock','🪨','바위'],
+clock:['ock','⏰','시계'],lock:['ock','🔒','자물쇠'],mom:['om','👩','엄마'],ox:['','🐂','황소'],pop:['op','🎈','펑'],
+hen:['en','🐔','암탉'],red:['ed','🔴','빨간색'],bed:['ed','🛏️','침대'],egg:['eg','🥚','달걀'],ten:['en','🔟','열'],pen:['en','🖊️','펜'],net:['et','🥅','골대 그물'],
+sun:['un','☀️','해'],bus:['us','🚌','버스'],run:['un','🏃','달리다'],bug:['ug','🐛','벌레'],cup:['up','☕','컵'],hug:['ug','🤗','안아주기'],duck:['uck','🦆','오리'],nut:['ut','🥜','땅콩'],truck:['uck','🚚','트럭'],
+ship:['ip','🚢','배'],shell:['ell','🐚','조개껍데기'],sheep:['eep','🐑','양'],chick:['ick','🐥','병아리'],cheese:['','🧀','치즈'],chair:['air','🪑','의자'],
+three:['ee','3️⃣','셋'],bath:['ath','🛁','목욕'],thumb:['','👍','엄지'],whale:['ale','🐳','고래'],what:['','❓','무엇'],white:['','⚪','하얀색'],chips:['ips','🍟','감자튀김'],shoe:['oo','👟','신발'],
+flag:['ag','🚩','깃발'],flower:['ower','🌸','꽃'],star:['ar','⭐','별'],snake:['ake','🐍','뱀'],snow:['','❄️','눈'],train:['ain','🚂','기차'],tree:['ee','🌳','나무'],drum:['um','🥁','북'],
+crab:['ab','🦀','게'],swim:['im','🏊','수영하다'],spoon:['oon','🥄','숟가락'],block:['ock','🧱','블록'],blue:['oo','🔵','파란색'],black:['ack','⚫','검은색'],
+cake:['ake','🎂','케이크'],game:['','🎮','게임'],plate:['ate','🍽️','접시'],bike:['ike','🚲','자전거'],kite:['','🪁','연'],five:['','5️⃣','다섯'],
+bone:['','🦴','뼈다귀'],nose:['','👃','코'],rose:['','🌹','장미'],cube:['','🧊','얼음 조각'],huge:['','🐘','아주 큰'],cute:['','🥰','귀여운'],plane:['','✈️','비행기'],smile:['','😊','미소'],home:['','🏠','집'],
+rain:['ain','🌧️','비'],boat:['oat','⛵','배(보트)'],coat:['oat','🧥','코트'],moon:['oon','🌙','달'],book:['ook','📖','책'],look:['ook','👀','보다'],bee:['ee','🐝','벌'],seed:['eed','🌱','씨앗'],feet:['eet','🦶','발'],
+car:['ar','🚗','자동차'],corn:['orn','🌽','옥수수'],farm:['arm','🚜','농장'],bird:['','🐦','새'],girl:['','👧','여자아이'],shirt:['','👕','셔츠']};
+/* 레슨: [영어 제목, 한국어 제목, 소리 포인트, 단어, 이야기(누가|영어|한국어|그림) — ?는 아이가 대답하는 줄, :sad는 슬픈 표정] */
+const LS=[
+['Hi, Lulu!','안녕, 루루!','a',['cat','hat','map'],`lulu|Hi! I'm Lulu!|안녕! 나는 루루야!
+bobo|Hi! I'm Bobo!|안녕! 나는 보보야!
+pip|Meow! I'm Pip. I'm a cat!|야옹! 나는 핍. 나는 고양이야!|cat
+lulu|Look! A hat!|봐! 모자야!|hat
+bobo|And a map!|그리고 지도도!|map
+?lulu|Say, hi!|"Hi!" 하고 인사해 봐!
+all|Bye-bye! See you tomorrow!|안녕! 내일 또 만나!`],
+['Happy Bobo','행복한 보보','a',['bag','van','can'],`bobo:sad|I'm sad.|나 슬퍼.
+lulu:sad|Oh no! Bobo is sad.|이런! 보보가 슬프대.
+pip|Look! A bag!|봐! 가방이야!|bag
+bobo|A bag? I'm happy!|가방? 나 행복해!|bag
+lulu|A can in the van!|승합차 안에 깡통이 있어!|van
+?lulu|Are you happy? Say, I'm happy!|너도 행복해? "I'm happy!" 말해 봐!
+all|Yay! See you tomorrow!|야호! 내일 또 만나!`],
+['Bat and Ant','박쥐와 개미','a',['bat','rat','ant'],`lulu|Look up! A bat!|위를 봐! 박쥐야!|bat
+bobo|A bat? Ah! A rat!|박쥐? 앗! 쥐다!|rat
+pip|Meow! I like rats!|야옹! 나 쥐 좋아해!|rat
+lulu|Look down! An ant!|아래를 봐! 개미야!|ant
+bobo|A tiny ant! Hi, ant!|작은 개미! 안녕, 개미야!|ant
+?lulu|What is it? Say, an ant!|이게 뭐야? "An ant!" 말해 봐!|ant
+all|Bye-bye! See you tomorrow!|안녕! 내일 또 만나!`],
+["Dad's Pan",'아빠의 프라이팬','a',['pan','ham','dad'],`lulu|I'm hungry!|나 배고파!
+bobo|Look! Dad has a pan!|봐! 아빠가 프라이팬을 들고 있어!|pan
+pip|Ham! Ham in the pan!|햄! 프라이팬에 햄!|ham
+lulu|Yummy! Thank you, Dad!|맛있다! 고마워요, 아빠!|dad
+bobo|Yum, yum, yum!|냠, 냠, 냠!
+?lulu|Is it yummy? Say, yummy!|맛있어? "Yummy!" 말해 봐!|ham
+all|See you tomorrow!|내일 또 만나!`],
+['Where Is My Cap?','내 모자 어디 있지?','a',['cap','nap','bag'],`bobo|Where is my cap?|내 모자 어디 있지?|cap
+lulu|Is it in the bag?|가방 안에 있나?|bag
+pip|No! Pip has the cap!|아니! 핍이 모자를 갖고 있어!|cap
+bobo|Pip! My cap!|핍! 내 모자!
+pip|Sorry! I want a nap.|미안! 나 낮잠 자고 싶어.|nap
+?lulu|Say, nap time!|"Nap time!" 말해 봐!|nap
+all|Good night! See you tomorrow!|잘 자! 내일 또 만나!`],
+['I Like Pigs','나는 돼지가 좋아','i',['pig','fish','six'],`lulu|Look! A pig!|봐! 돼지야!|pig
+bobo|A big pig! I like pigs!|큰 돼지! 나는 돼지가 좋아!|pig
+pip|I like fish!|나는 물고기가 좋아!|fish
+lulu|One, two, three, four, five, six! Six fish!|하나, 둘… 여섯! 물고기 여섯 마리!|six
+?lulu|What do you like? Say, I like fish!|너는 뭐가 좋아? "I like fish!" 말해 봐!
+all|See you tomorrow!|내일 또 만나!`],
+['A Gift for Pip','핍의 선물','i',['gift','milk','kid'],`lulu|Pip! A gift for you!|핍! 너한테 주는 선물이야!|gift
+pip|A gift? For me?|선물? 나한테?|gift
+bobo|Open it, Pip!|열어 봐, 핍!
+pip|Milk! I like milk!|우유다! 나 우유 좋아해!|milk
+bobo|I am a big kid! I like milk, too!|나는 큰 아이야! 나도 우유 좋아해!|kid
+?pip|Say, thank you!|"Thank you!" 말해 봐!
+all|See you tomorrow!|내일 또 만나!`],
+['Zip It!','입을 닫아!','i',['lips','zip','pin'],`bobo|Ha ha ha! Ho ho ho!|하하하! 호호호!
+lulu|Bobo! Shh! Zip your lips!|보보! 쉿! 입을 닫아!|lips
+bobo|Zip! Zip! OK!|쭉! 쭉! 알았어!|zip
+pip|Look! A pin! A red pin!|봐! 핀이야! 빨간 핀!|pin
+bobo|Wow! Ha ha... oops!|우와! 하하… 이런!
+?lulu|Say, zip it!|"Zip it!" 말해 봐!|zip
+all|See you tomorrow!|내일 또 만나!`],
+['Bobo Can Hit!','보보가 공을 쳐요!','i',['hit','win','fist'],`lulu|Let's play ball!|공놀이 하자!
+bobo|I can hit! Hit, hit, hit!|나 칠 수 있어! 탁, 탁, 탁!|hit
+pip|Wow! Bobo can hit!|우와! 보보가 잘 친다!|hit
+lulu|Bobo wins! Yay!|보보가 이겼다! 야호!|win
+bobo|Fist bump!|주먹 인사!|fist
+?lulu|Say, I can hit!|"I can hit!" 말해 봐!|hit
+all|See you tomorrow!|내일 또 만나!`],
+['Dig, Dig, Dig!','파자, 파자!','i',['dig','hill','fish'],`bobo|Let's dig! Dig, dig, dig!|파자! 파, 파, 파!|dig
+lulu|Up the hill!|언덕 위로!|hill
+pip|Look! A fish in the hill?|봐! 언덕에 물고기가?|fish
+bobo|Ha ha! It's a fish toy!|하하! 물고기 장난감이야!
+lulu|Silly Bobo!|엉뚱한 보보!
+?lulu|Say, dig, dig, dig!|"Dig, dig, dig!" 말해 봐!|dig
+all|See you tomorrow!|내일 또 만나!`],
+['Where Is Pip?','핍은 어디 있지?','o',['box','fox','sock'],`lulu|Where is Pip?|핍이 어디 있지?
+bobo|Is Pip in the box?|핍이 상자 안에 있나?|box
+lulu|No! It's a fox in the box!|아니! 상자 안에 여우가 있어!|fox
+pip|Meow! I'm in the sock!|야옹! 나 양말 안에 있어!|sock
+bobo|A cat in a sock! Ha ha!|양말 속 고양이! 하하!|sock
+?lulu|Where is Pip? Say, in the sock!|핍은 어디 있어? "In the sock!" 말해 봐!|sock
+all|See you tomorrow!|내일 또 만나!`],
+['Hop, Hop, Hop!','깡충깡충!','o',['dog','frog','log'],`lulu|Look! A dog!|봐! 강아지야!|dog
+bobo|The dog can hop! Hop, hop, hop!|강아지가 깡충깡충 뛰어!|dog
+pip|A frog can hop, too!|개구리도 뛸 수 있어!|frog
+lulu|The frog is on the log!|개구리가 통나무 위에 있어!|log
+bobo|I can hop! Hop... oops!|나도 뛸 수 있어! 깡충… 이런!
+?lulu|Can you hop? Say, I can hop!|너도 뛸 수 있어? "I can hop!" 말해 봐!
+all|See you tomorrow!|내일 또 만나!`],
+['Hot, Hot, Hot!','앗, 뜨거워!','o',['pot','hot','rock'],`lulu|Mom makes soup in a pot.|엄마가 냄비에 수프를 만들어.|pot
+bobo|Can I have some? I'm hungry!|나도 먹어도 돼? 배고파!
+pip|Stop! It's hot!|멈춰! 뜨거워!|hot
+bobo|Hot, hot, hot! Ouch!|뜨거워, 뜨거워! 앗!|hot
+lulu|Sit on the rock and wait.|바위에 앉아서 기다려.|rock
+?lulu|Is it hot? Say, it's hot!|뜨거워? "It's hot!" 말해 봐!|hot
+all|See you tomorrow!|내일 또 만나!`],
+['Tick, Tock','째깍째깍','o',['clock','lock','mom'],`lulu|Tick, tock! Look at the clock!|째깍째깍! 시계 좀 봐!|clock
+bobo|It's time for bed!|잘 시간이야!|clock
+pip|Mom! Lock the door!|엄마! 문 잠가요!|lock
+lulu|Good night, Mom!|안녕히 주무세요, 엄마!|mom
+bobo|Good night, clock! Ha ha!|잘 자, 시계야! 하하!
+?lulu|Say, good night, Mom!|"Good night, Mom!" 말해 봐!|mom
+all|See you tomorrow!|내일 또 만나!`],
+['Pop!','펑!','o',['ox','pop','fox'],`lulu|Look! A big ox!|봐! 커다란 황소야!|ox
+bobo|And a fox on the ox!|그리고 황소 위에 여우!|fox
+pip|The fox has a red balloon.|여우가 빨간 풍선을 갖고 있어.|pop
+bobo|Pop! Oh no!|펑! 이런!|pop
+lulu|Ha ha! It's OK, fox!|하하! 괜찮아, 여우야!
+?lulu|Say, pop!|"Pop!" 말해 봐!|pop
+all|See you tomorrow!|내일 또 만나!`],
+['The Red Hen','빨간 암탉','e',['hen','bed','egg'],`lulu|Look! A red hen!|봐! 빨간 암탉이야!|hen
+bobo|The hen is on my bed!|암탉이 내 침대 위에 있어!|bed
+pip|Get off the bed, hen!|침대에서 내려와, 암탉아!
+lulu|Look! The hen has an egg!|봐! 암탉이 알을 낳았어!|egg
+bobo|An egg on my bed? Wow!|내 침대에 알이? 우와!|egg
+?lulu|What color is the hen? Say, red!|암탉은 무슨 색이야? "Red!" 말해 봐!|red
+all|See you tomorrow!|내일 또 만나!`],
+['Ten Pens','펜 열 개','e',['ten','pen','net'],`lulu|I have ten pens!|나 펜이 열 개 있어!|pen
+bobo|Ten? Let me count! One, two... ten!|열 개? 세어 볼게! 하나, 둘… 열!|ten
+pip|I want a pen, too!|나도 펜 갖고 싶어!|pen
+lulu|Here you are, Pip!|여기 있어, 핍!|pen
+bobo|Let's play! Kick it in the net!|놀자! 골대에 차 넣어!|net
+?lulu|Say, here you are!|"Here you are!" 말해 봐!
+all|See you tomorrow!|내일 또 만나!`],
+['Run to the Bus!','버스로 뛰어!','u',['sun','bus','run'],`lulu|The sun is up! Good morning!|해가 떴어! 좋은 아침!|sun
+bobo|Oh no! The bus! Run, run, run!|이런! 버스다! 뛰어, 뛰어!|run
+pip|Wait for me!|나 기다려!
+lulu|We are on the bus! Yay!|우리 버스에 탔어! 야호!|bus
+bobo|I'm hot. Too much sun!|더워. 햇볕이 너무 세!|sun
+?lulu|Say, good morning!|"Good morning!" 말해 봐!|sun
+all|See you tomorrow!|내일 또 만나!`],
+['A Bug in My Cup','컵 속의 벌레','u',['bug','cup','hug'],`bobo|I want juice in my cup.|내 컵에 주스 마시고 싶어.|cup
+pip|Wait! A bug in the cup!|잠깐! 컵 안에 벌레가 있어!|bug
+bobo|Eek! A bug! Help!|으악! 벌레다! 도와줘!|bug
+lulu|It's a little bug. Bye, bug!|작은 벌레야. 잘 가, 벌레야!
+bobo|Thank you, Lulu! Hug!|고마워, 루루! 안아 줄게!|hug
+?lulu|Say, I love you!|"I love you!" 말해 봐!|hug
+all|See you tomorrow!|내일 또 만나!`],
+['Look Out, Duck!','조심해, 오리야!','u',['duck','nut','truck'],`lulu|Look! A duck!|봐! 오리야!|duck
+bobo|The duck has a nut.|오리가 땅콩을 갖고 있어.|nut
+pip|Quack, quack! Yum!|꽥꽥! 냠!|duck
+lulu|Look out! A big truck!|조심해! 큰 트럭이야!|truck
+bobo|Run, duck, run!|뛰어, 오리야, 뛰어!
+?lulu|Say, look out!|"Look out!" 말해 봐!|truck
+all|See you tomorrow!|내일 또 만나!`],
+['A Ship at Sea','바다 위의 배','sh',['ship','shell','sheep'],`lulu|Let's go to the sea on a ship!|배 타고 바다에 가자!|ship
+bobo|I see a shell on the sand.|모래 위에 조개껍데기가 보여.|shell
+pip|Shh! Can you hear the sea?|쉿! 바다 소리 들려?|shell
+lulu|Look! A sheep on the ship!|봐! 배 위에 양이 있어!|sheep
+bobo|A sheep on a ship? That's silly!|배 위에 양이? 웃기다!|sheep
+?lulu|What do you see? Say, I see a ship!|뭐가 보여? "I see a ship!" 말해 봐!|ship
+all|See you tomorrow!|내일 또 만나!`],
+['Cheese, Please!','치즈 주세요!','ch',['chick','cheese','chair'],`lulu|A little chick is on my chair.|작은 병아리가 내 의자 위에 있어.|chick
+pip|Cheep, cheep! The chick is hungry.|삐약삐약! 병아리가 배고프대.|chick
+bobo|Does the chick like cheese?|병아리가 치즈를 좋아할까?|cheese
+lulu|No, chicks eat seeds, Bobo!|아니, 병아리는 씨앗을 먹어, 보보!|chair
+bobo|Then I will eat the cheese! Yum!|그럼 내가 치즈 먹을래! 냠!|cheese
+?lulu|Say, cheese, please!|"Cheese, please!" 말해 봐!|cheese
+all|See you tomorrow!|내일 또 만나!`],
+['Bath Time','목욕 시간','th',['three','bath','thumb'],`lulu|It's bath time!|목욕 시간이야!|bath
+bobo|One, two, three! Three friends in the bath!|하나, 둘, 셋! 욕조에 친구 셋!|three
+pip:sad|No! I don't like water!|싫어! 나 물 싫어해!
+lulu|Come on, Pip. It's warm!|이리 와, 핍. 따뜻해!|bath
+pip|Hmm... OK! Thumbs up!|음… 좋아! 최고!|thumb
+?lulu|Do you like baths? Say, thumbs up!|목욕 좋아해? "Thumbs up!" 말해 봐!|thumb
+all|See you tomorrow!|내일 또 만나!`],
+['What Is That?','저건 뭐야?','wh',['what','whale','white'],`lulu|What is that in the sea?|바다에 있는 저건 뭐야?|what
+bobo|It's a big whale!|커다란 고래야!|whale
+pip|What color is the whale?|고래는 무슨 색이야?|whale
+lulu|It's blue and white!|파란색이랑 하얀색이야!|white
+bobo|Hello, whale! Can we swim with you?|안녕, 고래야! 같이 수영해도 돼?|whale
+?lulu|Say, what is that?|"What is that?" 말해 봐!|what
+all|See you tomorrow!|내일 또 만나!`],
+['Fish and Chips','피시 앤 칩스','sh · ch',['chips','fish','shoe'],`bobo|I'm so hungry! Let's eat!|너무 배고파! 먹자!
+lulu|I want fish and chips!|피시 앤 칩스 먹고 싶어!|chips
+pip|Fish? I want fish, too!|생선? 나도 생선 먹을래!|fish
+bobo|Oops! I have chips on my shoe!|이런! 신발에 감자튀김이 묻었어!|shoe
+lulu|Ha ha! Silly Bobo!|하하! 엉뚱한 보보!
+?lulu|What do you want? Say, I want chips!|뭐 먹고 싶어? "I want chips!" 말해 봐!|chips
+all|See you tomorrow!|내일 또 만나!`],
+['The Frog on the Flag','깃발 위의 개구리','fl · fr',['flag','flower','frog'],`lulu|Look at the flowers in the park!|공원에 있는 꽃들 좀 봐!|flower
+bobo|I see a frog on a flag!|깃발 위에 개구리가 보여!|flag
+pip|The frog can jump so high!|개구리가 정말 높이 뛸 수 있어!|frog
+lulu|Jump, frog, jump!|뛰어, 개구리야, 뛰어!|frog
+bobo|Now the frog is on a flower!|이제 개구리가 꽃 위에 있어!|flower
+?lulu|Where is the frog? Say, on a flower!|개구리는 어디 있어? "On a flower!" 말해 봐!|flower
+all|See you tomorrow!|내일 또 만나!`],
+['Snow and Stars','눈과 별','st · sn',['star','snow','snake'],`lulu|It's night. I can see a star.|밤이야. 별이 보여.|star
+bobo|Look! It's snowing! Snow, snow!|봐! 눈이 와! 눈, 눈!|snow
+pip|Brr! It's so cold!|으으! 너무 추워!|snow
+bobo|Eek! Is that a snake?|으악! 저거 뱀이야?|snake
+lulu|No, Bobo. It's your scarf!|아니야, 보보. 네 목도리야!
+?lulu|Say, I can see a star!|"I can see a star!" 말해 봐!|star
+all|See you tomorrow!|내일 또 만나!`],
+['Train Trip','기차 여행','tr · dr',['train','tree','drum'],`lulu|Let's go on a train trip!|기차 여행 가자!|train
+bobo|Choo, choo! The train is fast!|칙칙폭폭! 기차가 빨라!|train
+pip|I can see big trees!|큰 나무들이 보여!|tree
+bobo|Let's play the drum! Boom, boom!|북 치자! 둥, 둥!|drum
+lulu|Bobo, shh! Be quiet on the train!|보보, 쉿! 기차에서는 조용히 해야 해!|train
+?lulu|Say, choo, choo!|"Choo, choo!" 말해 봐!|train
+all|See you tomorrow!|내일 또 만나!`],
+['At the Beach','바닷가에서','cr · sw · sp',['crab','swim','spoon'],`lulu|We are at the beach!|우리 바닷가에 왔어!
+bobo|Let's swim! Swim, swim, swim!|수영하자! 첨벙첨벙!|swim
+pip:sad|Ouch! A crab!|아야! 게다!|crab
+lulu|The crab is small. It's OK, Pip.|게는 작아. 괜찮아, 핍.|crab
+bobo|I'm hungry. Where is my spoon?|배고파. 내 숟가락 어디 있지?|spoon
+?lulu|Can you swim? Say, I can swim!|수영할 수 있어? "I can swim!" 말해 봐!|swim
+all|See you tomorrow!|내일 또 만나!`],
+['Block Tower','블록 탑','bl',['block','blue','black'],`lulu|Let's play with blocks!|블록 가지고 놀자!|block
+bobo|I want the blue blocks.|나는 파란 블록이 좋아.|blue
+pip|I want the black blocks.|나는 검은 블록이 좋아.|black
+lulu|Let's make a big tower! Up, up, up!|큰 탑을 만들자! 위로, 위로!|block
+bobo:sad|Oh no! It fell down!|이런! 무너졌어!
+?lulu|What color do you like? Say, I like blue!|무슨 색 좋아해? "I like blue!" 말해 봐!|blue
+all|See you tomorrow!|내일 또 만나!`],
+['A Cake for Lulu','루루의 생일 케이크','a_e',['cake','plate','game'],`bobo|Today is Lulu's birthday!|오늘은 루루 생일이야!
+pip|Let's make a big cake for her.|루루를 위해 큰 케이크를 만들자.|cake
+bobo|I will put the cake on a plate.|내가 케이크를 접시에 놓을게.|plate
+lulu|Wow! A cake for me? Thank you!|우와! 나를 위한 케이크? 고마워!|cake
+pip|Let's play a game after the cake!|케이크 먹고 게임하자!|game
+?bobo|Say, happy birthday, Lulu!|"Happy birthday, Lulu!" 말해 봐!|cake
+all|See you tomorrow!|내일 또 만나!`],
+['Bikes and Kites','자전거와 연','i_e',['bike','kite','five'],`lulu|I like to ride my bike in the park.|나는 공원에서 자전거 타는 게 좋아.|bike
+bobo|I have a kite. Let's fly it!|나 연 있어. 날리자!|kite
+pip|The kite is up in the sky!|연이 하늘 높이 떴어!|kite
+lulu|One, two, three, four, five! Five kites!|하나, 둘… 다섯! 연이 다섯 개!|five
+bobo|This is the best day ever!|오늘 최고의 날이야!
+?lulu|What do you like? Say, I like my bike!|뭐 좋아해? "I like my bike!" 말해 봐!|bike
+all|See you tomorrow!|내일 또 만나!`],
+['A Rose for Lulu','루루에게 장미를','o_e',['bone','nose','rose'],`lulu|The dog has a bone.|강아지가 뼈다귀를 갖고 있어.|bone
+bobo|Sniff, sniff! The dog has a big nose.|킁킁! 강아지는 코가 커.|nose
+pip|Look! The dog found a rose!|봐! 강아지가 장미를 찾았어!|rose
+lulu|A rose for me? You are so sweet!|나한테 장미를? 정말 다정하다!|rose
+bobo|Achoo! The rose tickles my nose!|에취! 장미가 코를 간지럽혀!|nose
+?lulu|Say, you are so sweet!|"You are so sweet!" 말해 봐!|rose
+all|See you tomorrow!|내일 또 만나!`],
+['A Huge Ice Cube','커다란 얼음','u_e',['cube','huge','cute'],`bobo:sad|It's so hot today!|오늘 너무 더워!
+lulu|Here is an ice cube for you.|여기 얼음 하나 줄게.|cube
+pip|Look at the huge elephant! It is hot, too.|커다란 코끼리 좀 봐! 코끼리도 더운가 봐.|huge
+bobo|Let's give the elephant a huge ice cube!|코끼리한테 커다란 얼음을 주자!|cube
+lulu|Aww, the elephant is so cute!|아, 코끼리 너무 귀엽다!|cute
+?lulu|Say, so cute!|"So cute!" 말해 봐!|cute
+all|See you tomorrow!|내일 또 만나!`],
+['Going Home','집으로 가는 길','a_e · i_e · o_e',['plane','smile','home'],`lulu|We are going home on a plane!|우리 비행기 타고 집에 가!|plane
+bobo|The plane is so fast! Whoosh!|비행기가 정말 빨라! 슝!|plane
+pip:sad|I am a little scared.|나 조금 무서워.
+lulu|It's OK, Pip. Look at me and smile.|괜찮아, 핍. 나를 보고 웃어 봐.|smile
+pip|OK! I can smile now. We are home!|좋아! 이제 웃을 수 있어. 집에 왔다!|home
+?lulu|Say, it's OK!|"It's OK!" 말해 봐!|smile
+all|See you tomorrow!|내일 또 만나!`],
+['A Rainy Day','비 오는 날','ai · oa',['rain','coat','boat'],`lulu|Oh no, it's raining today.|이런, 오늘 비가 와.|rain
+bobo|Put on your coat, Pip!|핍, 코트 입어!|coat
+pip|Let's make a paper boat!|종이배 만들자!|boat
+lulu|Our boat can float on the water!|우리 배가 물 위에 떠!|boat
+bobo|I love rainy days!|나는 비 오는 날이 좋아!|rain
+?lulu|How is the weather? Say, it's raining!|날씨 어때? "It's raining!" 말해 봐!|rain
+all|See you tomorrow!|내일 또 만나!`],
+['Good Night, Moon','잘 자, 달님','oo',['moon','book','look'],`lulu|Look! The moon is so big tonight.|봐! 오늘 밤 달이 정말 커.|moon
+bobo|Let's read a book about the moon.|달에 관한 책을 읽자.|book
+pip|Can we go to the moon?|우리 달에 갈 수 있어?|moon
+lulu|Maybe one day! Look at the stars, too.|언젠가는! 별들도 봐.|look
+bobo|Good night, moon. Good night, book.|잘 자, 달님. 잘 자, 책아.|book
+?lulu|Say, good night, moon!|"Good night, moon!" 말해 봐!|moon
+all|See you tomorrow!|내일 또 만나!`],
+['Grow, Seed, Grow!','자라라, 씨앗아!','ee',['bee','seed','feet'],`lulu|I see a bee on the tree.|나무 위에 벌이 보여.|bee
+bobo|Buzz, buzz! Will the bee sting me?|윙윙! 벌이 나를 쏠까?|bee
+lulu|No, the bee wants flowers. Let's plant a seed.|아니, 벌은 꽃을 좋아해. 씨앗을 심자.|seed
+pip|I can dig with my feet!|나는 발로 땅을 팔 수 있어!|feet
+bobo|Grow, seed, grow!|자라라, 씨앗아, 자라라!|seed
+?lulu|Say, grow, seed, grow!|"Grow, seed, grow!" 말해 봐!|seed
+all|See you tomorrow!|내일 또 만나!`],
+['Off to the Farm','농장에 가요','ar · or',['car','farm','corn'],`lulu|We are going to the farm by car.|우리 차 타고 농장에 가.|car
+bobo|I see cows and pigs at the farm!|농장에 소랑 돼지가 보여!|farm
+pip|Look at all the corn! It's so tall.|옥수수 좀 봐! 정말 키가 커.|corn
+lulu|Let's pick some corn for dinner.|저녁으로 먹을 옥수수를 따자.|corn
+bobo|I will carry it to the car. It's heavy!|내가 차까지 들고 갈게. 무거워!|car
+?lulu|Where are we going? Say, to the farm!|우리 어디 가? "To the farm!" 말해 봐!|farm
+all|See you tomorrow!|내일 또 만나!`],
+["The Bird's Birthday",'아기 새의 생일','ir',['bird','shirt','girl'],`lulu|Today is a little bird's birthday!|오늘은 아기 새의 생일이야!|bird
+bobo|What can we give to the bird?|새한테 뭘 줄 수 있을까?
+pip|A little shirt! A pink shirt!|작은 셔츠! 분홍 셔츠!|shirt
+lulu|The girl next door made a cake, too.|옆집 여자아이도 케이크를 만들었어.|girl
+bobo|Happy birthday, little bird! Tweet, tweet!|생일 축하해, 아기 새야! 짹짹!|bird
+?lulu|You learned so much! Say, I can do it!|정말 많이 배웠어! "I can do it!" 말해 봐!
+all|Hooray! You did it!|만세! 해냈어!`]];
+
+/* 레슨별 주제 단어 7개 (단어:그림:뜻) — 소리 단어 3개와 합쳐 하루 10단어 */
+const PK=[
+'baby:👶:아기|boy:👦:남자아이|grandma:👵:할머니|grandpa:👴:할아버지|family:👪:가족|hand:✋:손|wave:👋:손 흔들기',
+'happy:😀:행복한|sad:😢:슬픈|angry:😠:화난|sleepy:😪:졸린|scared:😱:무서운|silly:🤪:웃기는|love:❤️:사랑',
+'night:🌃:밤|owl:🦉:부엉이|spider:🕷️:거미|mouse:🐭:생쥐|ladybug:🐞:무당벌레|snail:🐌:달팽이|butterfly:🦋:나비',
+'bread:🍞:빵|rice:🍚:밥|noodles:🍜:국수|apple:🍎:사과|banana:🍌:바나나|juice:🧃:주스|water:💧:물',
+'dress:👗:원피스|pants:👖:바지|glasses:👓:안경|scarf:🧣:목도리|gloves:🧤:장갑|boots:👢:부츠|ring:💍:반지',
+'cow:🐮:소|horse:🐴:말|goat:🐐:염소|rooster:🐓:수탉|rabbit:🐰:토끼|turkey:🦃:칠면조|llama:🦙:라마',
+'party:🎉:파티|candle:🕯️:초|ribbon:🎀:리본|cookie:🍪:쿠키|candy:🍬:사탕|ice cream:🍦:아이스크림|letter:💌:편지',
+'eye:👁️:눈|ear:👂:귀|tooth:🦷:이|hair:💇:머리카락|leg:🦵:다리|arm:💪:팔|finger:☝️:손가락',
+'ball:⚽:공|basketball:🏀:농구|tennis:🎾:테니스|jump:🤸:점프|skate:⛸️:스케이트|medal:🏅:메달|bowling:🎳:볼링',
+'island:🏝️:섬|mountain:🏔️:산|river:🏞️:강|leaf:🍃:나뭇잎|cactus:🌵:선인장|mushroom:🍄:버섯|volcano:🌋:화산',
+'door:🚪:문|sofa:🛋️:소파|toilet:🚽:변기|key:🔑:열쇠|bell:🔔:종|picture:🖼️:그림|umbrella:☂️:우산',
+'turtle:🐢:거북이|swan:🦢:백조|lizard:🦎:도마뱀|kangaroo:🦘:캥거루|monkey:🐒:원숭이|tiger:🐯:호랑이|lion:🦁:사자',
+'fork:🍴:포크|knife:🔪:칼|bowl:🥣:그릇|salt:🧂:소금|pizza:🍕:피자|burger:🍔:햄버거|hot dog:🌭:핫도그',
+'dream:💭:꿈|morning:🌅:아침|evening:🌆:저녁|watch:⌚:손목시계|calendar:📅:달력|tired:🥱:피곤한|rainbow:🌈:무지개',
+'robot:🤖:로봇|puzzle:🧩:퍼즐|yo-yo:🪀:요요|clown:🤡:광대|guitar:🎸:기타|piano:🎹:피아노|trumpet:🎺:트럼펫',
+'green:🟢:초록색|yellow:🟡:노란색|orange:🟠:주황색|purple:🟣:보라색|brown:🟤:갈색|gold:🥇:금|silver:🥈:은',
+'one:1️⃣:하나|two:2️⃣:둘|four:4️⃣:넷|seven:7️⃣:일곱|eight:8️⃣:여덟|nine:9️⃣:아홉|hundred:💯:백',
+'taxi:🚕:택시|police car:🚓:경찰차|fire truck:🚒:소방차|ambulance:🚑:구급차|subway:🚇:지하철|helicopter:🚁:헬리콥터|rocket:🚀:로켓',
+'tea:🍵:차|honey:🍯:꿀|pancake:🥞:팬케이크|butter:🧈:버터|sandwich:🥪:샌드위치|bacon:🥓:베이컨|donut:🍩:도넛',
+'penguin:🐧:펭귄|eagle:🦅:독수리|parrot:🦜:앵무새|peacock:🦚:공작|flamingo:🦩:홍학|dove:🕊️:비둘기|zebra:🦓:얼룩말',
+'octopus:🐙:문어|shark:🦈:상어|dolphin:🐬:돌고래|squid:🦑:오징어|shrimp:🦐:새우|lobster:🦞:바닷가재|ocean:🌊:바다',
+'carrot:🥕:당근|potato:🥔:감자|tomato:🍅:토마토|onion:🧅:양파|broccoli:🥦:브로콜리|cucumber:🥒:오이|pepper:🌶️:고추',
+'soap:🧼:비누|shower:🚿:샤워|sponge:🧽:스펀지|basket:🧺:바구니|mirror:🪞:거울|lotion:🧴:로션|toilet paper:🧻:휴지',
+'cloud:☁️:구름|wind:🌬️:바람|storm:⛈️:폭풍|lightning:⚡:번개|snowman:⛄:눈사람|sky:🌌:하늘|fog:🌫️:안개',
+'salad:🥗:샐러드|spaghetti:🍝:스파게티|taco:🌮:타코|sushi:🍣:초밥|dumpling:🥟:만두|popcorn:🍿:팝콘|pie:🥧:파이',
+'tulip:🌷:튤립|sunflower:🌻:해바라기|palm tree:🌴:야자나무|pine tree:🌲:소나무|clover:🍀:클로버|grapes:🍇:포도|strawberry:🍓:딸기',
+'planet:🪐:행성|earth:🌍:지구|comet:☄️:혜성|alien:👽:외계인|ufo:🛸:비행접시|telescope:🔭:망원경|space:🌠:우주',
+'school:🏫:학교|hospital:🏥:병원|bank:🏦:은행|hotel:🏨:호텔|castle:🏰:성|tent:⛺:텐트|station:🚉:역',
+'beach:🏖️:해변|sunglasses:🕶️:선글라스|surfing:🏄:서핑|swimsuit:👙:수영복|sunny:🌞:화창한|coconut:🥥:코코넛|watermelon:🍉:수박',
+'circle:⭕:동그라미|square:🟥:네모|triangle:🔺:세모|heart:💗:하트|diamond:🔷:다이아몬드|arrow:➡️:화살표|cross:❌:엑스',
+'chocolate:🍫:초콜릿|cupcake:🧁:컵케이크|pudding:🍮:푸딩|lollipop:🍭:막대사탕|cherry:🍒:체리|peach:🍑:복숭아|lemon:🍋:레몬',
+'walk:🚶:걷다|dance:💃:춤추다|sing:🎶:노래하다|write:✍️:쓰다|draw:🖍️:그리다|climb:🧗:오르다|paint:🎨:색칠하다',
+'doctor:👩‍⚕️:의사|teacher:👩‍🏫:선생님|chef:👩‍🍳:요리사|farmer:👨‍🌾:농부|police:👮:경찰관|king:🤴:왕|queen:👸:여왕',
+'giraffe:🦒:기린|hippo:🦛:하마|rhino:🦏:코뿔소|gorilla:🦍:고릴라|camel:🐫:낙타|panda:🐼:판다|koala:🐨:코알라',
+'suitcase:🧳:여행가방|ticket:🎫:표|camera:📷:카메라|phone:📱:전화기|money:💰:돈|bridge:🌉:다리(건너는)|city:🏙️:도시',
+'violin:🎻:바이올린|saxophone:🎷:색소폰|microphone:🎤:마이크|headphones:🎧:헤드폰|radio:📻:라디오|music:🎵:음악|banjo:🪕:밴조',
+'ghost:👻:유령|firework:🎆:불꽃놀이|crown:👑:왕관|wizard:🧙:마법사|fairy:🧚:요정|unicorn:🦄:유니콘|dragon:🐉:용',
+'tangerine:🍊:귤|melon:🍈:멜론|pear:🍐:배(과일)|pineapple:🍍:파인애플|kiwi:🥝:키위|avocado:🥑:아보카도|mango:🥭:망고',
+'pumpkin:🎃:호박|wheat:🌾:밀|chestnut:🌰:밤|garlic:🧄:마늘|eggplant:🍆:가지|sweet potato:🍠:고구마|lettuce:🥬:상추',
+'thank you:🙏:고마워요|sorry:😔:미안해요|please:🥺:부탁해요|clap:👏:박수|hooray:🙌:만세|kiss:😘:뽀뽀|good:👌:좋아요'];
+PK.forEach(p=>p.split('|').forEach(x=>{const [w,e,k]=x.split(':');if(!WD[w])WD[w]=['',e,k]}));
+
+const RATE=[.8,.85,.9,.95];
+function pickSpeak(story,lv){const lim=[4,6,8,99][lv],n=lv<2?3:4;const out=story.filter(l=>!l.ask&&l.who!=='all'&&l.text.split(/\s+/).length<=lim).slice(0,n).map(l=>[l.who,l.text,l.ko]);
+ const a=story.find(l=>l.ask);if(a){const m=a.text.match(/Say,\s*(.+)$/);if(m)out.push([a.who,m[1].charAt(0).toUpperCase()+m[1].slice(1),'오늘의 표현이에요'])}return out}
+function mkLesson(i){const [title,ko,focus,words,st]=LS[i];const lv=Math.min(3,Math.floor(i/10));
+ const story=st.split('\n').map(l=>{let [who,text,k,prop]=l.split('|');const ask=who[0]==='?';if(ask)who=who.slice(1);const [w2,mood]=who.split(':');return {who:w2,mood,text,ko:k,prop:prop||null,ask}});
+ const pack=PK[i].split('|').map(x=>x.split(':')[0]);const all=[...new Set(words.concat(pack))];
+ return {i,title,ko,letter:focus,phon:words,words:all,lv,story,speak:pickSpeak(story,lv),rime:Object.fromEntries(all.map(x=>[x,WD[x][0]]))}}
+function seeded(arr,seed){let x=seed*7919+13;const r=()=>(x=(x*9301+49297)%233280)/233280;return arr.map(v=>[r(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1])}
+function mkReview(wk,second){const ls=[0,1,2,3,4].map(d=>mkLesson(wk*5+d));const lv=ls[4].lv;const all=[...new Set(ls.flatMap(l=>l.words))];
+ return {review:true,second,i:ls[4].i,title:second?'Weekly Challenge':'Weekly Review',ko:second?'주간 도전':'주간 복습',letter:[...new Set(ls.flatMap(l=>l.letter.split(' · ')))].join(' · '),phon:[...new Set(ls.flatMap(l=>l.phon))],all,words:seeded(all,wk*2+(second?1:0)).slice(0,12),lv:second?Math.min(3,lv+1):lv,lessons:ls,story:null,rime:Object.assign({},...ls.map(l=>l.rime)),speak:ls.map(l=>l.speak[l.speak.length-1]).slice(0,second?5:4)}}
+const _lc={};function lessonForDay(n){if(n<0)return null;if(_lc[n])return _lc[n];const c=Math.floor(n/7)%8,d=n%7;return _lc[n]=d<5?mkLesson(c*5+d):mkReview(c,d===6)}
+function dayNum(k){return Math.round((Date.parse(k)-Date.parse(state.start))/864e5)}
+let viewDay=null;const W=()=>lessonForDay(dayNum(viewDay||TODAY))||lessonForDay(0);
+function learned(w){return [...new Set(LS.slice(0,w.i+1).flatMap(x=>x[3]))]}
+const icon=(w,cls='')=>ICON[w]?`<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true">${ICON[w]}</svg>`:`<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true"><text x="50" y="56" font-size="64" text-anchor="middle" dominant-baseline="middle">${WD[w]?WD[w][1]:''}</text></svg>`;
+const SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+
+/* 목소리: Claude 음성 → 기기 영어 음성 순서로 */
+let T=null;const VOICE={lulu:'airy',bobo:'rounded',pip:'glassy',all:'buttery',nar:'buttery'};let runId=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function web(text,who,rate){return new Promise(res=>{const fb=setTimeout(res,4000+text.length*140);try{const ss=window.speechSynthesis;if(!ss){clearTimeout(fb);setTimeout(res,900+text.length*60);return}const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate*.95;u.pitch={lulu:1.5,bobo:.8,pip:1.8}[who]||1.1;const vs=ss.getVoices();const v=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>{clearTimeout(fb);res()};window.__u=u;ss.speak(u)}catch(e){}})}
+function say(text,who='nar',rate=.9){const my=runId;duck(true);const p=T?T.speak(text,{voice:VOICE[who]||'buttery',language:'en',rate}).catch(()=>my===runId?web(text,who,rate):null):web(text,who,rate);return Promise.resolve(p).finally(()=>{if(my===runId)duck(false)})}
+function hush(){runId++;try{T&&T.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+
+/* 캐릭터 */
+function face(m,muzzle){const eyes=m==='sad'?'<circle cx="-13" cy="-80" r="4" fill="#1f2a5a"/><circle cx="13" cy="-80" r="4" fill="#1f2a5a"/><path d="M-20 -88l12 -5M20 -88l-12 -5" stroke="#1f2a5a" stroke-width="3" stroke-linecap="round"/>':'<circle cx="-13" cy="-82" r="5" fill="#1f2a5a"/><circle cx="13" cy="-82" r="5" fill="#1f2a5a"/><circle cx="-11" cy="-84" r="1.8" fill="#fff"/><circle cx="15" cy="-84" r="1.8" fill="#fff"/>';
+ const mouth=m==='sad'?'<path d="M-8 -58 q8 -7 16 0" stroke="#1f2a5a" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M-10 -63 q10 11 20 0z" fill="#d94d7d"/>';
+ return (muzzle||'')+eyes+'<ellipse cx="-24" cy="-68" rx="7" ry="4.5" fill="#ffb3cb"/><ellipse cx="24" cy="-68" rx="7" ry="4.5" fill="#ffb3cb"/>'+mouth}
+function chr(who,m){
+ if(who==='lulu')return `<circle cx="27" cy="-18" r="11" fill="#fff" stroke="#f3c9d8" stroke-width="2"/><circle cx="29" cy="-20" r="4" fill="#ffe1ec"/><ellipse cx="0" cy="-27" rx="26" ry="24" fill="#fff" stroke="#f3c9d8" stroke-width="2"/><ellipse cx="0" cy="-24" rx="14" ry="14" fill="#fff0f5"/><ellipse cx="-24" cy="-34" rx="7" ry="12" fill="#fff" stroke="#f3c9d8" stroke-width="2" transform="rotate(25 -24 -34)"/><ellipse cx="24" cy="-34" rx="7" ry="12" fill="#fff" stroke="#f3c9d8" stroke-width="2" transform="rotate(-25 24 -34)"/><ellipse cx="-13" cy="-4" rx="13" ry="7" fill="#fff" stroke="#f3c9d8" stroke-width="2"/><ellipse cx="13" cy="-4" rx="13" ry="7" fill="#fff" stroke="#f3c9d8" stroke-width="2"/><ellipse cx="-13" cy="-4" rx="5" ry="3" fill="#ffc6d9"/><ellipse cx="13" cy="-4" rx="5" ry="3" fill="#ffc6d9"/><ellipse cx="-15" cy="-128" rx="10" ry="28" fill="#fff" stroke="#f3c9d8" stroke-width="2" transform="rotate(-10 -15 -128)"/><ellipse cx="-15" cy="-126" rx="4.5" ry="19" fill="#ffc6d9" transform="rotate(-10 -15 -126)"/><ellipse cx="15" cy="-128" rx="10" ry="28" fill="#fff" stroke="#f3c9d8" stroke-width="2" transform="rotate(10 15 -128)"/><ellipse cx="15" cy="-126" rx="4.5" ry="19" fill="#ffc6d9" transform="rotate(10 15 -126)"/><circle cx="0" cy="-78" r="36" fill="#fff" stroke="#f3c9d8" stroke-width="2"/><path d="M22 -108l12 -6 2 12z" fill="#ffc23a"/><circle cx="28" cy="-108" r="4" fill="#ff6f9f"/>${face(m,'<path d="M-4 -72h8l-4 4z" fill="#ff8fb3"/>')}`;
+ if(who==='bobo')return `<ellipse cx="-30" cy="-34" rx="9" ry="14" fill="#b07a46" transform="rotate(25 -30 -34)"/><ellipse cx="30" cy="-34" rx="9" ry="14" fill="#b07a46" transform="rotate(-25 30 -34)"/><ellipse cx="0" cy="-28" rx="32" ry="27" fill="#c8925a"/><ellipse cx="-16" cy="-5" rx="14" ry="8" fill="#b07a46"/><ellipse cx="16" cy="-5" rx="14" ry="8" fill="#b07a46"/><ellipse cx="-16" cy="-5" rx="6" ry="3.5" fill="#e8b98a"/><ellipse cx="16" cy="-5" rx="6" ry="3.5" fill="#e8b98a"/><ellipse cx="0" cy="-22" rx="18" ry="16" fill="#e8c9a0"/><circle cx="-28" cy="-106" r="12" fill="#c8925a"/><circle cx="-28" cy="-106" r="6" fill="#e8b98a"/><circle cx="28" cy="-106" r="12" fill="#c8925a"/><circle cx="28" cy="-106" r="6" fill="#e8b98a"/><circle cx="0" cy="-78" r="38" fill="#c8925a"/>${face(m,'<ellipse cx="0" cy="-66" rx="16" ry="12" fill="#e8c9a0"/><ellipse cx="0" cy="-73" rx="6" ry="4.5" fill="#4a2e1a"/>')}`;
+ return `<path d="M24 -20 q30 -10 22 -44" stroke="#ff9f43" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-26" rx="24" ry="22" fill="#ff9f43"/><ellipse cx="0" cy="-22" rx="12" ry="12" fill="#ffd2a3"/><ellipse cx="-11" cy="-4" rx="10" ry="6" fill="#ff9f43"/><ellipse cx="11" cy="-4" rx="10" ry="6" fill="#ff9f43"/><path d="M-14 -4v3M-10 -4v3M10 -4v3M14 -4v3" stroke="#e07b1f" stroke-width="1.5"/><path d="M-30 -96 L-24 -128 L-6 -108Z M30 -96 L24 -128 L6 -108Z" fill="#ff9f43"/><circle cx="0" cy="-78" r="33" fill="#ff9f43"/><path d="M-8 -110 l2 12 M0 -112 v12 M8 -110 l-2 12" stroke="#e07b1f" stroke-width="3" stroke-linecap="round"/><path d="M-40 -70h18M-40 -63h18M22 -70h18M22 -63h18" stroke="#1f2a5a" stroke-width="1.8"/>${face(m,'<path d="M-4 -72h8l-4 4z" fill="#ff6f9f"/>')}`}
+const POS={lulu:70,bobo:160,pip:250};
+function scene(l){const moods=Object.assign({lulu:'happy',bobo:'happy',pip:'happy'},l.m||{});if(l.who!=='all')moods[l.who]=l.mood||'happy';
+ let s='<svg viewBox="0 0 320 200"><circle cx="290" cy="26" r="16" fill="#ffc23a"/><g fill="#fff" opacity=".85"><ellipse cx="40" cy="28" rx="22" ry="9"/><ellipse cx="56" cy="22" rx="14" ry="9"/></g>'+[30,120,205,300].map(x=>`<circle cx="${x}" cy="186" r="4" fill="#ff9ec0"/><circle cx="${x}" cy="186" r="1.6" fill="#ffc23a"/>`).join('');
+ for(const w of ['lulu','bobo','pip']){if(moods[w]==='hide')continue;const sc=w==='pip'?.62:.72;const act=l.who===w||l.who==='all';
+  s+=`<g class="${act?'hop':''}"><g transform="translate(${POS[w]} 178) scale(${sc})">${chr(w,moods[w])}</g></g>`}
+ if(l.prop){const x=l.who==='all'?132:Math.min(262,Math.max(4,POS[l.who]+(l.who==='pip'?-86:30)));s+=`<svg x="${x}" y="14" width="60" height="60" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fff" opacity=".92"/><g transform="translate(12 12) scale(.76)">${icon(l.prop).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></svg>`}
+ return s+'</svg>'}
+
+/* 활동 화면 */
+const sb=$('sb');
+function openStage(title,html,song){hush();musSong(song||'home');$('stTitle').textContent=title;sb.innerHTML=html;$('stage').classList.add('on');document.body.style.overflow='hidden';$('stX').focus()}
+function closeStage(){hush();viewDay=null;musSong('home');$('stage').classList.remove('on');document.body.style.overflow='';sb.innerHTML=''}
+$('stX').addEventListener('click',closeStage);
+function finishBtn(id,label){return `<button class="btn" data-finish="${id}">${label||'다 했어요!'}</button>`}
+sb.addEventListener('click',e=>{const f=e.target.closest('[data-finish]');if(f){const id=f.dataset.finish;closeStage();complete(id)}});
+
+function actWatch(L){const w=(L&&L.story)?L:W();if(w.review)return pickStory(w);let ko=w.lv<2;const rate=RATE[w.lv];
+ openStage('루루 영상 · '+w.ko,`<div class="scene" id="sc">${scene({who:'all'})}</div><div class="sub en" id="sub">${w.title}</div><div class="subk" id="subk">${w.ko} · Lv.${w.lv+1}</div><div class="row" id="ctl"><button class="btn" id="play">${SPK}이야기 시작</button><button class="btn alt" id="kot"></button></div>`);
+ const setK=()=>{$('kot').textContent=ko?'한국어 자막 끄기':'한국어 자막 켜기'};setK();
+ $('kot').onclick=()=>{ko=!ko;setK();$('subk').style.visibility=ko?'visible':'hidden'};
+ $('play').onclick=async()=>{const my=runId;$('play').hidden=true;$('subk').style.visibility=ko?'visible':'hidden';
+  for(const l of w.story){if(my!==runId)return;$('sc').innerHTML=scene(l);const sub=$('sub');sub.textContent=l.text;sub.classList.toggle('pulse',!!l.ask);$('subk').textContent=l.ko;
+   await say(l.text,l.who,rate);if(my!==runId)return;
+   if(l.ask){$('subk').style.visibility='visible';$('subk').textContent='이제 네 차례! 크게 말해 봐!';await wait(4500);$('subk').style.visibility=ko?'visible':'hidden'}else await wait(650)}
+  if(my!==runId)return;$('sub').classList.remove('pulse');$('sub').textContent='The End!';$('subk').style.visibility='visible';$('subk').textContent='끝까지 봤어요!';
+  if(!sb.querySelector('[data-finish]'))$('ctl').insertAdjacentHTML('afterbegin',finishBtn('watch','다 봤어요!'));$('play').hidden=false;$('play').innerHTML=SPK+'한 번 더 보기'}}
+function pickStory(w){openStage('루루 영상 · '+w.ko,`<div class="sub">이번 주 이야기 중 하나를 골라 봐요</div><div class="missions" id="ps" style="width:100%">${w.lessons.map((l,j)=>`<button class="m" data-j="${j}"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#ff6f9f"/></svg></span><span class="t en">${l.title}</span><span class="s">${l.ko}</span></button>`).join('')}</div>`);
+ $('ps').onclick=e=>{const b=e.target.closest('[data-j]');if(b)actWatch(w.lessons[+b.dataset.j])}}
+
+function actSing(){const w=W();const r1=RATE[w.lv],r2=Math.min(1.1,r1+.15);const words=w.review?shuffle(w.phon).slice(0,6):w.phon;const ch=x=>w.rime[x]||x;
+ openStage('Pip 소리 노래 · '+w.letter,`<div class="letter en"${w.letter.length>2?' style="font-size:clamp(48px,11vw,90px)"':''}>${w.letter}</div><div class="subk">${w.review?'이번 주 소리 총정리!':'오늘의 소리 '+w.letter+'!'} 단어를 누르면 들려요</div><div class="row" id="wr">${words.map(x=>`<button class="wc" data-w="${x}">${icon(x)}<span class="w en">${x}</span><span class="k">${w.rime[x]?'-'+w.rime[x]:'&nbsp;'}</span></button>`).join('')}</div><div class="sub en" id="sub"></div><div class="row" id="ctl"><button class="btn" id="play">${SPK}노래 시작</button></div>`,'sing');
+ const pop=c=>{c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')};
+ const showSub=(parts,k)=>{$('sub').innerHTML=parts.map((p,j)=>`<span class="bt${j===k?' now':''}${j<k?' past':''}">${p}</span>`).join('<span class="sep"> · </span>')};
+ const chant=async(x,rate,my)=>{const rm=ch(x),parts=[rm,rm,x],c=sb.querySelector(`[data-w="${x}"]`);c.classList.add('lit');
+  for(let j=0;j<3;j++){if(my!==runId){c.classList.remove('lit');return}showSub(parts,j);if(j===2)pop(c);await say(j===2?x+'!':rm,'pip',rate);await wait(j===2?250:120)}
+  c.classList.remove('lit')};
+ $('wr').onclick=async e=>{const b=e.target.closest('.wc');if(!b)return;pop(b);chime(false);hush();const my=runId;const x=b.dataset.w;
+  if(w.rime[x]){showSub([w.rime[x],x],0);await say(w.rime[x],'pip',r1);if(my!==runId)return;showSub([w.rime[x],x],1)}else showSub([x],0);await say(x+'!','pip',r1)};
+ $('play').onclick=async()=>{hush();const my=runId;$('play').hidden=true;
+  for(let r=0;r<2;r++){for(const x of words){await chant(x,r?r2:r1,my);if(my!==runId)return}
+   if(!r){$('sub').textContent='One more time! Faster!';await say('One more time! Faster!','lulu');if(my!==runId)return}}
+  $('sub').textContent='Yay! Great singing!';say('Yay! Great singing!','lulu');
+  if(!sb.querySelector('[data-finish]'))$('ctl').insertAdjacentHTML('afterbegin',finishBtn('sing','다 불렀어요!'));$('play').hidden=false;$('play').innerHTML=SPK+'한 번 더'}}
+
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function actCards(){const w=W(),lv=w.lv,N=[10,10,12,12][lv]+(w.second?2:0),nOpt=lv===0?3:4,pool=w.all||w.words,all=learned(w);let round=0,good=0,ans=null,tries=0,mode='listen';
+ const modeOf=r=>lv===0?'listen':lv===1?'listen':lv===2?(r%2?'read':'listen'):(r%3===0?'listen':'read');
+ const labels=r=>lv===0||(lv===1&&r<N/2);
+ openStage('단어 카드 게임 · Lv.'+(lv+1),`<div class="dots" id="dots">${'<i></i>'.repeat(N)}</div><div class="sub" id="q"></div><button class="btn alt" id="again">${SPK}다시 듣기</button><div id="pic"></div><div class="grid4" id="g4"></div>`);
+ const next=()=>{if(round>=N)return end();let a;do{a=pool[Math.random()*pool.length|0]}while(a===ans&&pool.length>1);ans=a;tries=0;mode=modeOf(round);
+  const others=shuffle(pool.filter(x=>x!==a)).concat(shuffle(all.filter(x=>x!==a&&!pool.includes(x))));const opts=shuffle([a,...others.slice(0,nOpt-1)]);
+  if(mode==='listen'){$('q').textContent='잘 듣고 맞는 그림을 눌러요!';$('again').hidden=false;$('pic').innerHTML='';
+   $('g4').innerHTML=opts.map(x=>`<button class="wc" data-w="${x}">${icon(x)}<span class="w en" style="visibility:${labels(round)?'visible':'hidden'}">${x}</span></button>`).join('');
+   const my=runId;setTimeout(()=>{if(my===runId)say(ans,'lulu',RATE[lv])},300)}
+  else{$('q').textContent='이 그림은 영어로 뭘까요? 읽고 골라요!';$('again').hidden=true;$('pic').innerHTML=`<div class="wc" style="width:150px;cursor:default">${icon(ans)}</div>`;
+   $('g4').innerHTML=opts.map(x=>`<button class="wc txt" data-w="${x}"><span class="w en">${x}</span></button>`).join('')}};
+ const end=()=>{const rk=Math.max(1,30-Math.round(good/N*27));sb.innerHTML=`<svg viewBox="0 0 24 24" width="110" height="110" class="hop"><use href="#starP"/></svg><div class="sub en">${good>=N*.75?'Excellent!':'Good job!'}</div><div class="subk" style="font-size:22px;color:var(--ink)">${N}문제 중 ${good}개를 한 번에 맞혔어요!</div><div class="subk">오늘 게임한 친구들 중 상위 ${rk}%</div><div class="row">${finishBtn('cards','좋아요!')}<button class="btn alt" id="replay">한 판 더</button></div>`;say(good>=N*.75?'Excellent!':'Good job!','lulu');chime(true);$('replay').onclick=()=>actCards()};
+ $('again').onclick=()=>{hush();say(ans,'lulu',.75)};
+ $('g4').onclick=async e=>{const b=e.target.closest('.wc');if(!b||b.disabled)return;const my=runId;
+  if(b.dataset.w===ans){b.classList.add('right');sb.querySelectorAll('#g4 .wc').forEach(x=>x.disabled=true);if(!tries)good++;const d=$('dots').children[round];d.className=tries?'miss':'on';chime(false);
+   await say(`Yes! ${ans}!`,'pip');if(my!==runId)return;await wait(400);if(my!==runId)return;round++;next()}
+  else{tries++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');say(mode==='read'?`That says ${b.dataset.w}. Try again!`:`${b.dataset.w}. Try again!`,'bobo')}};
+ next()}
+
+function voiceTotal(){return Object.values(state.voice||{}).reduce((a,b)=>a+b,0)}
+function vBadge(v){let n=VBADGE[0][1];VBADGE.forEach(b=>{if(v>=b[0])n=b[1]});return n}
+function phraseOf(L){const src=L.review?L.lessons[0]:L;const sp=src.speak[src.speak.length-1];return sp?sp[1]:''}
+function addVoice(n,quiet){const before=voiceTotal();state.voice=state.voice||{};state.voice[TODAY]=(state.voice[TODAY]||0)+n;save();render();const after=voiceTotal();
+ const nv=VROOM.find(v=>before<v[2]&&after>=v[2]);const nb=VBADGE.find(b=>before<b[0]&&after>=b[0]);
+ if(nv)toast(`목소리 별 ${after}개! 루루 방에 ${nv[0]}(${nv[1]})가 왔어요!`);else if(nb)toast(`새 배지: ${nb[1]}! 목소리 별 ${after}개`);else if(!quiet)toast(`목소리 별 +${n} (모두 ${after}개)`)}
+function speakGate(btn,ms){btn.disabled=true;setTimeout(()=>{btn.disabled=false},ms)}
+function quiet(){try{T&&T.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function actSpeak(){const w=W(),lv=w.lv,rate=RATE[lv];const words=shuffle(w.words).slice(0,5);const rightAt=1+(Math.random()*4|0);let i=0;
+ openStage('말하기 놀이 · 보보 가르치기','');
+ const teach=async()=>{if(i>=words.length)return roleIntro();const x=words[i],right=i===rightAt,guess=right?x:shuffle(w.words.filter(y=>y!==x))[0];
+  sb.innerHTML=`<div class="dots">${words.map((_,j)=>`<i class="${j<i?'on':''}"></i>`).join('')}</div><div class="sub" style="font-size:22px">보보 말이 맞으면 <b class="en">Yes!</b>, 틀리면 <b class="en">No!</b> 하고 고쳐 줘요</div>
+  <div class="teach"><div class="wc" style="width:min(44vw,220px);cursor:default">${icon(x)}${lv<2?`<span class="w en">${x}</span>`:''}</div><div class="bobw"><div class="bubble en" id="bq">Hmm... ${guess}?</div><svg viewBox="-60 -150 120 156" width="130">${chr('bobo','happy')}</svg></div></div>
+  <div class="cd" id="cd"></div><div class="subk" id="tip">보보 말을 잘 들어 봐요</div>
+  <div class="row"><button class="btn alt" id="hint">${SPK}힌트 듣기</button><button class="btn" id="did">말했어요!</button></div>`;
+  const did=$('did');did.disabled=true;const my=runId;
+  $('hint').onclick=()=>{quiet();say(right?`Yes! ${x}!`:`No! ${x}!`,'lulu',rate)};
+  await say(`Hmm... ${guess}?`,'bobo',rate);if(my!==runId)return;
+  $('tip').textContent='채원이 차례! 크게 말해 줘요';$('tip').classList.add('pulse');$('cd').textContent=lv<2?(right?'Yes! ___!':'No! ___!'):'';speakGate(did,1500);
+  did.onclick=async()=>{did.disabled=true;quiet();chime(false);addVoice(1);const my2=runId;
+   $('bq').textContent=right?"Yay! I'm right!":`Oh! ${x}!`;$('tip').classList.remove('pulse');$('tip').textContent=right?'보보가 맞혔대요!':'고마워요, 채원 선생님!';$('cd').textContent='';
+   await say(right?"Yay! I'm right! Thank you!":`Oh! ${x}! Thank you, teacher!`,'bobo',rate);if(my2!==runId)return;await wait(500);if(my2!==runId)return;i++;teach()}};
+ const roleIntro=()=>{const L=w.review?w.lessons[seeded([0,1,2,3,4],w.i)[0]]:w;const lines=L.story.filter(l=>!l.ask);
+  $('stTitle').textContent='말하기 놀이 · 역할극';
+  sb.innerHTML=`<div class="scene" style="max-width:520px">${scene({who:'lulu'})}</div><div class="sub">이번엔 채원이가 루루예요!</div><div class="subk">루루 대사가 나오면 채원이가 크게 말해요. 친구들이 대답해 줄 거예요.</div><div class="subk en">${L.title}</div><div class="row"><button class="btn" id="go">${SPK}역할극 시작</button></div>`;
+  $('go').onclick=()=>play(L,lines)};
+ const play=async(L,lines)=>{const my=runId;let mine=0;
+  for(const l of lines){if(my!==runId)return;const me=l.who==='lulu',all=l.who==='all';
+   sb.innerHTML=`<div>${me?'<span class="turn">채원이 차례!</span>':all?'<span class="turn all">다 같이!</span>':''}</div><div class="scene" style="max-width:560px">${scene(l)}</div><div class="sub en">${l.text}</div><div class="subk" style="visibility:${lv<2||me?'visible':'hidden'}">${l.ko}</div><div class="cd" id="cd"></div>${me?`<div class="row"><button class="btn alt" id="hint">${SPK}힌트 듣기</button><button class="btn" id="did">말했어요!</button></div>`:''}`;
+   if(me){mine++;$('hint').onclick=()=>{quiet();say(l.text,'lulu',rate)};const did=$('did');did.disabled=true;
+    for(const c of ['3','2','1']){if(my!==runId)return;$('cd').textContent=c;chime(false);await wait(650)}if(my!==runId)return;$('cd').textContent='지금 말해요!';$('cd').classList.add('pulse');speakGate(did,900);
+    await new Promise(res=>{did.onclick=()=>{did.disabled=true;res()}});if(my!==runId)return;quiet();addVoice(1,true);chime(true);$('cd').classList.remove('pulse');$('cd').textContent='Great voice!';await wait(700)}
+   else{await say(l.text,all?'all':l.who,rate);if(my!==runId)return;await wait(500)}}
+  if(my!==runId)return;toast(`역할극 목소리 별 +${mine}`);
+  sb.innerHTML=`<svg viewBox="0 0 24 24" width="110" height="110" class="hop"><use href="#starP"/></svg><div class="sub en">You are a great Lulu!</div><div class="subk" style="font-size:20px;color:var(--ink)">멋진 루루였어요! 목소리 별을 모두 ${voiceTotal()}개 모았어요</div><div class="subk">배지: ${vBadge(voiceTotal())}</div><div class="row">${finishBtn('speak','좋아요!')}<button class="btn alt" id="again2">역할극 한 번 더</button></div>`;
+  say('You are a great Lulu!','bobo');$('again2').onclick=()=>play(L,lines)};
+ teach()}
+function actDraw(){const w=W();let word=w.words[0],color='#ff6f9f',drawing=false,last=null;
+ openStage('오늘 단어 그리기',`<div class="row" id="wsel">${w.words.map(x=>`<button class="chipw en${x===word?' on':''}" data-w="${x}">${x}</button>`).join('')}</div><div class="sub en" id="dw">${word}</div><div class="padwrap"><canvas id="pad"></canvas><div class="guide" id="gd">${icon(word)}</div></div><div class="row" id="sws">${['#ff6f9f','#ffc23a','#3cc9a0','#5aa8ff','#a68cff','#c8925a','#1f2a5a'].map(c=>`<button class="sw${c===color?' on':''}" data-c="${c}" style="background:${c}" aria-label="색"></button>`).join('')}</div><div class="row"><button class="btn alt" id="clr">지우기</button>${finishBtn('draw','다 그렸어요!')}</div>`);
+ const cv=$('pad'),cx=cv.getContext('2d');
+ const fit=()=>{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;cx.scale(dpr,dpr);cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=Math.max(6,r.width/60)};fit();
+ const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ cv.addEventListener('pointerdown',e=>{drawing=true;last=pt(e);cv.setPointerCapture(e.pointerId);cx.fillStyle=color;cx.beginPath();cx.arc(last[0],last[1],cx.lineWidth/2,0,7);cx.fill()});
+ cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);cx.strokeStyle=color;cx.beginPath();cx.moveTo(last[0],last[1]);cx.lineTo(p[0],p[1]);cx.stroke();last=p});
+ const up=()=>{drawing=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ $('sws').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;color=b.dataset.c;sb.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b))};
+ const pics={};let dirty=false;cv.addEventListener('pointerdown',()=>{dirty=true});
+ const wipe=()=>{const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height)};
+ $('clr').onclick=()=>{wipe();delete pics[word];dirty=false;const c=sb.querySelector(`.chipw[data-w="${word}"]`);if(c)c.textContent=word};
+ $('wsel').onclick=e=>{const b=e.target.closest('.chipw');if(!b||b.dataset.w===word)return;
+  if(dirty){pics[word]=cv.toDataURL();const c=sb.querySelector(`.chipw[data-w="${word}"]`);if(c)c.textContent=word+' ✓'}
+  wipe();dirty=false;word=b.dataset.w;
+  if(pics[word]){const img=new Image();img.onload=()=>{const r=cv.getBoundingClientRect();cx.drawImage(img,0,0,r.width,r.height)};img.src=pics[word];dirty=true}sb.querySelectorAll('.chipw').forEach(x=>x.classList.toggle('on',x===b));$('dw').textContent=word;$('gd').innerHTML=icon(word);hush();say(`${word}! Let's draw a ${word}!`,'lulu',.85)};
+ const my=runId;setTimeout(()=>{if(my===runId)say(`Let's draw a ${word}!`,'lulu',.85)},200)}
+function actWords(){const w=W();const list=w.words;let i=0,seen=new Set(),auto=false;const showKo=w.lv<2;
+ const exOf=x=>{const L=w.review?w.lessons.find(l=>l.story.some(s=>s.prop===x)):w;const l=L&&L.story.find(s=>s.prop===x);return l?l.text:''};
+ openStage(`오늘의 단어 ${list.length}개`,`<div class="dots" id="wd">${list.map(()=>'<i></i>').join('')}</div><div class="wc" id="fc" style="width:min(100%,340px);cursor:pointer;padding:18px"></div><div class="subk" id="fx"></div><div class="row"><button class="btn alt" id="pv">‹ 이전</button><button class="btn alt" id="ls">${SPK}듣기</button><button class="btn" id="nx">다음 ›</button></div><div class="row" id="wctl"><button class="btn alt" id="au">자동으로 넘기기</button></div>`);
+ const show=async()=>{const x=list[i];seen.add(i);[...$('wd').children].forEach((d,j)=>d.className=seen.has(j)?'on':'');
+  $('fc').innerHTML=`${icon(x)}<span class="w en" style="font-size:40px">${x}</span><span class="k" id="fk" style="font-size:20px;${showKo?'':'visibility:hidden'}">${WD[x][2]}</span>${showKo?'':'<span class="k">눌러서 뜻 보기</span>'}`;
+  $('fx').textContent=exOf(x);$('pv').disabled=i===0;$('nx').textContent=i===list.length-1?'끝!':'다음 ›';
+  if(seen.size===list.length&&!sb.querySelector('[data-finish]'))$('wctl').insertAdjacentHTML('afterbegin',finishBtn('words','다 봤어요!'));
+  pop($('fc'));hush();const my=runId;await say(x,'lulu',RATE[w.lv]);if(my!==runId)return;await wait(250);await say(x+'!','pip',RATE[w.lv]);
+  if(auto&&my===runId){await wait(900);if(my===runId&&auto){if(i<list.length-1){i++;show()}else{auto=false;$('au').textContent='자동으로 넘기기'}}}};
+ $('fc').onclick=()=>{const k=$('fk');if(k)k.style.visibility='visible';hush();say(list[i],'lulu',RATE[w.lv])};
+ $('ls').onclick=()=>{hush();say(list[i],'lulu',RATE[w.lv])};
+ $('pv').onclick=()=>{auto=false;$('au').textContent='자동으로 넘기기';if(i>0){i--;show()}};
+ $('nx').onclick=()=>{auto=false;$('au').textContent='자동으로 넘기기';if(i<list.length-1){i++;show()}};
+ $('au').onclick=()=>{auto=!auto;$('au').textContent=auto?'멈추기':'자동으로 넘기기';if(auto)show()};
+ show()}
+function actReview(){const n=dayNum(viewDay||TODAY),Y=n>0?lessonForDay(n-1):null;
+ if(!Y){openStage('어제 복습',`<svg viewBox="0 0 24 24" width="96" height="96" class="hop"><use href="#starP"/></svg><div class="sub">오늘은 첫날이에요!</div><div class="subk">복습할 내용이 없으니 바로 시작해요</div><div class="row">${finishBtn('review','오늘 공부 시작!')}</div>`);say("Let's start!",'lulu');return}
+ const pool=Y.words,N=5;let round=0,ans=null,tries=0,good=0;
+ openStage('어제 복습 · '+Y.ko,`<div class="dots" id="rd">${'<i></i>'.repeat(N)}</div><div class="sub">어제 배운 단어, 기억나요?</div><button class="btn alt" id="ra">${SPK}다시 듣기</button><div class="grid4" id="rg"></div>`);
+ const next=()=>{if(round>=N)return phrase();let a;do{a=pool[Math.random()*pool.length|0]}while(a===ans&&pool.length>1);ans=a;tries=0;
+  const opts=shuffle([a,...shuffle(pool.filter(x=>x!==a)).slice(0,3)]);
+  $('rg').innerHTML=opts.map(x=>`<button class="wc" data-w="${x}">${icon(x)}<span class="w en">${x}</span></button>`).join('');
+  const my=runId;setTimeout(()=>{if(my===runId)say(ans,'lulu',RATE[Y.lv])},300)};
+ const phrase=()=>{const sp=Y.speak[Y.speak.length-1];
+  sb.innerHTML=`<div class="sub">${good}/${N} 맞혔어요! 이제 어제의 표현!</div><div class="scene" style="max-width:420px">${scene({who:sp[0],m:{}})}</div><div class="sub en">${sp[1]}</div><div class="subk" id="rt">잘 듣고 따라 말해요</div><div class="row"><button class="btn alt" id="rl">${SPK}다시 듣기</button><button class="btn" id="rdn">말했어요!</button></div>`;
+  const go=async()=>{const my=runId;await say(sp[1],sp[0],RATE[Y.lv]);if(my===runId){$('rt').textContent='이제 네 차례!';$('rt').classList.add('pulse')}};
+  $('rl').onclick=()=>{hush();go()};
+  $('rdn').onclick=()=>{hush();chime(true);sb.innerHTML=`<svg viewBox="0 0 24 24" width="100" height="100" class="hop"><use href="#starP"/></svg><div class="sub en">Great warm-up!</div><div class="subk">어제 것도 잘 기억하네요. 이제 오늘 공부를 시작해요!</div><div class="row">${finishBtn('review','오늘 공부 시작!')}</div>`;say('Great warm-up!','lulu')};
+  go()};
+ $('ra').onclick=()=>{hush();say(ans,'lulu',.75)};
+ $('rg').onclick=async e=>{const b=e.target.closest('.wc');if(!b||b.disabled)return;const my=runId;
+  if(b.dataset.w===ans){b.classList.add('right');sb.querySelectorAll('#rg .wc').forEach(x=>x.disabled=true);if(!tries)good++;$('rd').children[round].className=tries?'miss':'on';chime(false);
+   await say(`Yes! ${ans}!`,'pip');if(my!==runId)return;await wait(350);if(my!==runId)return;round++;next()}
+  else{tries++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');say(`${b.dataset.w}. Try again!`,'bobo')}};
+ next()}
+const ACT={review:actReview,words:actWords,watch:actWatch,sing:actSing,cards:actCards,speak:actSpeak,draw:actDraw};
+let afterReview=null;
+
+const today=()=>state.days[TODAY]||[];
+const total=()=>Object.values(state.days).reduce((a,b)=>a+b.length,0);
+function streak(){let n=0;const d=new Date();if(!(state.days[key(d)]||[]).length)d.setDate(d.getDate()-1);while((state.days[key(d)]||[]).length){n++;d.setDate(d.getDate()-1)}return n}
+function seed(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function fakeRank(){const t=today().length,st=streak(),tot=total();let p=42-t*6-st*2-Math.floor(tot/6);p+=seed(TODAY+t)%3-1;return Math.max(1,Math.min(48,p))}
+function friends(){const s=new Date(new Date().getFullYear(),0,0);return 12400+Math.floor((Date.now()-s)/864e5)*17}
+function level(){const s=total();let i=0;LEVELS.forEach((l,j)=>{if(s>=l[0])i=j});const cur=LEVELS[i],nx=LEVELS[i+1];return{name:'Lv.'+(i+1)+' '+cur[1],pct:nx?(s-cur[0])/(nx[0]-cur[0])*100:100,left:nx?nx[0]-s:0}}
+
+function lulu(p){
+ const mouth=p>=100?'<path d="M86 128q14 16 28 0z" fill="#d94d7d"/>':p>=40?'<path d="M88 126q12 10 24 0" stroke="#1f2a5a" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M93 128q7 4 14 0" stroke="#1f2a5a" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ const eyes=p===0?'<path d="M76 108q7 5 14 0M110 108q7 5 14 0" stroke="#1f2a5a" stroke-width="4" fill="none" stroke-linecap="round"/>':p>=100?'<path d="M76 110q7-8 14 0M110 110q7-8 14 0" stroke="#1f2a5a" stroke-width="4.5" fill="none" stroke-linecap="round"/>':'<circle cx="83" cy="108" r="6" fill="#1f2a5a"/><circle cx="117" cy="108" r="6" fill="#1f2a5a"/><circle cx="85" cy="106" r="2" fill="#fff"/><circle cx="119" cy="106" r="2" fill="#fff"/>';
+ const r=84,c=2*Math.PI*r,off=c*(1-p/100);
+ return `<circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--line)" stroke-width="14"/>
+ <circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--pink)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 100 100)" style="transition:stroke-dashoffset .7s"/>
+ <g><ellipse cx="78" cy="58" rx="13" ry="34" fill="#fff" stroke="#f3c9d8" stroke-width="2" transform="rotate(-12 78 58)"/><ellipse cx="78" cy="60" rx="6" ry="24" fill="#ffc6d9" transform="rotate(-12 78 60)"/>
+ <ellipse cx="122" cy="58" rx="13" ry="34" fill="#fff" stroke="#f3c9d8" stroke-width="2" transform="rotate(12 122 58)"/><ellipse cx="122" cy="60" rx="6" ry="24" fill="#ffc6d9" transform="rotate(12 122 60)"/>
+ <ellipse cx="100" cy="114" rx="46" ry="40" fill="#fff" stroke="#f3c9d8" stroke-width="2"/>
+ <path d="M126 80l10-6 2 11z" fill="var(--sun)"/><circle cx="132" cy="80" r="4" fill="var(--pink)"/>
+ ${eyes}<ellipse cx="72" cy="122" rx="8" ry="5" fill="#ffb3cb"/><ellipse cx="128" cy="122" rx="8" ry="5" fill="#ffb3cb"/>
+ <path d="M96 117h8l-4 4z" fill="#ff8fb3"/>${mouth}</g>`}
+
+function starSvg(f,isToday){const id='g'+Math.random().toString(36).slice(2,7);return `<svg viewBox="0 0 24 24"><defs><linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="${f}" stop-color="#ffc23a"/><stop offset="${f}" stop-color="var(--line)"/></linearGradient></defs><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="url(#${id})" ${f>=1?'stroke="#e8a300" stroke-width="1"':''}/></svg>`}
+
+function itemSvgOld(c,locked){return locked?'<svg viewBox="0 0 54 54"><rect x="15" y="24" width="24" height="18" rx="4" fill="var(--line)"/><path d="M20 24v-5a7 7 0 0 1 14 0v5" stroke="var(--line)" stroke-width="4" fill="none"/></svg>':`<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="${c}" opacity=".18"/><circle cx="27" cy="27" r="14" fill="${c}"/><circle cx="22" cy="22" r="4" fill="#fff" opacity=".6"/></svg>`}
+
+let wkOff=0;
+function itemSvg(k,locked){return locked?'<svg viewBox="0 0 54 54"><rect x="15" y="24" width="24" height="18" rx="4" fill="var(--line)"/><path d="M20 24v-5a7 7 0 0 1 14 0v5" stroke="var(--line)" stroke-width="4" fill="none"/></svg>':`<svg viewBox="-50 -90 100 100">${IT[k]}</svg>`}
+function roomScene(edit){const got=Math.min(ROOM.length,Math.floor(total()/RS));const wall=WALLS[state.wall||'pink'],floor=FLOORS[state.floor||'brown'];
+ let s=`<defs><pattern id="wp${edit?1:0}" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.2" fill="#fff" opacity=".6"/><circle cx="18" cy="18" r="2.2" fill="#fff" opacity=".6"/></pattern></defs><rect width="400" height="170" fill="${wall}"/><rect width="400" height="170" fill="url(#wp${edit?1:0})"/><rect x="26" y="28" width="96" height="84" rx="8" fill="#fff"/><rect x="32" y="34" width="84" height="72" rx="4" fill="#9fd8ff"/><circle cx="98" cy="52" r="9" fill="#ffc23a"/><ellipse cx="56" cy="82" rx="18" ry="7" fill="#fff"/><path d="M74 34v72M32 70h84" stroke="#fff" stroke-width="4"/><path d="M20 24 q14 46 4 92 h-8v-92z M128 24 q-14 46 -4 92 h8v-92z" fill="#ff9ec0"/><rect y="170" width="400" height="90" fill="${floor}"/>${[0,1,2].map(i=>`<path d="M0 ${194+i*24}H400" stroke="#000" stroke-opacity=".08" stroke-width="2"/>`).join('')}<rect y="166" width="400" height="7" fill="#fff" opacity=".85"/>`;
+ const vt=voiceTotal();const list=ROOM.slice(0,got).map(r=>r[0]).concat(VROOM.filter(v=>vt>=v[2]).map(v=>v[0])).map(k=>({k,p:(state.room&&state.room[k])||DEFPOS[k]}));list.push({k:'',p:[200,238]});
+ const flat=k=>k==='rug'||k==='stage'?0:1;list.sort((a,b)=>flat(a.k)-flat(b.k)||a.p[1]-b.p[1]);
+ for(const it of list){if(!it.k)s+=`<g transform="translate(200 238) scale(.6)" pointer-events="none">${chr('lulu','happy')}</g>`;else s+=`<g data-it="${it.k}" transform="translate(${it.p[0]} ${it.p[1]})"><g class="itg">${edit?'<rect x="-40" y="-84" width="80" height="86" fill="transparent"/>':''}${IT[it.k]}</g></g>`}
+ if(!got)s+=`<text x="200" y="40" text-anchor="middle" font-size="15" fill="#5b6796">별 7개를 모으면 첫 물건이 와요!</text>`;
+ return s}
+function actRoom(){
+ openStage('루루의 방 꾸미기',`<div class="subk">물건을 손가락으로 끌어서 옮겨요. 누르면 영어로 말해요!</div><div class="roomEd"><svg id="rs" viewBox="0 0 400 260"></svg></div><div class="swr" id="wallSel"><span>벽지</span>${Object.keys(WALLS).map(c=>`<button class="sw" data-wall="${c}" style="background:${WALLS[c]}" aria-label="${c}"></button>`).join('')}</div><div class="swr" id="floorSel"><span>바닥</span>${Object.keys(FLOORS).map(c=>`<button class="sw" data-floor="${c}" style="background:${FLOORS[c]}" aria-label="${c}"></button>`).join('')}</div><div class="coll" id="coll"></div>`);
+ const rs=$('rs');
+ const draw=()=>{rs.innerHTML=roomScene(true);const got=Math.min(ROOM.length,Math.floor(total()/RS));
+  $('coll').innerHTML=ROOM.map((r,i)=>{const lk=i>=got;return `<button class="it${lk?' lock':''}" data-pick="${lk?'':r[0]}" ${lk?'disabled':''}>${itemSvg(r[0],lk)}<div class="w en">${lk?'?':r[0]}</div><div class="k">${lk?`별 ${(i+1)*RS}개`:r[1]}</div></button>`}).join('')+VROOM.map(v=>{const lk=voiceTotal()<v[2];return `<button class="it${lk?' lock':''}" data-pick="${lk?'':v[0]}" ${lk?'disabled':''}>${itemSvg(v[0],lk)}<div class="w en">${lk?'?':v[0]}</div><div class="k">${lk?`목소리 별 ${v[2]}개`:v[1]}</div></button>`}).join('');
+  sb.querySelectorAll('[data-wall]').forEach(b=>b.classList.toggle('on',b.dataset.wall===(state.wall||'pink')));sb.querySelectorAll('[data-floor]').forEach(b=>b.classList.toggle('on',b.dataset.floor===(state.floor||'brown')))};
+ draw();
+ const talk=async k=>{hush();const my=runId;const g=rs.querySelector(`[data-it="${k}"] .itg`);if(g){g.classList.remove('bob');void g.getBBox();g.classList.add('bob')}chime(false);await say(k+'!','pip',.85);if(my!==runId)return;await say(ITSAY[k],'lulu',.9)};
+ let drag=null;
+ const toSvg=e=>{const pt=rs.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(rs.getScreenCTM().inverse())};
+ rs.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-it]');if(!g)return;e.preventDefault();const p=toSvg(e),k=g.dataset.it,cur=(state.room&&state.room[k])||DEFPOS[k];drag={g,k,dx:cur[0]-p.x,dy:cur[1]-p.y,sx:e.clientX,sy:e.clientY,moved:false,pos:cur};try{rs.setPointerCapture(e.pointerId)}catch(_){}});
+ rs.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6){drag.moved=true;rs.appendChild(drag.g)}if(!drag.moved)return;const p=toSvg(e),x=Math.round(Math.max(20,Math.min(380,p.x+drag.dx))),y=Math.round(Math.max(30,Math.min(258,p.y+drag.dy)));drag.pos=[x,y];drag.g.setAttribute('transform',`translate(${x} ${y})`)});
+ const end=()=>{if(!drag)return;const d=drag;drag=null;if(d.moved){state.room=Object.assign({},state.room,{[d.k]:d.pos});save();draw();render()}else talk(d.k)};
+ rs.addEventListener('pointerup',end);rs.addEventListener('pointercancel',end);
+ $('coll').onclick=e=>{const b=e.target.closest('[data-pick]');if(b&&b.dataset.pick){pop(b);talk(b.dataset.pick)}};
+ $('wallSel').onclick=e=>{const b=e.target.closest('[data-wall]');if(!b)return;state.wall=b.dataset.wall;save();draw();render();hush();say(b.dataset.wall+'!','lulu',.9)};
+ $('floorSel').onclick=e=>{const b=e.target.closest('[data-floor]');if(!b)return;state.floor=b.dataset.floor;save();draw();render();hush();say(b.dataset.floor+'!','lulu',.9)};
+ const got=Math.floor(total()/RS);const my=runId;setTimeout(()=>{if(my===runId)say(got?'Welcome to my room!':'Let\'s get some stars!','lulu')},250)}
+function pop(c){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
+function openDay(k){const L=lessonForDay(dayNum(k));if(!L)return;const dd=new Date(k+'T00:00'),done=state.days[k]||[];
+ openStage(`${dd.getMonth()+1}월 ${dd.getDate()}일 ${KO_DAYS[dd.getDay()]}요일`,`<div class="sub">${k===TODAY?'오늘':'이날'} 미션 ${done.length}/${MISSIONS.length}${done.length===MISSIONS.length?' · <span class="en">Perfect Day!</span>':''}</div><div class="subk"><span class="en">${L.title}</span> · ${L.ko} · Lv.${L.lv+1}</div><div class="subk en">${L.words.join(', ')}</div><div class="missions" id="dm" style="width:100%">${MISSIONS.map(m=>`<button class="m${done.includes(m.id)?' done':''}" data-act="${m.id}"><span class="ic"><svg viewBox="0 0 24 24">${m.ic}</svg></span><span class="t">${m.t}</span><span class="s">${done.includes(m.id)?'이날 완료 · 다시 하기':'다시 하기'}</span></button>`).join('')}</div>`);
+ $('dm').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;viewDay=k;ACT[b.dataset.act]()}}
+
+/* 배경 음악 (직접 작곡한 짧은 반복 곡) */
+let AC=null;function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+const HOME_MEL=[76,0,79,0,84,0,79,0,81,0,79,0,76,0,0,0,74,0,77,0,81,0,77,0,79,0,77,0,74,0,0,0,72,76,79,76,81,79,76,74,72,0,74,0,76,0,79,0,77,76,74,72,74,0,76,0,72,0,0,0,0,0,0,0];
+const SONGS={home:{bpm:100,steps:64,vol:.07,mel:HOME_MEL,roots:[48,48,43,43,48,45,43,48]},
+ sing:{bpm:104,steps:32,vol:.1,drums:1,roots:[48,48,53,55]}};
+const mus={on:true,song:'home',step:0,next:0,timer:null,g:null,noise:null};
+try{mus.on=localStorage.getItem('lulu-music')!=='0'}catch(e){}
+const mf=m=>440*2**((m-69)/12);
+function tone(f,t,d,type,v){const c=AC,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(mus.g);o.start(t);o.stop(t+d+.05)}
+function noiseHit(t,d,v,hp){const c=AC;if(!mus.noise){const b=c.createBuffer(1,c.sampleRate*.3,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;mus.noise=b}const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=mus.noise;f.type=hp?'highpass':'bandpass';f.frequency.value=hp?7000:1800;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(f).connect(g).connect(mus.g);n.start(t);n.stop(t+d+.02)}
+function kick(t){const c=AC,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(mus.g);o.start(t);o.stop(t+.2)}
+function playStep(S,i,t,dt){const r=S.roots[Math.floor(i/8)%S.roots.length];
+ if(S.mel){const m=S.mel[i];if(m){tone(mf(m),t,dt*2.2,'sine',.5);tone(mf(m+12),t,dt*1.2,'triangle',.08)}if(i%8===0)tone(mf(r),t,dt*3,'triangle',.45);if(i%8===4)tone(mf(r+7),t,dt*3,'triangle',.35)}
+ if(S.drums){if(i%4===0)kick(t);if(i%8===4)noiseHit(t,.13,.45);if(i%2===1)noiseHit(t,.04,.12,1);if(i%2===0)tone(mf(r+(i%4?12:0)),t,dt*.9,'triangle',.5);if(i%8===0)[12,16,19].forEach(x=>tone(mf(r+x),t,dt*1.5,'square',.05));if(i%8===6)[12,16,19].forEach(x=>tone(mf(r+x),t,dt*.8,'square',.04))}}
+function sched(){const S=SONGS[mus.song],dt=60/S.bpm/2;while(mus.next<AC.currentTime+.12){playStep(S,mus.step%S.steps,mus.next,dt);mus.next+=dt;mus.step++}}
+function mStart(){try{const c=ac();if(!mus.g){mus.g=c.createGain();mus.g.gain.value=.0001;mus.g.connect(c.destination)}mus.g.gain.cancelScheduledValues(c.currentTime);mus.g.gain.setTargetAtTime(SONGS[mus.song].vol,c.currentTime,.4);if(!mus.timer){mus.next=c.currentTime+.08;mus.step=0;mus.timer=setInterval(sched,25)}musIcon()}catch(e){}}
+function mStop(){if(mus.timer){clearInterval(mus.timer);mus.timer=null}if(mus.g)mus.g.gain.setTargetAtTime(.0001,AC.currentTime,.1);musIcon()}
+function musSong(n){if(mus.song===n)return;mus.song=n;if(mus.timer){mus.step=0;mus.g.gain.setTargetAtTime(SONGS[n].vol,AC.currentTime,.3)}}
+function duck(on){if(!mus.g||!mus.timer)return;mus.g.gain.setTargetAtTime(SONGS[mus.song].vol*(on?.3:1),AC.currentTime,.12)}
+function musIcon(){const b=$('mus');if(!b)return;const p=mus.on&&mus.timer;b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="${p?'#ff6f9f':'#8a93b8'}" stroke-width="2.4" fill="none"/><circle cx="6.5" cy="18" r="3" fill="${p?'#ff6f9f':'#8a93b8'}"/><circle cx="17.5" cy="16" r="3" fill="${p?'#ff6f9f':'#8a93b8'}"/>${p?'':'<path d="M3 3l18 18" stroke="#8a93b8" stroke-width="2.4" stroke-linecap="round"/>'}</svg>`;b.setAttribute('aria-pressed',p?'true':'false')}
+function render(){
+ const t=today(),p=Math.round(t.length/MISSIONS.length*100),st=streak(),tot=total(),lv=level(),rk=fakeRank();
+ const d=new Date();$('date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${KO_DAYS[d.getDay()]}요일`;
+ $('cStreak').textContent=st;$('cStars').textContent=tot;const vt=voiceTotal();$('cVoice').textContent=vt;
+ {const ph=phraseOf(W());$('famP').textContent=ph;$('ppFam').textContent=ph;const ok=!!(state.fam&&state.fam[TODAY]);$('famS').textContent=ok?'엄마 아빠 확인 완료! 목소리 별 +3 받았어요':'말한 다음 엄마 아빠에게 확인을 받아요 (목소리 별 +3)';$('famOk').disabled=ok;$('famOk').textContent=ok?'오늘은 이미 확인했어요':'잘 말했어요! (목소리 별 +3)'}
+ $('ring').innerHTML=lulu(p);$('pct').textContent=p+'%';
+ const says=p===0?['Let\'s play!','오늘도 루루랑 놀자!']:p<60?['Good job!','잘하고 있어! 조금만 더!']:p<100?['Wow, amazing!','와, 거의 다 했어!']:['Perfect Day!','오늘 미션 전부 성공! 최고야!'];
+ $('say').textContent=says[0];$('sayKo').textContent=says[1];
+ $('rankBox').innerHTML=t.length?`루루 친구 ${friends().toLocaleString()}명 중<br><b>상위 ${rk}%</b> 안에 들었어요!`:`미션을 하나 끝내면<br><b>내 순위</b>가 나타나요!`;
+ $('lvName').textContent=lv.name;$('lvNext').textContent=lv.left?`다음 레벨까지 별 ${lv.left}개`:'최고 레벨!';$('lvBar').style.width=lv.pct+'%';
+ $('missions').innerHTML=MISSIONS.map(m=>`<button class="m${t.includes(m.id)?' done':''}" data-id="${m.id}" aria-pressed="${t.includes(m.id)}"><span class="ic"><svg viewBox="0 0 24 24">${m.ic}</svg></span><span class="t">${m.t}</span><span class="s en">${m.s}</span><span class="ok">완료!</span></button>`).join('');
+ const mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7)-7*wkOff);let wk=0;
+ $('wkTitle').textContent=wkOff===0?'이번 주 별 스티커':wkOff===1?'지난주 별 스티커':`${wkOff}주 전 별 스티커`;$('wkNext').disabled=wkOff===0;$('wkPrev').disabled=key(mon)<=state.start;
+ $('week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const x=new Date(mon);x.setDate(mon.getDate()+i);const k=key(x),n=(state.days[k]||[]).length;wk+=n;return `<button class="d${k===TODAY?' today':''}" data-day="${k}" ${k>TODAY||k<state.start?'disabled':''} aria-label="${x.getMonth()+1}월 ${x.getDate()}일"><div>${k===TODAY?'오늘':KO_DAYS[x.getDay()]}</div>${starSvg(n/MISSIONS.length)}<div class="n">${x.getMonth()+1}/${x.getDate()}</div></button>`}).join('');
+ const days=Object.values(state.days).filter(a=>a.length).length,perfect=Object.values(state.days).filter(a=>a.length===MISSIONS.length).length;
+ $('stats').innerHTML=[[Math.round(wk/(MISSIONS.length*7)*100)+'%',wkOff?'그 주 달성률':'이번 주 달성률'],[days+'일','영어랑 논 날'],[perfect+'번','Perfect Day'],[Math.min(ROOM.length,Math.floor(tot/RS)),'루루 방 물건'],[vt+'개','목소리 별 · '+vBadge(vt)]].map(s=>`<div class="st"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+ const n=dayNum(TODAY),Lt=W(),cw=Math.floor(Math.max(0,n)/7)%8;$('weekInfo').textContent=`${cw+1}주차 ${Math.max(0,n)%7+1}일째 · Lv.${Lt.lv+1} · ${Lt.review?Lt.ko+' ('+Lt.letter+')':'오늘의 단어 '+Lt.words.length+'개 · '+Lt.phon.join(', ')+' …'}`;$('todayT').textContent=`— ${Lt.ko}`;
+ $('weekPick').innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<button class="pbtn" data-wk="${i}" style="${i===cw?'background:var(--pink);color:#fff':''}">${i+1}주차 (${LS[i*5][2]})</button>`).join('')+'<br><button class="pbtn" data-wk="back">하루 전 레슨으로</button><button class="pbtn" data-wk="fwd">다음 레슨으로</button>';
+ const got=Math.min(ROOM.length,Math.floor(tot/RS));$('roomSvg').innerHTML=roomScene(false);
+ $('roomHint').textContent=got>=ROOM.length?'— 모든 물건을 모았어요!':`— 물건 ${got}/${ROOM.length} · 다음 물건까지 별 ${(got+1)*RS-tot}개`;
+}
+
+function save(){const j=JSON.stringify(state);try{localStorage.setItem('lulu-progress',j)}catch(e){}idbSet(JSON.parse(j));
+ if(!ref)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{Promise.resolve(ref.set(state)).catch(()=>{})},600)}
+
+function chime(big){try{const actx=ac();const notes=big?[523,659,784,1047]:[659,988];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,actx.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+i*.12+.35);o.connect(g).connect(actx.destination);o.start(actx.currentTime+i*.12);o.stop(actx.currentTime+i*.12+.4)})}catch(e){}}
+let tt=null;function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
+function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#ff6f9f','#ffc23a','#3cc9a0','#5aa8ff','#a68cff'];for(let i=0;i<n;i++){const c=document.createElement('div');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%5];c.style.animationDelay=Math.random()*.6+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}}
+function party(){$('pRank').textContent=`오늘 Perfect Day 친구들 중 상위 ${Math.max(1,fakeRank()-1)}%!`;$('pStreak').textContent=streak()>1?`${streak()}일 연속 영어 놀이 중이에요`:'내일도 루루가 기다릴게요!';$('party').classList.add('on');confetti(70);chime(true);$('yay').focus()}
+
+const PRAISE=['Great job!','Super!','Awesome!','You did it!','Wonderful!'];
+$('missions').addEventListener('click',e=>{const b=e.target.closest('.m');if(!b)return;const id=b.dataset.id;if(id!=='review'&&!today().includes('review')){afterReview=id;toast('먼저 어제 배운 걸 복습해요!');actReview();return}ACT[id]()});
+$('week').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b&&!b.disabled)openDay(b.dataset.day)});
+$('wkPrev').addEventListener('click',()=>{wkOff++;render()});$('wkNext').addEventListener('click',()=>{if(wkOff>0){wkOff--;render()}});
+$('roomGo').addEventListener('click',actRoom);
+$('famL').innerHTML=SPK+'듣기';$('famL').addEventListener('click',()=>{hush();say(phraseOf(W()),'lulu',RATE[W().lv])});
+$('famOk').addEventListener('click',()=>{if(state.fam&&state.fam[TODAY])return;state.fam=Object.assign({},state.fam,{[TODAY]:true});addVoice(3,true);closePanel();confetti(60);chime(true);toast('오늘의 한마디 성공! 목소리 별 +3');say('Great job! You did it!','lulu')});
+$('mus').addEventListener('click',()=>{if(mus.on&&!mus.timer)mStart();else if(mus.on){mus.on=false;mStop()}else{mus.on=true;mStart()}try{localStorage.setItem('lulu-music',mus.on?'1':'0')}catch(e){}});
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#mus'))return;if(mus.on&&!mus.timer)mStart()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mStop()});
+musIcon();
+$('weekPick').addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!b)return;const v=b.dataset.wk;const d=new Date(state.start+'T00:00');if(v==='back'){if(dayNum(TODAY)<=0)return;d.setDate(d.getDate()+1);state.start=key(d)}else if(v==='fwd'){d.setDate(d.getDate()-1);state.start=key(d)}else{const t=new Date(TODAY+'T00:00');t.setDate(t.getDate()-7*(+v));state.start=key(t)}render();save();toast('진도를 바꿨어요: '+W().ko)});
+function complete(id){if(id==='review'&&afterReview){const nx=afterReview;afterReview=null;setTimeout(()=>{if(!$('stage').classList.contains('on')&&!$('party').classList.contains('on'))ACT[nx]()},1400)}const t=[...today()];const was=total(),wasRoom=Math.floor(was/RS);
+ if(t.includes(id)){chime(false);toast('또 했네! 반복하면 영어가 쑥쑥 자라요');return}
+ t.push(id);state.days[TODAY]=t;render();save();
+ if(t.length===MISSIONS.length){setTimeout(party,350);return}
+ chime(false);confetti(18);
+ const nowRoom=Math.floor(total()/RS);
+ toast(nowRoom>wasRoom&&nowRoom<=ROOM.length?`루루 방에 새 물건이 왔어요: ${ROOM[nowRoom-1][0]}!`:`${PRAISE[t.length%PRAISE.length]} 별 +1 · 상위 ${fakeRank()}%`);
+ const r=$('ring');r.classList.remove('hop');void r.offsetWidth;r.classList.add('hop')}
+$('yay').addEventListener('click',()=>$('party').classList.remove('on'));
+$('party').addEventListener('click',e=>{if(e.target.id==='party')$('party').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('pGate').classList.contains('on'))closeGate();else if($('pPanel').classList.contains('on'))closePanel();else if($('party').classList.contains('on'))$('party').classList.remove('on');else if($('stage').classList.contains('on'))closeStage()}});
+(async()=>{try{if(window.claude&&claude.use)T=await claude.use('tts')}catch(e){T=null}})();
+let confirmReset=false;$('resetToday').addEventListener('click',e=>{if(!confirmReset){confirmReset=true;e.target.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{confirmReset=false;e.target.textContent='오늘 기록 지우기'},3000);return}confirmReset=false;e.target.textContent='오늘 기록 지우기';delete state.days[TODAY];render();save();toast('오늘 기록을 지웠어요')});
+$('demoParty').addEventListener('click',()=>{closePanel();party()});
+
+let cloud=false;
+function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 기기(2곳)에 저장 중이에요. 기기를 바꿔도 기록이 이어져요.':'이 기기 안 2곳에 겹쳐서 저장 중이에요. 브라우저 데이터를 지우면 함께 지워질 수 있으니 가끔 백업해 주세요.'}
+render();setMode();
+
+/* ---- 설치형 앱: 새 버전 자동 확인 ---- */
+const APP_VERSION='20261129-164908';
+let swReg=null;
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
+async function checkUpdate(){
+ if(!navigator.onLine)return;
+ try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+  if(!j.v||j.v===APP_VERSION)return;
+  let tried=null;try{tried=sessionStorage.getItem('lulu-upd')}catch(e){}
+  if(tried===j.v)return;
+  if($('stage').classList.contains('on')||$('party').classList.contains('on')||$('pPanel').classList.contains('on')){pendingUpd=true;return}
+  try{sessionStorage.setItem('lulu-upd',j.v)}catch(e){}
+  $('upd').classList.add('on');save();
+  try{if(swReg)await swReg.update()}catch(e){}
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  setTimeout(()=>location.reload(),1200)
+ }catch(e){}}
+let pendingUpd=false;
+checkUpdate();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+setInterval(()=>{if(pendingUpd&&!$('stage').classList.contains('on')){pendingUpd=false;checkUpdate()}},5000);
+(async()=>{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+ const v=await idbGet();if(v){merge(v);render()}save()})();
+
+
+/* 부모님 잠금 */
+const lock=$('pLock');let holdS=0,raf=0,ga=0;
+const stopHold=()=>{cancelAnimationFrame(raf);raf=0;lock.style.setProperty('--p',0)};
+lock.addEventListener('contextmenu',e=>e.preventDefault());
+lock.addEventListener('pointerdown',e=>{e.preventDefault();holdS=performance.now();const tick=()=>{const p=(performance.now()-holdS)/2000;lock.style.setProperty('--p',Math.min(1,p));if(p>=1){stopHold();openGate()}else raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>lock.addEventListener(ev,stopHold));
+lock.addEventListener('click',e=>{if(!raf)toast('부모님 메뉴는 2초 동안 길게 눌러요')});
+function newQ(){const a=13+(Math.random()*80|0),b=3+(Math.random()*6|0);ga=a*b;$('gQ').textContent=`${a} × ${b} = ?`;$('gA').value=''}
+function openGate(){newQ();$('gErr').textContent='';$('pGate').classList.add('on');setTimeout(()=>$('gA').focus(),50)}
+const closeGate=()=>$('pGate').classList.remove('on');
+function checkGate(){if(+$('gA').value.trim()===ga){closeGate();openPanel()}else{$('gErr').textContent='다시 풀어 주세요';newQ()}}
+$('gOk').addEventListener('click',checkGate);$('gNo').addEventListener('click',closeGate);
+$('gA').addEventListener('keydown',e=>{if(e.key==='Enter')checkGate()});
+const code=()=>'LULU1.'+btoa(JSON.stringify({days:state.days,start:state.start,room:state.room,wall:state.wall,floor:state.floor,voice:state.voice,fam:state.fam}));
+function openPanel(){$('bkOut').value=code();$('bkMsg').textContent='';$('bkIn').value='';
+ const lb=state.lastBackup,gap=lb?Math.floor((new Date(TODAY)-new Date(lb))/864e5):null;
+ $('bkWarn').innerHTML=lb?(gap>=7?`<p class="warn">마지막 백업이 ${gap}일 전이에요. 새로 백업해 주세요.</p>`:`<p>마지막 백업: ${gap?gap+'일 전':'오늘'}</p>`):(cloud?'':'<p class="warn">아직 백업한 적이 없어요. 아래에서 한 번 백업해 두세요.</p>');
+ $('pPanel').classList.add('on');$('ppX').focus()}
+const closePanel=()=>$('pPanel').classList.remove('on');
+$('ppX').addEventListener('click',closePanel);
+$('bkCopy').addEventListener('click',()=>{state.lastBackup=TODAY;save();const c=code();$('bkOut').value=c;
+ const fail=()=>{$('bkOut').select();$('bkMsg').textContent='';toast('코드를 길게 눌러 직접 복사해 주세요')};
+ try{navigator.clipboard.writeText(c).then(()=>{toast('백업 코드를 복사했어요');openPanel()},fail)}catch(e){fail()}});
+$('bkLoad').addEventListener('click',()=>{let t=$('bkIn').value.trim().replace(/\s+/g,'');if(t.startsWith('LULU1.'))t=t.slice(6);
+ try{const n=merge(JSON.parse(atob(t)));render();save();$('bkMsg').textContent=`${n}일치 기록을 합쳤어요`;$('bkOut').value=code()}catch(e){$('bkMsg').textContent='코드가 올바르지 않아요. 다시 확인해 주세요'}});
+
+}
+</script>
+</body>
+</html>
