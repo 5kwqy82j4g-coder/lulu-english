@@ -15,11 +15,8 @@ document.addEventListener('visibilitychange',function(){
  bootLog('보임');
  /* 크롬이 살려 둔 화면을 다시 보여줄 때 새 그림을 강제로 그려 시작 화면이 걷히게 함 */
  requestAnimationFrame(function(){document.documentElement.style.outline=document.documentElement.style.outline?'':'0 solid transparent';requestAnimationFrame(function(){bootLog('다시 그림')})});
- /* 오래 닫혀 있었으면 새로 시작 */
- var st=document.getElementById('stage');
- if(hiddenAt&&Date.now()-hiddenAt>60000&&!(st&&st.classList.contains('on'))){bootLog('새로 시작');location.replace(location.pathname)}
 });
-window.addEventListener('pageshow',function(e){if(e.persisted){bootLog('되살림');location.replace(location.pathname)}});
+window.addEventListener('pageshow',function(e){if(e.persisted)bootLog('되살림')});
 document.addEventListener('freeze',function(){bootLog('얼림')});
 document.addEventListener('resume',function(){bootLog('녹임')});
 </script>
@@ -1041,27 +1038,27 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261129-173436';
+const APP_VERSION='20261129-174358';
 let swReg=null;
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
+/* 새 버전이 있으면: 크롬에 저장된 옛 화면을 새것으로 바꿔 두고,
+   앱을 보고 있는 동안에는 이동하지 않음. 앱이 뒤로 갈 때(숨김) 조용히 새로 불러옴. */
+let updReady=null;
 async function checkUpdate(){
- if(!navigator.onLine)return;
+ if(!navigator.onLine||updReady)return;
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(!j.v||j.v===APP_VERSION)return;
-  let tried=null;try{tried=sessionStorage.getItem('lulu-upd')}catch(e){}
-  if(tried===j.v)return;
-  if($('stage').classList.contains('on')||$('party').classList.contains('on')||$('pPanel').classList.contains('on')){pendingUpd=true;return}
-  const pr=await fetch(location.pathname+'?v='+encodeURIComponent(j.v),{cache:'no-store'});if(!pr.ok)return;const html=await pr.text();
-  if(html.indexOf("APP_VERSION='"+j.v+"'")<0)return; // 서버에 새 화면이 아직 안 올라옴: 다음에 다시 확인
-  try{sessionStorage.setItem('lulu-upd',j.v)}catch(e){}
-  $('upd').classList.add('on');save();
+  let ok=false;
+  for(const u of [location.pathname,location.pathname+'index.html']){try{const pr=await fetch(u,{cache:'reload'});if(pr.ok&&(await pr.text()).indexOf("APP_VERSION='"+j.v+"'")>=0)ok=true}catch(e){}}
+  if(!ok)return; // 서버에 아직 반영 전: 다음에 다시 확인
+  updReady=j.v;bootLog('새 버전 준비',j.v);
   try{if(swReg)await swReg.update()}catch(e){}
-  setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(j.v)),1200)
+  if(document.hidden){bootLog('숨김 중 새로 불러옴');location.reload()}
+  else toast('새 버전 준비 완료! 다음에 열면 바뀌어요');
  }catch(e){}}
-let pendingUpd=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&updReady&&!$('stage').classList.contains('on')){bootLog('숨김 중 새로 불러옴');location.reload()}});
 checkUpdate();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
-setInterval(()=>{if(pendingUpd&&!$('stage').classList.contains('on')){pendingUpd=false;checkUpdate()}},5000);
 (async()=>{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
  const v=await idbGet();if(v){merge(v);render()}save()})();
 
