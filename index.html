@@ -958,7 +958,7 @@ function openDay(k){const L=lessonForDay(dayNum(k));if(!L)return;const dd=new Da
  $('dm').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;viewDay=k;ACT[b.dataset.act]()}}
 
 /* 배경 음악 (직접 작곡한 짧은 반복 곡) */
-let AC=null;function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+let AC=null;function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();AC.onstatechange=()=>{try{musIcon()}catch(e){}}}if(AC.state==='suspended')AC.resume();return AC}
 const HOME_MEL=[76,0,79,0,84,0,79,0,81,0,79,0,76,0,0,0,74,0,77,0,81,0,77,0,79,0,77,0,74,0,0,0,72,76,79,76,81,79,76,74,72,0,74,0,76,0,79,0,77,76,74,72,74,0,76,0,72,0,0,0,0,0,0,0];
 const SONGS={home:{bpm:100,steps:64,vol:.07,mel:HOME_MEL,roots:[48,48,43,43,48,45,43,48]},
  sing:{bpm:104,steps:32,vol:.1,drums:1,roots:[48,48,53,55]}};
@@ -971,12 +971,12 @@ function kick(t){const c=AC,o=c.createOscillator(),g=c.createGain();o.frequency.
 function playStep(S,i,t,dt){const r=S.roots[Math.floor(i/8)%S.roots.length];
  if(S.mel){const m=S.mel[i];if(m){tone(mf(m),t,dt*2.2,'sine',.5);tone(mf(m+12),t,dt*1.2,'triangle',.08)}if(i%8===0)tone(mf(r),t,dt*3,'triangle',.45);if(i%8===4)tone(mf(r+7),t,dt*3,'triangle',.35)}
  if(S.drums){if(i%4===0)kick(t);if(i%8===4)noiseHit(t,.13,.45);if(i%2===1)noiseHit(t,.04,.12,1);if(i%2===0)tone(mf(r+(i%4?12:0)),t,dt*.9,'triangle',.5);if(i%8===0)[12,16,19].forEach(x=>tone(mf(r+x),t,dt*1.5,'square',.05));if(i%8===6)[12,16,19].forEach(x=>tone(mf(r+x),t,dt*.8,'square',.04))}}
-function sched(){const S=SONGS[mus.song],dt=60/S.bpm/2;while(mus.next<AC.currentTime+.12){playStep(S,mus.step%S.steps,mus.next,dt);mus.next+=dt;mus.step++}}
+function sched(){if(!AC||AC.state!=='running')return;const S=SONGS[mus.song],dt=60/S.bpm/2;if(mus.next<AC.currentTime)mus.next=AC.currentTime+.05;while(mus.next<AC.currentTime+.12){playStep(S,mus.step%S.steps,mus.next,dt);mus.next+=dt;mus.step++}}
 function mStart(){try{const c=ac();if(!mus.g){mus.g=c.createGain();mus.g.gain.value=.0001;mus.g.connect(c.destination)}mus.g.gain.cancelScheduledValues(c.currentTime);mus.g.gain.setTargetAtTime(SONGS[mus.song].vol,c.currentTime,.4);if(!mus.timer){mus.next=c.currentTime+.08;mus.step=0;mus.timer=setInterval(sched,25)}musIcon()}catch(e){}}
 function mStop(){if(mus.timer){clearInterval(mus.timer);mus.timer=null}if(mus.g)mus.g.gain.setTargetAtTime(.0001,AC.currentTime,.1);musIcon()}
 function musSong(n){if(mus.song===n)return;mus.song=n;if(mus.timer){mus.step=0;mus.g.gain.setTargetAtTime(SONGS[n].vol,AC.currentTime,.3)}}
 function duck(on){if(!mus.g||!mus.timer)return;mus.g.gain.setTargetAtTime(SONGS[mus.song].vol*(on?.3:1),AC.currentTime,.12)}
-function musIcon(){const b=$('mus');if(!b)return;const p=mus.on&&mus.timer;b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="${p?'#ff6f9f':'#8a93b8'}" stroke-width="2.4" fill="none"/><circle cx="6.5" cy="18" r="3" fill="${p?'#ff6f9f':'#8a93b8'}"/><circle cx="17.5" cy="16" r="3" fill="${p?'#ff6f9f':'#8a93b8'}"/>${p?'':'<path d="M3 3l18 18" stroke="#8a93b8" stroke-width="2.4" stroke-linecap="round"/>'}</svg>`;b.setAttribute('aria-pressed',p?'true':'false')}
+function musIcon(){const b=$('mus');if(!b)return;const p=mus.on&&mus.timer&&AC&&AC.state==='running';b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="${p?'#ff6f9f':'#8a93b8'}" stroke-width="2.4" fill="none"/><circle cx="6.5" cy="18" r="3" fill="${p?'#ff6f9f':'#8a93b8'}"/><circle cx="17.5" cy="16" r="3" fill="${p?'#ff6f9f':'#8a93b8'}"/>${p?'':'<path d="M3 3l18 18" stroke="#8a93b8" stroke-width="2.4" stroke-linecap="round"/>'}</svg>`;b.setAttribute('aria-pressed',p?'true':'false')}
 function render(){
  const t=today(),p=Math.round(t.length/MISSIONS.length*100),st=streak(),tot=total(),lv=level(),rk=fakeRank();
  const d=new Date();$('date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${KO_DAYS[d.getDay()]}요일`;
@@ -1016,8 +1016,10 @@ $('famL').innerHTML=SPK+'듣기';$('famL').addEventListener('click',()=>{hush();
 $('kidName').value=kidName;
 $('kidSave').addEventListener('click',()=>{const n=$('kidName').value.replace(/[<>&"']/g,'').trim().slice(0,8);try{if(n)localStorage.setItem('lulu-name',n);else localStorage.removeItem('lulu-name')}catch(e){}setKid(n);toast(n?'이름을 저장했어요: '+n:'이름을 지웠어요')});
 $('famOk').addEventListener('click',()=>{if(state.fam&&state.fam[TODAY])return;state.fam=Object.assign({},state.fam,{[TODAY]:true});addVoice(3,true);closePanel();confetti(60);chime(true);toast('오늘의 한마디 성공! 목소리 별 +3');say('Great job! You did it!','lulu')});
-$('mus').addEventListener('click',()=>{if(mus.on&&!mus.timer)mStart();else if(mus.on){mus.on=false;mStop()}else{mus.on=true;mStart()}try{localStorage.setItem('lulu-music',mus.on?'1':'0')}catch(e){}});
-document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#mus'))return;if(mus.on&&!mus.timer)mStart()},true);
+$('mus').addEventListener('click',()=>{if(mus.on&&(!mus.timer||!AC||AC.state!=='running')){mStart();if(AC)AC.resume().then(musIcon).catch(()=>{})}else if(mus.on){mus.on=false;mStop()}else{mus.on=true;mStart()}try{localStorage.setItem('lulu-music',mus.on?'1':'0')}catch(e){}});
+/* 터치에서는 손을 뗄 때(pointerup/click)만 소리 재생이 허락됨 → 그때 음악을 시작하거나 깨움 */
+const wakeMusic=e=>{if(e.target.closest&&e.target.closest('#mus'))return;if(!mus.on)return;if(!mus.timer)mStart();else if(AC&&AC.state!=='running'){AC.resume().then(()=>{mus.next=AC.currentTime+.05}).catch(()=>{})}};
+['pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,wakeMusic,true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)mStop()});
 musIcon();
 $('weekPick').addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!b)return;const v=b.dataset.wk;const d=new Date(state.start+'T00:00');if(v==='back'){if(dayNum(TODAY)<=0)return;d.setDate(d.getDate()+1);state.start=key(d)}else if(v==='fwd'){d.setDate(d.getDate()-1);state.start=key(d)}else{const t=new Date(TODAY+'T00:00');t.setDate(t.getDate()-7*(+v));state.start=key(t)}render();save();toast('진도를 바꿨어요: '+W().ko)});
@@ -1041,7 +1043,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');window.save=save;
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261129-180054';
+const APP_VERSION='20261129-180932';
 let swReg=null;
 /* 서비스 워커 사용 안 함: 남아 있는 등록은 해제 */
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{if(rs.length){bootLog('SW 해제',String(rs.length));rs.forEach(r=>r.unregister())}}).catch(()=>{})}
