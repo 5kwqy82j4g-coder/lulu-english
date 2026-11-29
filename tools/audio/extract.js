@@ -1,0 +1,16 @@
+const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
+const js=html.match(/<script>([\s\S]*?)<\/script>/g).map(x=>x.slice(8,-9)).join('\n');
+const grab=(start,end)=>{const i=js.indexOf(start);const j=js.indexOf(end,i);if(i<0||j<0)throw new Error('missing '+start);return js.slice(i,j)};
+const src=grab('const WD={','const RATE=')+'\n'+grab('const RATE=','const _lc=')+'\n'+grab('const ROOM=[','const DEFPOS')+'\n'+grab('const ITSAY=','\n')+'\nconst DEFPOS={};'+grab('const WALLS=','const ROOMKEYS');
+const out=new Function(src.replace(/let viewDay[\s\S]*$/,'')+`;
+const L=[];const add=(who,text)=>{if(!text)return;who=(who==='all'||who==='nar')?'lulu':who;L.push([who,text])};
+for(const w of Object.keys(WD)){add('lulu',w);add('pip',w+'!');add('pip','Yes! '+w+'!');add('bobo','Hmm... '+w+'?');add('bobo','Oh! '+w+'!');if(WD[w][0])add('pip',WD[w][0])}
+for(let i=0;i<LS.length;i++){const l=mkLesson(i);for(const s of l.story)add(s.who,s.text);for(const sp of l.speak)add(sp[0],sp[1])}
+["One more time! Faster!","Yay! Great singing!","Excellent!","Good job!","Great warm-up!","Let's start!","Welcome to my room!","Let's get some stars!","Great job! You did it!","Let's draw!","Yes!","No!"].forEach(t=>add('lulu',t));
+Object.keys(WALLS).concat(Object.keys(FLOORS)).forEach(c=>add('lulu',c+'!'));
+Object.values(ITSAY).forEach(t=>add('lulu',t));
+["Yay! I'm right! Thank you!","Thank you, teacher!","You are a great Lulu!","Try again!"].forEach(t=>add('bobo',t));
+ROOM.map(r=>r[0]).concat(['mic','stage','note']).forEach(k=>add('pip',k+'!'));
+return L;`)();
+const seen=new Set();const uniq=out.filter(([w,t])=>{const k=w+'|'+t;if(seen.has(k))return false;seen.add(k);return true});
+fs.writeFileSync(process.argv[3],JSON.stringify(uniq));console.log('lines',uniq.length,'by',['lulu','bobo','pip'].map(w=>w+':'+uniq.filter(x=>x[0]===w).length).join(' '));

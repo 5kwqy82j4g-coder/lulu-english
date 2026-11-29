@@ -733,8 +733,20 @@ const SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="curren
 let T=null;const VOICE={lulu:'airy',bobo:'rounded',pip:'glassy',all:'buttery',nar:'buttery'};let runId=0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function web(text,who,rate){return new Promise(res=>{const fb=setTimeout(res,4000+text.length*140);try{const ss=window.speechSynthesis;if(!ss){clearTimeout(fb);setTimeout(res,900+text.length*60);return}const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate*.95;u.pitch={lulu:1.5,bobo:.8,pip:1.8}[who]||1.1;const vs=ss.getVoices();const v=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>{clearTimeout(fb);res()};window.__u=u;ss.speak(u)}catch(e){}})}
-function say(text,who='nar',rate=.9){const my=runId;duck(true);const p=T?T.speak(text,{voice:VOICE[who]||'buttery',language:'en',rate}).catch(()=>my===runId?web(text,who,rate):null):web(text,who,rate);return Promise.resolve(p).finally(()=>{if(my===runId)duck(false)})}
-function hush(){runId++;try{T&&T.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+/* 미리 녹음한 자연스러운 음성(audio/) 우선, 없으면 기기 음성 */
+let CLIPS=null;fetch('audio/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{CLIPS=j}).catch(()=>{});
+let curAudio=null,curResolve=null;
+function stopClip(){if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}const r=curResolve;curResolve=null;if(r)r()}
+const clipRate=r=>r>=1?1.15:r>=.95?1.1:r>=.9?1.05:1;
+function playClip(file,rate){stopClip();return new Promise(res=>{const a=new Audio('audio/'+file);curAudio=a;let fin=false;
+ const done=v=>{if(fin)return;fin=true;clearTimeout(fb);if(curAudio===a)curAudio=null;if(curResolve===done)curResolve=null;res(v)};curResolve=done;
+ const fb=setTimeout(()=>done(),20000);a.playbackRate=rate;try{a.preservesPitch=true}catch(e){}
+ a.onended=()=>done();a.onerror=()=>done('fail');a.play().catch(()=>done('fail'))})}
+function say(text,who='nar',rate=.9){const my=runId;duck(true);const w=(who==='all'||who==='nar')?'lulu':who;const f=CLIPS&&CLIPS[w+'|'+text];
+ const p=f?playClip(f,clipRate(rate)).then(r=>r==='fail'&&my===runId?web(text,who,rate):null):T?T.speak(text,{voice:VOICE[who]||'buttery',language:'en',rate}).catch(()=>my===runId?web(text,who,rate):null):web(text,who,rate);
+ return Promise.resolve(p).finally(()=>{if(my===runId)duck(false)})}
+async function sayMany(list,rate){const my=runId;for(const [t,w] of list){if(my!==runId)return;await say(t,w,rate)}}
+function hush(){runId++;stopClip();try{T&&T.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 
 /* 캐릭터 */
 function face(m,muzzle){const eyes=m==='sad'?'<circle cx="-13" cy="-80" r="4" fill="#1f2a5a"/><circle cx="13" cy="-80" r="4" fill="#1f2a5a"/><path d="M-20 -88l12 -5M20 -88l-12 -5" stroke="#1f2a5a" stroke-width="3" stroke-linecap="round"/>':'<circle cx="-13" cy="-82" r="5" fill="#1f2a5a"/><circle cx="13" cy="-82" r="5" fill="#1f2a5a"/><circle cx="-11" cy="-84" r="1.8" fill="#fff"/><circle cx="15" cy="-84" r="1.8" fill="#fff"/>';
@@ -805,7 +817,7 @@ function actCards(){const w=W(),lv=w.lv,N=[10,10,12,12][lv]+(w.second?2:0),nOpt=
  $('g4').onclick=async e=>{const b=e.target.closest('.wc');if(!b||b.disabled)return;const my=runId;
   if(b.dataset.w===ans){b.classList.add('right');sb.querySelectorAll('#g4 .wc').forEach(x=>x.disabled=true);if(!tries)good++;const d=$('dots').children[round];d.className=tries?'miss':'on';chime(false);
    await say(`Yes! ${ans}!`,'pip');if(my!==runId)return;await wait(400);if(my!==runId)return;round++;next()}
-  else{tries++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');say(mode==='read'?`That says ${b.dataset.w}. Try again!`:`${b.dataset.w}. Try again!`,'bobo')}};
+  else{tries++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');say('Try again!','bobo')}};
  next()}
 
 function voiceTotal(){return Object.values(state.voice||{}).reduce((a,b)=>a+b,0)}
@@ -815,7 +827,7 @@ function addVoice(n,quiet){const before=voiceTotal();state.voice=state.voice||{}
  const nv=VROOM.find(v=>before<v[2]&&after>=v[2]);const nb=VBADGE.find(b=>before<b[0]&&after>=b[0]);
  if(nv)toast(`목소리 별 ${after}개! 루루 방에 ${nv[0]}(${nv[1]})가 왔어요!`);else if(nb)toast(`새 배지: ${nb[1]}! 목소리 별 ${after}개`);else if(!quiet)toast(`목소리 별 +${n} (모두 ${after}개)`)}
 function speakGate(btn,ms){btn.disabled=true;setTimeout(()=>{btn.disabled=false},ms)}
-function quiet(){try{T&&T.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function quiet(){stopClip();try{T&&T.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function actSpeak(){const w=W(),lv=w.lv,rate=RATE[lv];const words=shuffle(w.words).slice(0,5);const rightAt=1+(Math.random()*4|0);let i=0;
  openStage('말하기 놀이 · 보보 가르치기','');
  const teach=async()=>{if(i>=words.length)return roleIntro();const x=words[i],right=i===rightAt,guess=right?x:shuffle(w.words.filter(y=>y!==x))[0];
@@ -824,12 +836,12 @@ function actSpeak(){const w=W(),lv=w.lv,rate=RATE[lv];const words=shuffle(w.word
   <div class="cd" id="cd"></div><div class="subk" id="tip">보보 말을 잘 들어 봐요</div>
   <div class="row"><button class="btn alt" id="hint">${SPK}힌트 듣기</button><button class="btn" id="did">말했어요!</button></div>`;
   const did=$('did');did.disabled=true;const my=runId;
-  $('hint').onclick=()=>{quiet();say(right?`Yes! ${x}!`:`No! ${x}!`,'lulu',rate)};
+  $('hint').onclick=()=>{quiet();sayMany([[right?'Yes!':'No!','lulu'],[x,'lulu']],rate)};
   await say(`Hmm... ${guess}?`,'bobo',rate);if(my!==runId)return;
   $('tip').textContent=KID.turn+' 크게 말해 줘요';$('tip').classList.add('pulse');$('cd').textContent=lv<2?(right?'Yes! ___!':'No! ___!'):'';speakGate(did,1500);
   did.onclick=async()=>{did.disabled=true;quiet();chime(false);addVoice(1);const my2=runId;
    $('bq').textContent=right?"Yay! I'm right!":`Oh! ${x}!`;$('tip').classList.remove('pulse');$('tip').textContent=right?'보보가 맞혔대요!':KID.teacher;$('cd').textContent='';
-   await say(right?"Yay! I'm right! Thank you!":`Oh! ${x}! Thank you, teacher!`,'bobo',rate);if(my2!==runId)return;await wait(500);if(my2!==runId)return;i++;teach()}};
+   await (right?say("Yay! I'm right! Thank you!",'bobo',rate):sayMany([[`Oh! ${x}!`,'bobo'],['Thank you, teacher!','bobo']],rate));if(my2!==runId)return;await wait(500);if(my2!==runId)return;i++;teach()}};
  const roleIntro=()=>{const L=w.review?w.lessons[seeded([0,1,2,3,4],w.i)[0]]:w;const lines=L.story.filter(l=>!l.ask);
   $('stTitle').textContent='말하기 놀이 · 역할극';
   sb.innerHTML=`<div class="scene" style="max-width:520px">${scene({who:'lulu'})}</div><div class="sub">이번엔 ${KID.ga} 루루예요!</div><div class="subk">루루 대사가 나오면 ${KID.ga} 크게 말해요. 친구들이 대답해 줄 거예요.</div><div class="subk en">${L.title}</div><div class="row"><button class="btn" id="go">${SPK}역할극 시작</button></div>`;
@@ -860,8 +872,8 @@ function actDraw(){const w=W();let word=w.words[0],color='#ff6f9f',drawing=false
  $('wsel').onclick=e=>{const b=e.target.closest('.chipw');if(!b||b.dataset.w===word)return;
   if(dirty){pics[word]=cv.toDataURL();const c=sb.querySelector(`.chipw[data-w="${word}"]`);if(c)c.textContent=word+' ✓'}
   wipe();dirty=false;word=b.dataset.w;
-  if(pics[word]){const img=new Image();img.onload=()=>{const r=cv.getBoundingClientRect();cx.drawImage(img,0,0,r.width,r.height)};img.src=pics[word];dirty=true}sb.querySelectorAll('.chipw').forEach(x=>x.classList.toggle('on',x===b));$('dw').textContent=word;$('gd').innerHTML=icon(word);hush();say(`${word}! Let's draw a ${word}!`,'lulu',.85)};
- const my=runId;setTimeout(()=>{if(my===runId)say(`Let's draw a ${word}!`,'lulu',.85)},200)}
+  if(pics[word]){const img=new Image();img.onload=()=>{const r=cv.getBoundingClientRect();cx.drawImage(img,0,0,r.width,r.height)};img.src=pics[word];dirty=true}sb.querySelectorAll('.chipw').forEach(x=>x.classList.toggle('on',x===b));$('dw').textContent=word;$('gd').innerHTML=icon(word);hush();sayMany([[word,'lulu'],["Let's draw!",'lulu']],.85)};
+ const my=runId;setTimeout(()=>{if(my===runId)sayMany([["Let's draw!",'lulu'],[word,'lulu']],.85)},200)}
 function actWords(){const w=W();const list=w.words;let i=0,seen=new Set(),auto=false;const showKo=w.lv<2;
  const exOf=x=>{const L=w.review?w.lessons.find(l=>l.story.some(s=>s.prop===x)):w;const l=L&&L.story.find(s=>s.prop===x);return l?l.text:''};
  openStage(`오늘의 단어 ${list.length}개`,`<div class="dots" id="wd">${list.map(()=>'<i></i>').join('')}</div><div class="wc" id="fc" style="width:min(100%,340px);cursor:pointer;padding:18px"></div><div class="subk" id="fx"></div><div class="row"><button class="btn alt" id="pv">‹ 이전</button><button class="btn alt" id="ls">${SPK}듣기</button><button class="btn" id="nx">다음 ›</button></div><div class="row" id="wctl"><button class="btn alt" id="au">자동으로 넘기기</button></div>`);
@@ -895,7 +907,7 @@ function actReview(){const n=dayNum(viewDay||TODAY),Y=n>0?lessonForDay(n-1):null
  $('rg').onclick=async e=>{const b=e.target.closest('.wc');if(!b||b.disabled)return;const my=runId;
   if(b.dataset.w===ans){b.classList.add('right');sb.querySelectorAll('#rg .wc').forEach(x=>x.disabled=true);if(!tries)good++;$('rd').children[round].className=tries?'miss':'on';chime(false);
    await say(`Yes! ${ans}!`,'pip');if(my!==runId)return;await wait(350);if(my!==runId)return;round++;next()}
-  else{tries++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');say(`${b.dataset.w}. Try again!`,'bobo')}};
+  else{tries++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');say('Try again!','bobo')}};
  next()}
 const ACT={review:actReview,words:actWords,watch:actWatch,sing:actSing,cards:actCards,speak:actSpeak,draw:actDraw};
 let afterReview=null;
@@ -1043,7 +1055,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');window.save=save;
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261129-180932';
+const APP_VERSION='20261129-192143';
 let swReg=null;
 /* 서비스 워커 사용 안 함: 남아 있는 등록은 해제 */
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{if(rs.length){bootLog('SW 해제',String(rs.length));rs.forEach(r=>r.unregister())}}).catch(()=>{})}
