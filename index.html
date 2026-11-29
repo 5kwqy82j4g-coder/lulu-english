@@ -1041,9 +1041,10 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');window.save=save;
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261129-175437';
+const APP_VERSION='20261129-180054';
 let swReg=null;
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
+/* 서비스 워커 사용 안 함: 남아 있는 등록은 해제 */
+if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{if(rs.length){bootLog('SW 해제',String(rs.length));rs.forEach(r=>r.unregister())}}).catch(()=>{})}
 /* 새 버전이 있으면: 크롬에 저장된 옛 화면을 새것으로 바꿔 두고,
    앱을 보고 있는 동안에는 이동하지 않음. 앱이 뒤로 갈 때(숨김) 조용히 새로 불러옴. */
 let updReady=null;
