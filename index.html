@@ -1021,7 +1021,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261129-170804';
+const APP_VERSION='20261129-171235';
 let swReg=null;
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
 async function checkUpdate(){
