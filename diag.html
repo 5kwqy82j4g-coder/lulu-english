@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lulu 앱 점검</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#cfeeff;color:#1f2a5a}
+h1{font-size:22px;margin:0 0 8px}pre{background:#fff;border-radius:12px;padding:12px;white-space:pre-wrap;word-break:break-all;font-size:13px}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;margin:6px 6px 0 0;background:#ff6f9f;color:#fff;min-height:44px}
+button.alt{background:#fff;color:#1f2a5a}</style></head>
+<body>
+<h1>Lulu 앱 점검</h1>
+<p>이 화면을 캡처해서 보내 주세요. 아래 "정리" 버튼은 기록(별, 진도)은 지우지 않아요.</p>
+<pre id="out">점검 중…</pre>
+<button id="fix">업데이트 파일·저장본 정리</button><button class="alt" id="go">앱 열기</button>
+<script>
+const out=document.getElementById('out');const L=[];const log=s=>{L.push(s);out.textContent=L.join('\n')};
+const t=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('시간 초과 '+ms+'ms')),ms))]);
+(async()=>{
+ log('시각: '+new Date().toLocaleString('ko-KR'));
+ log('브라우저: '+navigator.userAgent);
+ log('설치 앱으로 실행: '+(matchMedia('(display-mode: standalone)').matches?'예':'아니오'));
+ log('온라인: '+navigator.onLine);
+ try{const rs=await navigator.serviceWorker.getRegistrations();log('업데이트 파일(SW): '+rs.length+'개 '+rs.map(r=>(r.active&&r.active.scriptURL)||'-').join(', '))}catch(e){log('SW 확인 실패: '+e.message)}
+ try{const ks=await caches.keys();log('저장본(cache): '+(ks.join(', ')||'없음'))}catch(e){log('cache 확인 실패: '+e.message)}
+ try{const v=localStorage.getItem('lulu-progress');log('기록: '+(v?Object.keys(JSON.parse(v).days||{}).length+'일치':'없음')+' / 이름: '+(localStorage.getItem('lulu-name')||'없음'))}catch(e){log('기록 확인 실패: '+e.message)}
+ for(const [n,u] of [['버전 파일','version.json?t='+Date.now()],['앱 화면','./?diag='+Date.now()],['글꼴','https://fonts.googleapis.com/css2?family=Jua&display=swap']]){
+  const s=performance.now();try{const r=await t(fetch(u,{cache:'no-store',mode:u.startsWith('http')?'no-cors':'same-origin'}),8000);const b=r.type==='opaque'?'(외부)':(await r.text()).slice(0,60).replace(/\s+/g,' ');log(n+': '+(r.status||'ok')+' '+Math.round(performance.now()-s)+'ms '+b)}catch(e){log(n+': 실패 — '+e.message)}}
+ log('점검 끝');
+})();
+document.getElementById('fix').onclick=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));log('정리 완료! 앱을 완전히 닫고 다시 열어 보세요.')}catch(e){log('정리 실패: '+e.message)}};
+document.getElementById('go').onclick=()=>location.href='./';
+</script></body></html>
