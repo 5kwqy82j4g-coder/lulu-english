@@ -23,6 +23,7 @@ const t=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('�
  try{const v=localStorage.getItem('lulu-progress');log('기록: '+(v?Object.keys(JSON.parse(v).days||{}).length+'일치':'없음')+' / 이름: '+(localStorage.getItem('lulu-name')||'없음'))}catch(e){log('기록 확인 실패: '+e.message)}
  for(const [n,u] of [['버전 파일','version.json?t='+Date.now()],['앱 화면','./?diag='+Date.now()],['글꼴','https://fonts.googleapis.com/css2?family=Jua&display=swap']]){
   const s=performance.now();try{const r=await t(fetch(u,{cache:'no-store',mode:u.startsWith('http')?'no-cors':'same-origin'}),8000);const b=r.type==='opaque'?'(외부)':(await r.text()).slice(0,60).replace(/\s+/g,' ');log(n+': '+(r.status||'ok')+' '+Math.round(performance.now()-s)+'ms '+b)}catch(e){log(n+': 실패 — '+e.message)}}
+ try{const a=JSON.parse(localStorage.getItem('lulu-boot')||'[]');log('\n[앱 시작 기록 — 최근 순]');a.slice().reverse().forEach(r=>{const tm=new Date(r.t);log(tm.toLocaleTimeString('ko-KR')+' · '+r.m+' · '+r.s+(r.x?' · '+r.x:''))})}catch(e){log('시작 기록 없음')}
  log('점검 끝');
 })();
 document.getElementById('fix').onclick=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));log('정리 완료! 앱을 완전히 닫고 다시 열어 보세요.')}catch(e){log('정리 실패: '+e.message)}};
