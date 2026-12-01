@@ -770,7 +770,7 @@ function openStage(title,html,song){hush();musSong(song||'home');$('stTitle').te
 function closeStage(){hush();viewDay=null;musSong('home');$('stage').classList.remove('on');document.body.style.overflow='';sb.innerHTML=''}
 $('stX').addEventListener('click',closeStage);
 function finishBtn(id,label){return `<button class="btn" data-finish="${id}">${label||'다 했어요!'}</button>`}
-sb.addEventListener('click',e=>{const f=e.target.closest('[data-finish]');if(f){const id=f.dataset.finish;closeStage();complete(id)}});
+sb.addEventListener('click',e=>{const f=e.target.closest('[data-finish]');if(f){const id=f.dataset.finish;const day=viewDay||TODAY;closeStage();complete(id,day)}});
 
 function actWatch(L){const w=(L&&L.story)?L:W();if(w.review)return pickStory(w);let ko=w.lv<2;const rate=RATE[w.lv];
  openStage('루루 영상 · '+w.ko,`<div class="scene" id="sc">${scene({who:'all'})}</div><div class="sub en" id="sub">${w.title}</div><div class="subk" id="subk">${w.ko} · Lv.${w.lv+1}</div><div class="row" id="ctl"><button class="btn" id="play">${SPK}이야기 시작</button><button class="btn alt" id="kot"></button></div>`);
@@ -1017,7 +1017,7 @@ function save(){const j=JSON.stringify(state);try{localStorage.setItem('lulu-pro
 function chime(big){try{const actx=ac();const notes=big?[523,659,784,1047]:[659,988];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,actx.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+i*.12+.35);o.connect(g).connect(actx.destination);o.start(actx.currentTime+i*.12);o.stop(actx.currentTime+i*.12+.4)})}catch(e){}}
 let tt=null;function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
 function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#ff6f9f','#ffc23a','#3cc9a0','#5aa8ff','#a68cff'];for(let i=0;i<n;i++){const c=document.createElement('div');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%5];c.style.animationDelay=Math.random()*.6+'s';c.style.animationDuration=1.8+Math.random()*1.4+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}}
-function party(){$('pRank').textContent=`오늘 Perfect Day 친구들 중 상위 ${Math.max(1,fakeRank()-1)}%!`;$('pStreak').textContent=streak()>1?`${streak()}일 연속 영어 놀이 중이에요`:'내일도 루루가 기다릴게요!';$('party').classList.add('on');confetti(70);chime(true);$('yay').focus()}
+function party(dl){if(typeof dl!=='string')dl=null;$('pRank').textContent=dl?`${dl} 미션도 모두 끝냈어요! 밀린 공부 성공!`:`오늘 Perfect Day 친구들 중 상위 ${Math.max(1,fakeRank()-1)}%!`;$('pStreak').textContent=streak()>1?`${streak()}일 연속 영어 놀이 중이에요`:'내일도 루루가 기다릴게요!';$('party').classList.add('on');confetti(70);chime(true);$('yay').focus()}
 
 const PRAISE=['Great job!','Super!','Awesome!','You did it!','Wonderful!'];
 $('missions').addEventListener('click',e=>{const b=e.target.closest('.m');if(!b)return;const id=b.dataset.id;if(id!=='review'&&!today().includes('review')){afterReview=id;toast('먼저 어제 배운 걸 복습해요!');actReview();return}ACT[id]()});
@@ -1035,10 +1035,13 @@ const wakeMusic=e=>{if(e.target.closest&&e.target.closest('#mus'))return;if(!mus
 document.addEventListener('visibilitychange',()=>{if(document.hidden)mStop()});
 musIcon();
 $('weekPick').addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!b)return;const v=b.dataset.wk;const d=new Date(state.start+'T00:00');if(v==='back'){if(dayNum(TODAY)<=0)return;d.setDate(d.getDate()+1);state.start=key(d)}else if(v==='fwd'){d.setDate(d.getDate()-1);state.start=key(d)}else{const t=new Date(TODAY+'T00:00');t.setDate(t.getDate()-7*(+v));state.start=key(t)}render();save();toast('진도를 바꿨어요: '+W().ko)});
-function complete(id){if(id==='review'&&afterReview){const nx=afterReview;afterReview=null;setTimeout(()=>{if(!$('stage').classList.contains('on')&&!$('party').classList.contains('on'))ACT[nx]()},1400)}const t=[...today()];const was=total(),wasRoom=Math.floor(was/RS);
- if(t.includes(id)){chime(false);toast('또 했네! 반복하면 영어가 쑥쑥 자라요');return}
- t.push(id);state.days[TODAY]=t;render();save();
- if(t.length===MISSIONS.length){setTimeout(party,350);return}
+function complete(id,day){day=day||TODAY;const past=day!==TODAY;if(!past&&id==='review'&&afterReview){const nx=afterReview;afterReview=null;setTimeout(()=>{if(!$('stage').classList.contains('on')&&!$('party').classList.contains('on'))ACT[nx]()},1400)}const t=[...(state.days[day]||[])];const was=total(),wasRoom=Math.floor(was/RS);
+ const dd=new Date(day+'T00:00'),dl=`${dd.getMonth()+1}월 ${dd.getDate()}일`;
+ const back=()=>{if(past)setTimeout(()=>{if(!$('stage').classList.contains('on')&&!$('party').classList.contains('on'))openDay(day)},1300)};
+ if(t.includes(id)){chime(false);toast(past?dl+' 미션은 이미 했어요. 복습 최고!':'또 했네! 반복하면 영어가 쑥쑥 자라요');back();return}
+ t.push(id);state.days[day]=t;render();save();
+ if(t.length===MISSIONS.length){setTimeout(()=>party(past?dl:null),350);return}
+ if(past){chime(false);confetti(18);toast(`${dl} 밀린 공부 완료! 별 +1 (${t.length}/${MISSIONS.length})`);back();return}
  chime(false);confetti(18);
  const nowRoom=Math.floor(total()/RS);
  toast(nowRoom>wasRoom&&nowRoom<=ROOM.length?`루루 방에 새 물건이 왔어요: ${ROOM[nowRoom-1][0]}!`:`${PRAISE[t.length%PRAISE.length]} 별 +1 · 상위 ${fakeRank()}%`);
@@ -1055,7 +1058,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');window.save=save;
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261129-192143';
+const APP_VERSION='20261201-214750';
 let swReg=null;
 /* 서비스 워커 사용 안 함: 남아 있는 등록은 해제 */
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{if(rs.length){bootLog('SW 해제',String(rs.length));rs.forEach(r=>r.unregister())}}).catch(()=>{})}
