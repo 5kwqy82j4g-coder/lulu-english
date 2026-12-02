@@ -11,6 +11,9 @@ Object.keys(WALLS).concat(Object.keys(FLOORS)).forEach(c=>add('lulu',c+'!'));
 Object.values(ITSAY).forEach(t=>add('lulu',t));
 ["Yay! I'm right! Thank you!","Thank you, teacher!","You are a great Lulu!","Try again!"].forEach(t=>add('bobo',t));
 ROOM.map(r=>r[0]).concat(['mic','stage','note']).forEach(k=>add('pip',k+'!'));
+for(const A of ACTS){add('lulu',"I'm "+A[2]+'!');add('bobo','Lulu is '+A[2]+'.');add('pip','Lulu, '+A[0]+'!')}
+const walk=o=>{if(!o||typeof o!=='object')return;if(Array.isArray(o.l))o.l.forEach(t=>add('lulu',t));if(o.n)add('bobo',o.n);for(const v of Object.values(o))if(v&&typeof v==='object'&&!Array.isArray(v))walk(v)};Object.values(ITACT).forEach(walk);
+Object.values(BODY).forEach(b=>{add('lulu',b[0]);add('lulu',b[1])});RFIX.forEach(r=>add(r[0],r[1]));
 return L;`)();
 const seen=new Set();const uniq=out.filter(([w,t])=>{const k=w+'|'+t;if(seen.has(k))return false;seen.add(k);return true});
 fs.writeFileSync(process.argv[3],JSON.stringify(uniq));console.log('lines',uniq.length,'by',['lulu','bobo','pip'].map(w=>w+':'+uniq.filter(x=>x[0]===w).length).join(' '));
