@@ -211,6 +211,7 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
 </style>
 </head>
 <body>
+<div id="testBar" hidden style="position:sticky;top:0;z-index:6;background:#1f2a5a;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px"><b>체험 모드</b><span>기록이 저장되지 않아요 · 방 물건 모두 열림</span><select id="testDay" style="font:inherit;font-size:15px;border-radius:10px;padding:6px;max-width:100%"></select><button class="pbtn" id="testEnd" style="margin:0">체험 끝내기</button></div>
 <div class="wrap">
 <header>
   <div><h1 id="appTitle">Lulu와 영어 놀이</h1><div class="date" id="date"></div><div class="weekinfo" id="weekInfo"></div></div>
@@ -275,6 +276,9 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
   <p>백업 코드를 붙여 넣으세요. 지금 기록에 합쳐지기만 하고, 지금 기록은 지워지지 않아요.</p>
   <textarea id="bkIn" aria-label="복원할 백업 코드" placeholder="LULU1. 로 시작하는 코드"></textarea>
   <button class="pbtn" id="bkLoad">복원하기</button> <span id="bkMsg"></span>
+  <h4>체험 모드 (부모님 테스트용)</h4>
+  <p>모든 레슨을 골라 볼 수 있고, 루루 방 물건과 목소리 물건이 모두 열려요. 체험 중에 한 것은 <b>저장되지 않아요.</b> 끝내면 원래 기록으로 돌아와요.</p>
+  <button class="pbtn" id="testStart">체험 모드 시작</button>
   <h4>진도 조정</h4>
   <p>하루에 레슨 하나씩 진행돼요. 7일 중 5일은 새 레슨, 2일은 복습과 도전이에요(8주, 레슨 40개). 2주마다 난이도가 올라가요: 말 속도, 한국어 자막, 게임(듣기 → 읽기), 따라 말할 문장 길이. 진도를 옮기려면 고르세요.</p>
   <div id="weekPick"></div>
@@ -301,7 +305,7 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
 let kidName='';try{kidName=(localStorage.getItem('lulu-name')||'').trim().slice(0,8)}catch(e){}
 const KID={};
 function setKid(n){kidName=n;const last=n?n.charCodeAt(n.length-1):0;const bat=last>=0xAC00&&last<=0xD7A3&&(last-0xAC00)%28!==0;
- const call=n?(bat?n+'이':n):'';KID.turn=n?call+' 차례!':'내 차례!';KID.ga=n?call+'가':'내가';KID.teacher=n?`고마워요, ${n} 선생님!`:'고마워요, 선생님!';
+ const call=n?(bat?n+'이':n):'';KID.turn=n?call+' 차례!':'내 차례!';KID.ga=n?call+'가':'내가';KID.teacher=n?`고마워요, ${n} 선생님!`:'고마워요, 선생님!';KID.subj=n?call+'가':'친구가';KID.me=n?call:'나';
  const t=n?`${call}를 위한 Lulu와 영어 놀이`:'Lulu와 영어 놀이';document.title=t;const h=document.getElementById('appTitle');if(h)h.textContent=t}
 setKid(kidName);
 const MISSIONS=[
@@ -355,7 +359,17 @@ mic:{l:['La, la, la! I can sing!'],ko:'랄라라! 나 노래할 수 있어!',n:'
 stage:{l:["I'm dancing on the stage!"],ko:'무대에서 춤추고 있어요!',n:'Lulu is dancing.',nko:'루루가 춤추고 있어요.',fx:'dance'},
 note:{l:['Music, music! La, la, la!'],ko:'음악, 음악! 랄라라!',n:'Lulu is singing.',nko:'루루가 노래하고 있어요.',fx:'sing'}};
 const BODY={ears:['These are my ears.','I can hear you!','내 귀예요. 네 말이 들려!'],eyes:['These are my eyes.','I can see you!','내 눈이에요. 네가 보여!'],nose:['This is my nose.','Sniff, sniff!','내 코예요. 킁킁!'],tummy:['This is my tummy.','Hee hee! That tickles!','내 배예요. 히히, 간지러워!'],tail:['This is my tail.',"It's fluffy!",'내 꼬리예요. 복슬복슬해!'],feet:['These are my feet.','Hop, hop!','내 발이에요. 깡충깡충!'],arms:['These are my arms.','I can give you a hug!','내 팔이에요. 안아 줄 수 있어!']};
-const RFIX=[['lulu','Whee! Here I am!','슝! 나 여기 있어!'],['lulu',"Hop, hop! I'm walking.",'깡충깡충! 걷고 있어.'],['bobo','Listen and tap!','잘 듣고 눌러요!'],['lulu','Now you tell me!','이제 네가 말해 줘!'],['lulu','OK!','좋아!'],['lulu','That was fun! Thank you!','재미있었어! 고마워!']];
+const TOG=[['hello','인사','👋',[['me','Hi, Lulu!','안녕, 루루!'],['lulu',"Hi! Let's play!",'안녕! 같이 놀자!']]],
+['high5','하이파이브','✋',[['me','High five!','하이파이브!'],['lulu','Yay! High five!','야호! 하이파이브!']]],
+['dance','같이 춤','💃',[['me',"Let's dance together!",'같이 춤추자!'],['lulu','We are dancing!','우리는 춤추고 있어!'],['bobo','They are dancing.','둘이 춤추고 있어요.']]],
+['catch','공놀이','⚽',[['me','Catch!','받아!'],['lulu','I got it!','받았다!'],['lulu','Your turn! Catch!','이번엔 네 차례! 받아!'],['me','I got it!','받았다!']]],
+['hide','숨바꼭질','🙈',[['lulu',"Let's play hide and seek!",'숨바꼭질 하자!'],['lulu','Find me!','나를 찾아 봐!']]],
+['eat','같이 먹기','🍰',[['me',"Yummy! Let's eat together.",'냠냠! 같이 먹자.'],['bobo','They are eating.','둘이 먹고 있어요.']]],
+['read','같이 책','📖',[['lulu',"Let's read a book together.",'같이 책 읽자.'],['bobo','They are reading.','둘이 책을 읽고 있어요.']]],
+['sleep','같이 자기','😴',[['me',"I'm sleepy.",'졸려.'],['lulu','Good night!','잘 자!'],['bobo','They are sleeping.','둘이 자고 있어요.']]],
+['hug','꼭 안기','🤗',[['lulu','I love you!','사랑해!'],['me','I love you, too!','나도 사랑해!']]]];
+const BODYME={hair:['This is my hair.','I like my hair!','내 머리예요. 내 머리가 좋아!'],glasses:['These are my glasses.','I can see you!','내 안경이에요. 네가 잘 보여!'],nose:['This is my nose.','Sniff, sniff!','내 코예요. 킁킁!'],mouth:['This is my mouth.','I can talk!','내 입이에요. 나는 말할 수 있어!'],tummy:['This is my tummy.','Hee hee! That tickles!','내 배예요. 히히, 간지러워!'],hands:['These are my hands.','I can wave!','내 손이에요. 손을 흔들 수 있어!'],feet:['These are my shoes.','They are pink!','내 신발이에요. 분홍색이야!']};
+const RFIX=[['lulu','Not here!','여기 없어!'],['me','I found you!','찾았다!'],['lulu','You found me!','들켰다!'],['me','I like it!','마음에 들어!'],['me','Hi! I am here!','안녕! 나 여기 있어!'],['lulu','Whee! Here I am!','슝! 나 여기 있어!'],['lulu',"Hop, hop! I'm walking.",'깡충깡충! 걷고 있어.'],['bobo','Listen and tap!','잘 듣고 눌러요!'],['lulu','Now you tell me!','이제 네가 말해 줘!'],['lulu','OK!','좋아!'],['lulu','That was fun! Thank you!','재미있었어! 고마워!']];
 /*/ROOMFUN*/
 const ROOMKEYS=new Set(ROOM.map(r=>r[0]).concat(VROOM.map(v=>v[0])));const has=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
 const LEVELS=[[0,'아기 토끼'],[20,'새싹 탐험가'],[60,'단어 모험가'],[120,'파닉스 마법사'],[210,'영어 공주'],[400,'영어 여왕']];const RS=7;
@@ -373,6 +387,8 @@ function clean(o){const out={days:{}};if(o&&o.days&&typeof o.days==='object'){fo
  if(o&&o.room&&typeof o.room==='object'){out.room={};for(const k of Object.keys(o.room)){const v=o.room[k];if(ROOMKEYS.has(k)&&Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&isFinite(n)))out.room[k]=[Math.max(20,Math.min(380,v[0])),Math.max(30,Math.min(258,v[1]))]}}
  if(o&&o.voice&&typeof o.voice==='object'){out.voice={};for(const k of Object.keys(o.voice)){const v=o.voice[k];if(/^\d{4}-\d\d-\d\d$/.test(k)&&Number.isInteger(v)&&v>=0&&v<1000)out.voice[k]=v}}
  if(o&&o.fam&&typeof o.fam==='object'){out.fam={};for(const k of Object.keys(o.fam))if(/^\d{4}-\d\d-\d\d$/.test(k)&&o.fam[k]===true)out.fam[k]=true}
+ if(o&&o.me&&typeof o.me==='object'){const m={};if(has(MEGL,o.me.glasses))m.glasses=o.me.glasses;if(has(MEOUT,o.me.outfit))m.outfit=o.me.outfit;if(has(MEHAIR,o.me.hair))m.hair=o.me.hair;out.me=m}
+ if(o&&Array.isArray(o.mepos)&&o.mepos.length===2&&o.mepos.every(n=>typeof n==='number'&&isFinite(n)))out.mepos=[Math.max(24,Math.min(376,o.mepos[0])),Math.max(178,Math.min(256,o.mepos[1]))];
  if(o&&Array.isArray(o.lulu)&&o.lulu.length===2&&o.lulu.every(n=>typeof n==='number'&&isFinite(n)))out.lulu=[Math.max(24,Math.min(376,o.lulu[0])),Math.max(178,Math.min(256,o.lulu[1]))];
  if(o&&has(WALLS,o.wall))out.wall=o.wall;if(o&&has(FLOORS,o.floor))out.floor=o.floor;
  return out}
@@ -381,7 +397,7 @@ function merge(o){const r=clean(o);for(const k of Object.keys(r.days)){state.day
 
  if(r.lastBackup&&(!state.lastBackup||r.lastBackup>state.lastBackup))state.lastBackup=r.lastBackup;
  if(r.voice){state.voice=state.voice||{};for(const k of Object.keys(r.voice))state.voice[k]=Math.max(state.voice[k]||0,r.voice[k])}if(r.fam)state.fam=Object.assign({},state.fam||{},r.fam);
- if(r.lulu&&!state.lulu)state.lulu=r.lulu;
+ if(r.lulu&&!state.lulu)state.lulu=r.lulu;if(r.mepos&&!state.mepos)state.mepos=r.mepos;if(r.me&&!state.me)state.me=r.me;
  if(r.room)state.room=Object.assign({},r.room,state.room||{});if(r.wall&&!state.wall)state.wall=r.wall;if(r.floor&&!state.floor)state.floor=r.floor;
  return Object.keys(r.days).length}
 let idbP=null;
@@ -390,6 +406,7 @@ async function idbGet(){const d=await idb();if(!d)return null;return new Promise
 async function idbSet(v){const d=await idb();if(!d)return;try{d.transaction('kv','readwrite').objectStore('kv').put(v,'progress')}catch(e){}}
 try{const s=localStorage.getItem('lulu-progress');if(s)state=clean(JSON.parse(s))}catch(e){}
 if(!state.start)state.start=TODAY;
+let TEST=null;try{if(sessionStorage.getItem('lulu-test')==='1')TEST={day:null}}catch(e){}
 if(Number.isInteger(state.week)){const d=new Date(TODAY+'T00:00');d.setDate(d.getDate()-7*state.week);state.start=key(d);delete state.week}
 
 /* ---------- 영어 콘텐츠 (4주 커리큘럼) ---------- */
@@ -768,7 +785,7 @@ function mkReview(wk,second){const ls=[0,1,2,3,4].map(d=>mkLesson(wk*5+d));const
  return {review:true,second,i:ls[4].i,title:second?'Weekly Challenge':'Weekly Review',ko:second?'주간 도전':'주간 복습',letter:[...new Set(ls.flatMap(l=>l.letter.split(' · ')))].join(' · '),phon:[...new Set(ls.flatMap(l=>l.phon))],all,words:seeded(all,wk*2+(second?1:0)).slice(0,12),lv:second?Math.min(3,lv+1):lv,lessons:ls,story:null,rime:Object.assign({},...ls.map(l=>l.rime)),speak:ls.map(l=>l.speak[l.speak.length-1]).slice(0,second?5:4)}}
 const _lc={};function lessonForDay(n){if(n<0)return null;if(_lc[n])return _lc[n];const c=Math.floor(n/7)%8,d=n%7;return _lc[n]=d<5?mkLesson(c*5+d):mkReview(c,d===6)}
 function dayNum(k){return Math.round((Date.parse(k)-Date.parse(state.start))/864e5)}
-let viewDay=null;const W=()=>lessonForDay(dayNum(viewDay||TODAY))||lessonForDay(0);
+let viewDay=null;const curDay=()=>viewDay?dayNum(viewDay):(TEST&&TEST.day!=null?TEST.day:dayNum(TODAY));const W=()=>lessonForDay(curDay())||lessonForDay(0);
 function learned(w){return [...new Set(LS.slice(0,w.i+1).flatMap(x=>x[3]))]}
 const icon=(w,cls='')=>ICON[w]?`<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true">${ICON[w]}</svg>`:`<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true"><text x="50" y="56" font-size="64" text-anchor="middle" dominant-baseline="middle">${WD[w]?WD[w][1]:''}</text></svg>`;
 const SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
@@ -776,7 +793,7 @@ const SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="curren
 /* 목소리: Claude 음성 → 기기 영어 음성 순서로 */
 let T=null;const VOICE={lulu:'airy',bobo:'rounded',pip:'glassy',all:'buttery',nar:'buttery'};let runId=0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function web(text,who,rate){return new Promise(res=>{const fb=setTimeout(res,4000+text.length*140);try{const ss=window.speechSynthesis;if(!ss){clearTimeout(fb);setTimeout(res,900+text.length*60);return}const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate*.95;u.pitch={lulu:1.5,bobo:.8,pip:1.8}[who]||1.1;const vs=ss.getVoices();const v=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>{clearTimeout(fb);res()};window.__u=u;ss.speak(u)}catch(e){}})}
+function web(text,who,rate){return new Promise(res=>{const fb=setTimeout(res,4000+text.length*140);try{const ss=window.speechSynthesis;if(!ss){clearTimeout(fb);setTimeout(res,900+text.length*60);return}const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate*.95;u.pitch={lulu:1.5,bobo:.8,pip:1.8,me:1.35}[who]||1.1;const vs=ss.getVoices();const v=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>{clearTimeout(fb);res()};window.__u=u;ss.speak(u)}catch(e){}})}
 /* 미리 녹음한 자연스러운 음성(audio/) 우선, 없으면 기기 음성 */
 let CLIPS=null;fetch('audio/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{CLIPS=j}).catch(()=>{});
 let curAudio=null,curResolve=null;
@@ -796,7 +813,43 @@ function hush(){runId++;stopClip();try{T&&T.stop()}catch(e){}try{window.speechSy
 function face(m,muzzle){if(m==='sleep')return (muzzle||'')+'<path d="M-20 -82q7 6 14 0M6 -82q7 6 14 0" stroke="#1f2a5a" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="-24" cy="-68" rx="7" ry="4.5" fill="#ffb3cb"/><ellipse cx="24" cy="-68" rx="7" ry="4.5" fill="#ffb3cb"/><ellipse cx="0" cy="-60" rx="4" ry="3" fill="#d94d7d"/>';const eyes=m==='sad'?'<circle cx="-13" cy="-80" r="4" fill="#1f2a5a"/><circle cx="13" cy="-80" r="4" fill="#1f2a5a"/><path d="M-20 -88l12 -5M20 -88l-12 -5" stroke="#1f2a5a" stroke-width="3" stroke-linecap="round"/>':'<circle cx="-13" cy="-82" r="5" fill="#1f2a5a"/><circle cx="13" cy="-82" r="5" fill="#1f2a5a"/><circle cx="-11" cy="-84" r="1.8" fill="#fff"/><circle cx="15" cy="-84" r="1.8" fill="#fff"/>';
  const mouth=m==='sad'?'<path d="M-8 -58 q8 -7 16 0" stroke="#1f2a5a" stroke-width="3" fill="none" stroke-linecap="round"/>':'<path d="M-10 -63 q10 11 20 0z" fill="#d94d7d"/>';
  return (muzzle||'')+eyes+'<ellipse cx="-24" cy="-68" rx="7" ry="4.5" fill="#ffb3cb"/><ellipse cx="24" cy="-68" rx="7" ry="4.5" fill="#ffb3cb"/>'+mouth}
-function chr(who,m){
+const MEGL={pink:'#ff9ec0',purple:'#b48cff',blue:'#6fb6ff',red:'#ff6b6b'};const MEOUT={white:['#fffdf9','#e6d9d2'],pink:['#ffd6e4','#f0b5c9'],yellow:['#fff1b8','#e8d48a'],blue:['#d6ebff','#a9c8ea']};const MEHAIR={long:'긴 머리',pigtails:'양갈래',ponytail:'꽁지머리'};
+function meLook(){const m=state.me||{};return {gl:MEGL[m.glasses]||MEGL.pink,c1:(MEOUT[m.outfit]||MEOUT.white)[0],c2:(MEOUT[m.outfit]||MEOUT.white)[1],hair:has(MEHAIR,m.hair)?m.hair:'long'}}
+function girl(m){const O=meLook();
+ const skin='#ffe3d3',sk2='#f5c9b3',hair='#2a2330',hl='#4a4150',cardi=O.c1,cl=O.c2,pink='#ffc2d6',pk2='#ff8fb3',gl=O.gl;
+ return `
+ ${O.hair==='long'?`<path d="M-37 -86 Q-44 -44 -36 -14 Q-30 -6 -20 -10 L20 -10 Q30 -6 36 -14 Q44 -44 37 -86 Q30 -116 0 -116 Q-30 -116 -37 -86Z" fill="\${hair}"/>
+ <path d="M-36 -40 Q-38 -24 -33 -14 M36 -40 Q38 -24 33 -14" stroke="\${hl}" stroke-width="2" fill="none" opacity=".7"/>`:O.hair==='pigtails'?`<path d="M-30 -66 q-14 10 -12 34 q2 10 10 12 q-6 -18 4 -36z" fill="${hair}"/><path d="M30 -66 q14 10 12 34 q-2 10 -10 12 q6 -18 -4 -36z" fill="${hair}"/><circle cx="-31" cy="-64" r="4" fill="${pk2}"/><circle cx="31" cy="-64" r="4" fill="${pk2}"/><ellipse cx="0" cy="-82" rx="38" ry="38" fill="${hair}"/>`:`<path d="M10 -112 q30 -8 34 22 q3 22 -10 34 q8 -22 -6 -36 q-8 -10 -18 -20z" fill="${hair}"/><ellipse cx="0" cy="-82" rx="38" ry="38" fill="${hair}"/>`}
+ <rect x="-11" y="-18" width="9" height="15" rx="3" fill="${pink}"/><rect x="2" y="-18" width="9" height="15" rx="3" fill="${pink}"/>
+ <ellipse cx="-7" cy="-3" rx="8" ry="4.5" fill="#e8607e"/><ellipse cx="7" cy="-3" rx="8" ry="4.5" fill="#e8607e"/>
+ <path d="M-24 -20 L24 -20 L29 -10 L-29 -10 Z" fill="${pink}"/>
+ ${[-20,-8,4,16].map(x=>`<circle cx="${x}" cy="-15" r="2" fill="#fff" opacity=".8"/>`).join('')}
+ <path d="M-20 -46 Q-25 -30 -25 -18 L25 -18 Q25 -30 20 -46 Q0 -50 -20 -46Z" fill="${cardi}" stroke="${cl}" stroke-width="2"/>
+ <path d="M-8 -47 L8 -47 L0 -30 Z" fill="${pink}"/><circle cx="-2" cy="-42" r="1.5" fill="${pk2}"/><circle cx="3" cy="-38" r="1.5" fill="${pk2}"/>
+ <path d="M0 -30 V-19" stroke="${cl}" stroke-width="1.5"/><circle cx="0" cy="-26" r="1.8" fill="#fff" stroke="${cl}"/>
+ <path d="M-19 -43 L-29 -24" stroke="${cl}" stroke-width="13" stroke-linecap="round"/><path d="M-19 -43 L-29 -24" stroke="${cardi}" stroke-width="10" stroke-linecap="round"/>
+ <path d="M19 -43 L29 -24" stroke="${cl}" stroke-width="13" stroke-linecap="round"/><path d="M19 -43 L29 -24" stroke="${cardi}" stroke-width="10" stroke-linecap="round"/>
+ <circle cx="-30" cy="-20" r="4.5" fill="${skin}"/><circle cx="30" cy="-20" r="4.5" fill="${skin}"/>
+ <rect x="-5" y="-52" width="10" height="7" fill="${sk2}"/>
+ <circle cx="-33" cy="-76" r="6" fill="${skin}"/><circle cx="33" cy="-76" r="6" fill="${skin}"/>
+ <ellipse cx="0" cy="-78" rx="32" ry="30" fill="${skin}"/>
+ <path d="M-34 -82 C-36 -112 36 -112 34 -82 C30 -100 18 -108 0 -108 C-18 -108 -30 -100 -34 -82Z" fill="${hair}"/>
+ <path d="M0 -109 C-10 -104 -26 -98 -34 -82 C-26 -88 -14 -92 -4 -95 C-1 -99 0 -104 0 -109Z" fill="${hair}"/>
+ <path d="M0 -109 C10 -104 26 -98 34 -82 C26 -88 14 -92 4 -95 C1 -99 0 -104 0 -109Z" fill="${hair}"/>
+ <path d="M-33 -86 Q-37 -70 -31 -56" stroke="${hair}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M33 -86 Q37 -70 31 -56" stroke="${hair}" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <path d="M-22 -104 Q-12 -109 -2 -108" stroke="${hl}" stroke-width="3" fill="none" stroke-linecap="round"/>
+ ${m==='sleep'?`<path d="M-19 -74 q6 5 12 0M7 -74 q6 5 12 0" stroke="#3a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>`:
+ `<ellipse cx="-13" cy="-74" rx="5" ry="6.2" fill="#3a2828"/><ellipse cx="13" cy="-74" rx="5" ry="6.2" fill="#3a2828"/>
+  <circle cx="-11.3" cy="-76.5" r="2" fill="#fff"/><circle cx="14.7" cy="-76.5" r="2" fill="#fff"/><circle cx="-14.5" cy="-71.5" r="1" fill="#fff"/><circle cx="11.5" cy="-71.5" r="1" fill="#fff"/>
+  <path d="M-19 -82 q6 -3 12 0M7 -82 q6 -3 12 0" stroke="#3a2828" stroke-width="1.6" fill="none" stroke-linecap="round"/>`}
+ <circle cx="-13" cy="-74" r="10.5" fill="#fff" fill-opacity=".12" stroke="${gl}" stroke-width="2.6"/><circle cx="13" cy="-74" r="10.5" fill="#fff" fill-opacity=".12" stroke="${gl}" stroke-width="2.6"/>
+ <path d="M-3 -75 q3 -3 6 0" stroke="${gl}" stroke-width="2.4" fill="none"/>
+ <ellipse cx="-21" cy="-61" rx="5.5" ry="3.5" fill="#ffaac4" opacity=".75"/><ellipse cx="21" cy="-61" rx="5.5" ry="3.5" fill="#ffaac4" opacity=".75"/>
+ <path d="M-1 -66 q1 1.5 2 0" stroke="${sk2}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+ ${m==='sad'?`<path d="M-6 -55 q6 -5 12 0" stroke="#c0567a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:`<path d="M-7 -59 q7 6 14 0" stroke="#c0567a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`}`}
+
+
+function chr(who,m){if(who==='me')return girl(m);
  if(who==='lulu')return `<circle cx="27" cy="-18" r="11" fill="#fff" stroke="#f3c9d8" stroke-width="2"/><circle cx="29" cy="-20" r="4" fill="#ffe1ec"/><ellipse cx="0" cy="-27" rx="26" ry="24" fill="#fff" stroke="#f3c9d8" stroke-width="2"/><ellipse cx="0" cy="-24" rx="14" ry="14" fill="#fff0f5"/><ellipse cx="-24" cy="-34" rx="7" ry="12" fill="#fff" stroke="#f3c9d8" stroke-width="2" transform="rotate(25 -24 -34)"/><ellipse cx="24" cy="-34" rx="7" ry="12" fill="#fff" stroke="#f3c9d8" stroke-width="2" transform="rotate(-25 24 -34)"/><ellipse cx="-13" cy="-4" rx="13" ry="7" fill="#fff" stroke="#f3c9d8" stroke-width="2"/><ellipse cx="13" cy="-4" rx="13" ry="7" fill="#fff" stroke="#f3c9d8" stroke-width="2"/><ellipse cx="-13" cy="-4" rx="5" ry="3" fill="#ffc6d9"/><ellipse cx="13" cy="-4" rx="5" ry="3" fill="#ffc6d9"/><ellipse cx="-15" cy="-128" rx="10" ry="28" fill="#fff" stroke="#f3c9d8" stroke-width="2" transform="rotate(-10 -15 -128)"/><ellipse cx="-15" cy="-126" rx="4.5" ry="19" fill="#ffc6d9" transform="rotate(-10 -15 -126)"/><ellipse cx="15" cy="-128" rx="10" ry="28" fill="#fff" stroke="#f3c9d8" stroke-width="2" transform="rotate(10 15 -128)"/><ellipse cx="15" cy="-126" rx="4.5" ry="19" fill="#ffc6d9" transform="rotate(10 15 -126)"/><circle cx="0" cy="-78" r="36" fill="#fff" stroke="#f3c9d8" stroke-width="2"/><path d="M22 -108l12 -6 2 12z" fill="#ffc23a"/><circle cx="28" cy="-108" r="4" fill="#ff6f9f"/>${face(m,'<path d="M-4 -72h8l-4 4z" fill="#ff8fb3"/>')}`;
  if(who==='bobo')return `<ellipse cx="-30" cy="-34" rx="9" ry="14" fill="#b07a46" transform="rotate(25 -30 -34)"/><ellipse cx="30" cy="-34" rx="9" ry="14" fill="#b07a46" transform="rotate(-25 30 -34)"/><ellipse cx="0" cy="-28" rx="32" ry="27" fill="#c8925a"/><ellipse cx="-16" cy="-5" rx="14" ry="8" fill="#b07a46"/><ellipse cx="16" cy="-5" rx="14" ry="8" fill="#b07a46"/><ellipse cx="-16" cy="-5" rx="6" ry="3.5" fill="#e8b98a"/><ellipse cx="16" cy="-5" rx="6" ry="3.5" fill="#e8b98a"/><ellipse cx="0" cy="-22" rx="18" ry="16" fill="#e8c9a0"/><circle cx="-28" cy="-106" r="12" fill="#c8925a"/><circle cx="-28" cy="-106" r="6" fill="#e8b98a"/><circle cx="28" cy="-106" r="12" fill="#c8925a"/><circle cx="28" cy="-106" r="6" fill="#e8b98a"/><circle cx="0" cy="-78" r="38" fill="#c8925a"/>${face(m,'<ellipse cx="0" cy="-66" rx="16" ry="12" fill="#e8c9a0"/><ellipse cx="0" cy="-73" rx="6" ry="4.5" fill="#4a2e1a"/>')}`;
  return `<path d="M24 -20 q30 -10 22 -44" stroke="#ff9f43" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-26" rx="24" ry="22" fill="#ff9f43"/><ellipse cx="0" cy="-22" rx="12" ry="12" fill="#ffd2a3"/><ellipse cx="-11" cy="-4" rx="10" ry="6" fill="#ff9f43"/><ellipse cx="11" cy="-4" rx="10" ry="6" fill="#ff9f43"/><path d="M-14 -4v3M-10 -4v3M10 -4v3M14 -4v3" stroke="#e07b1f" stroke-width="1.5"/><path d="M-30 -96 L-24 -128 L-6 -108Z M30 -96 L24 -128 L6 -108Z" fill="#ff9f43"/><circle cx="0" cy="-78" r="33" fill="#ff9f43"/><path d="M-8 -110 l2 12 M0 -112 v12 M8 -110 l-2 12" stroke="#e07b1f" stroke-width="3" stroke-linecap="round"/><path d="M-40 -70h18M-40 -63h18M22 -70h18M22 -63h18" stroke="#1f2a5a" stroke-width="1.8"/>${face(m,'<path d="M-4 -72h8l-4 4z" fill="#ff6f9f"/>')}`}
@@ -864,7 +917,8 @@ function actCards(){const w=W(),lv=w.lv,N=[10,10,12,12][lv]+(w.second?2:0),nOpt=
   else{tries++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');say('Try again!','bobo')}};
  next()}
 
-function voiceTotal(){return Object.values(state.voice||{}).reduce((a,b)=>a+b,0)}
+function roomGot(){return TEST?ROOM.length:Math.min(ROOM.length,Math.floor(total()/RS))}
+function voiceTotal(){if(TEST)return 999;return Object.values(state.voice||{}).reduce((a,b)=>a+b,0)}
 function vBadge(v){let n=VBADGE[0][1];VBADGE.forEach(b=>{if(v>=b[0])n=b[1]});return n}
 function phraseOf(L){const src=L.review?L.lessons[0]:L;const sp=src.speak[src.speak.length-1];return sp?sp[1]:''}
 function addVoice(n,quiet){const before=voiceTotal();state.voice=state.voice||{};state.voice[TODAY]=(state.voice[TODAY]||0)+n;save();render();const after=voiceTotal();
@@ -933,7 +987,7 @@ function actWords(){const w=W();const list=w.words;let i=0,seen=new Set(),auto=f
  $('nx').onclick=()=>{auto=false;$('au').textContent='자동으로 넘기기';if(i<list.length-1){i++;show()}};
  $('au').onclick=()=>{auto=!auto;$('au').textContent=auto?'멈추기':'자동으로 넘기기';if(auto)show()};
  show()}
-function actReview(){const n=dayNum(viewDay||TODAY),Y=n>0?lessonForDay(n-1):null;
+function actReview(){const n=curDay(),Y=n>0?lessonForDay(n-1):null;
  if(!Y){openStage('어제 복습',`<svg viewBox="0 0 24 24" width="96" height="96" class="hop"><use href="#starP"/></svg><div class="sub">오늘은 첫날이에요!</div><div class="subk">복습할 내용이 없으니 바로 시작해요</div><div class="row">${finishBtn('review','오늘 공부 시작!')}</div>`);say("Let's start!",'lulu');return}
  const pool=Y.words,N=5;let round=0,ans=null,tries=0,good=0;
  openStage('어제 복습 · '+Y.ko,`<div class="dots" id="rd">${'<i></i>'.repeat(N)}</div><div class="sub">어제 배운 단어, 기억나요?</div><button class="btn alt" id="ra">${SPK}다시 듣기</button><div class="grid4" id="rg"></div>`);
@@ -983,94 +1037,147 @@ function itemSvgOld(c,locked){return locked?'<svg viewBox="0 0 54 54"><rect x="1
 
 let wkOff=0;
 function itemSvg(k,locked){return locked?'<svg viewBox="0 0 54 54"><rect x="15" y="24" width="24" height="18" rx="4" fill="var(--line)"/><path d="M20 24v-5a7 7 0 0 1 14 0v5" stroke="var(--line)" stroke-width="4" fill="none"/></svg>':`<svg viewBox="-50 -90 100 100">${IT[k]}</svg>`}
-const RL={mood:'happy',crown:false,night:false};
-function roomScene(edit){const got=Math.min(ROOM.length,Math.floor(total()/RS));const wall=WALLS[state.wall||'pink'],floor=FLOORS[state.floor||'brown'];
+const RL={lulu:{mood:'happy',crown:false},me:{mood:'happy',crown:false},night:false,sel:'lulu',hide:false};
+function roomScene(edit){const got=roomGot();const wall=WALLS[state.wall||'pink'],floor=FLOORS[state.floor||'brown'];
  let s=`<defs><pattern id="wp${edit?1:0}" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.2" fill="#fff" opacity=".6"/><circle cx="18" cy="18" r="2.2" fill="#fff" opacity=".6"/></pattern></defs><rect width="400" height="170" fill="${wall}"/><rect width="400" height="170" fill="url(#wp${edit?1:0})"/><rect x="26" y="28" width="96" height="84" rx="8" fill="#fff"/><rect x="32" y="34" width="84" height="72" rx="4" fill="#9fd8ff"/><circle cx="98" cy="52" r="9" fill="#ffc23a"/><ellipse cx="56" cy="82" rx="18" ry="7" fill="#fff"/><path d="M74 34v72M32 70h84" stroke="#fff" stroke-width="4"/><path d="M20 24 q14 46 4 92 h-8v-92z M128 24 q-14 46 -4 92 h8v-92z" fill="#ff9ec0"/><rect y="170" width="400" height="90" fill="${floor}"/>${[0,1,2].map(i=>`<path d="M0 ${194+i*24}H400" stroke="#000" stroke-opacity=".08" stroke-width="2"/>`).join('')}<rect y="166" width="400" height="7" fill="#fff" opacity=".85"/>`;
  const vt=voiceTotal();const list=ROOM.slice(0,got).map(r=>r[0]).concat(VROOM.filter(v=>vt>=v[2]).map(v=>v[0])).map(k=>({k,p:(state.room&&state.room[k])||DEFPOS[k]}));
  const flat=k=>k==='rug'||k==='stage'?0:1;list.sort((a,b)=>flat(a.k)-flat(b.k)||a.p[1]-b.p[1]);
  for(const it of list){s+=`<g data-it="${it.k}" transform="translate(${it.p[0]} ${it.p[1]})"><g class="itg">${edit?'<rect x="-40" y="-84" width="80" height="86" fill="transparent"/>':''}${IT[it.k]}</g></g>`}
- const lp=state.lulu||[200,238];
- s+=`<g ${edit?'data-lulu':'pointer-events="none"'} transform="translate(${lp[0]} ${lp[1]})"><g class="lg"><g transform="scale(.6)">${edit?'<rect x="-44" y="-160" width="88" height="164" fill="transparent"/>':''}${chr('lulu',RL.mood)}${RL.crown?'<text x="0" y="-150" font-size="40" text-anchor="middle">👑</text>':''}</g></g></g>`;
+ const chars=[['lulu',state.lulu||[150,238]],['me',state.mepos||[262,240]]].filter(c=>!(RL.hide&&c[0]==='lulu')).sort((p,q)=>p[1][1]-q[1][1]);
+ for(const [w,p] of chars){const C=RL[w];s+=`<g ${edit?`data-ch="${w}"`:'pointer-events="none"'} transform="translate(${p[0]} ${p[1]})"><g class="lg"><g transform="scale(${w==='me'?.68:.6})">${edit?'<rect x="-44" y="-160" width="88" height="164" fill="transparent"/>':''}${chr(w,C.mood)}${C.crown?`<text x="0" y="${w==='me'?-118:-150}" font-size="40" text-anchor="middle">👑</text>`:''}</g></g>${edit&&RL.sel===w?`<path d="M-7 ${w==='me'?-94:-102} h14 l-7 9z" fill="#ff6f9f"/>`:''}</g>`}
  if(RL.night)s+='<rect width="400" height="260" fill="#0b1433" opacity=".5" pointer-events="none"/><circle cx="98" cy="52" r="9" fill="#fff8c4" pointer-events="none"/>';
  if(!got)s+=`<text x="200" y="40" text-anchor="middle" font-size="15" fill="#5b6796">별 7개를 모으면 첫 물건이 와요!</text>`;
  return s}
 function actRoom(){
  const vbtn=ACTS.map(a=>`<button class="abtn" data-la="${a[0]}"><span class="ic">${a[4]}</span><span class="en">${a[0]}</span><span class="k">${a[1]}</span></button>`).join('');
- openStage('루루의 방',`<div class="rsub"><div class="en" id="rsE">Welcome to my room!</div><div id="rsK">루루를 끌어서 옮기고, 물건이나 루루 몸을 눌러 봐요!</div></div><div class="roomEd"><svg id="rs" viewBox="0 0 400 260"></svg></div><div class="abar" id="abar">${vbtn}</div><div class="rgame" id="rg"><button class="btn" id="rgGo">루루 명령 게임</button><div class="subk" style="margin:0">영어 명령을 듣고 루루를 움직여 봐요</div></div><div class="subk">물건을 길게 끌면 자리를 옮길 수 있어요</div><div class="swr" id="wallSel"><span>벽지</span>${Object.keys(WALLS).map(c=>`<button class="sw" data-wall="${c}" style="background:${WALLS[c]}" aria-label="${c}"></button>`).join('')}</div><div class="swr" id="floorSel"><span>바닥</span>${Object.keys(FLOORS).map(c=>`<button class="sw" data-floor="${c}" style="background:${FLOORS[c]}" aria-label="${c}"></button>`).join('')}</div><div class="coll" id="coll"></div>`);
+ const tbtn=TOG.map(t=>`<button class="abtn" data-tog="${t[0]}"><span class="ic">${t[2]}</span><span class="k" style="font-size:15px;color:var(--ink)">${t[1]}</span></button>`).join('');
+ const opt=(k,o,lab,cur)=>Object.keys(o).map(c=>`<button class="chipw${c===cur?' on':''}" data-${k}="${c}">${lab(c)}</button>`).join('');
+ const ML=()=>state.me||{};
+ openStage('루루의 방',`<div class="rsub"><div class="en" id="rsE">Welcome to my room!</div><div id="rsK">친구를 끌어서 옮기고, 물건이나 몸을 눌러 봐요!</div></div>
+ <div class="row" id="selRow" style="gap:8px"><span class="subk" style="margin:0">움직일 친구</span><button class="chipw on" data-sel="lulu">루루</button><button class="chipw" data-sel="me">${KID.me}</button></div>
+ <div class="roomEd"><svg id="rs" viewBox="0 0 400 260"></svg></div>
+ <div class="rgame" id="rsay" hidden></div>
+ <div class="subk" style="margin:0">혼자 하는 행동 <span id="selName">(루루)</span></div><div class="abar" id="abar">${vbtn}</div>
+ <div class="subk" style="margin:0">루루랑 같이 놀기</div><div class="abar" id="tbar">${tbtn}</div>
+ <div class="rgame" id="rg"><button class="btn" id="rgGo">루루 명령 게임</button><div class="subk" style="margin:0">영어 명령을 듣고 루루를 움직여 봐요</div></div>
+ <details class="rgame" style="display:block;text-align:left"><summary style="font-size:18px;cursor:pointer">${KID.me} 꾸미기</summary>
+  <div class="swr" style="margin-top:8px"><span>안경</span><span id="optG">${opt('gl',MEGL,c=>`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid ${MEGL[c]};vertical-align:-2px"></span> ${c}`,ML().glasses||'pink')}</span></div>
+  <div class="swr"><span>머리</span><span id="optH">${opt('hr',MEHAIR,c=>MEHAIR[c],ML().hair||'long')}</span></div>
+  <div class="swr"><span>옷</span><span id="optO">${opt('ot',MEOUT,c=>`<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${MEOUT[c][0]};border:2px solid ${MEOUT[c][1]};vertical-align:-2px"></span> ${c}`,ML().outfit||'white')}</span></div></details>
+ <div class="subk">물건을 길게 끌면 자리를 옮길 수 있어요</div><div class="swr" id="wallSel"><span>벽지</span>${Object.keys(WALLS).map(c=>`<button class="sw" data-wall="${c}" style="background:${WALLS[c]}" aria-label="${c}"></button>`).join('')}</div><div class="swr" id="floorSel"><span>바닥</span>${Object.keys(FLOORS).map(c=>`<button class="sw" data-floor="${c}" style="background:${FLOORS[c]}" aria-label="${c}"></button>`).join('')}</div><div class="coll" id="coll"></div>`);
  const rs=$('rs');const sub=(en,ko)=>{$('rsE').textContent=en;$('rsK').textContent=ko||''};
- const lp=()=>state.lulu||[200,238];
- const draw=()=>{rs.innerHTML=roomScene(true);const got=Math.min(ROOM.length,Math.floor(total()/RS));
+ const P=w=>w==='me'?(state.mepos||[262,240]):(state.lulu||[150,238]);
+ const setP=(w,p)=>{if(w==='me')state.mepos=p;else state.lulu=p};
+ const VO=w=>w==='me'?'me':'lulu';
+ const draw=()=>{rs.innerHTML=roomScene(true);const got=roomGot();
   $('coll').innerHTML=ROOM.map((r,i)=>{const lk=i>=got;return `<button class="it${lk?' lock':''}" data-pick="${lk?'':r[0]}" ${lk?'disabled':''}>${itemSvg(r[0],lk)}<div class="w en">${lk?'?':r[0]}</div><div class="k">${lk?`별 ${(i+1)*RS}개`:r[1]}</div></button>`}).join('')+VROOM.map(v=>{const lk=voiceTotal()<v[2];return `<button class="it${lk?' lock':''}" data-pick="${lk?'':v[0]}" ${lk?'disabled':''}>${itemSvg(v[0],lk)}<div class="w en">${lk?'?':v[0]}</div><div class="k">${lk?`목소리 별 ${v[2]}개`:v[1]}</div></button>`}).join('');
   sb.querySelectorAll('[data-wall]').forEach(b=>b.classList.toggle('on',b.dataset.wall===(state.wall||'pink')));sb.querySelectorAll('[data-floor]').forEach(b=>b.classList.toggle('on',b.dataset.floor===(state.floor||'brown')))};
  draw();
- const lg=()=>rs.querySelector('[data-lulu] .lg');
- const anim=cls=>{const g=lg();if(!g)return;g.className.baseVal='lg';void g.getBBox();if(cls)g.className.baseVal='lg '+cls};
- const fx=(t,x,y,stay)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('font-size','26');e.setAttribute('text-anchor','middle');e.setAttribute('pointer-events','none');e.setAttribute('class',stay?'fxs':'fxe');e.textContent=t;rs.appendChild(e);setTimeout(()=>e.remove(),stay?2700:1900)};
+ const gEl=w=>rs.querySelector(`[data-ch="${w}"]`);
+ const anim=(w,cls)=>{const e=gEl(w);const g=e&&e.querySelector('.lg');if(!g)return;g.className.baseVal='lg';void g.getBBox();if(cls)g.className.baseVal='lg '+cls};
+ const fx=(t,x,y,stay)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('font-size','26');e.setAttribute('text-anchor','middle');e.setAttribute('pointer-events','none');e.setAttribute('class',stay?'fxs':'fxe');e.textContent=t;rs.appendChild(e);setTimeout(()=>e.remove(),stay?2700:1900);return e};
  const burst=(t,x,y,n=3)=>{for(let i=0;i<n;i++)setTimeout(()=>fx(t,x+(i-1)*16,y-i*6),i*350)};
- const setMood=m=>{if(RL.mood!==m){RL.mood=m;draw()}};
- const placeLulu=(x,y)=>{const g=rs.querySelector('[data-lulu]');if(g)g.setAttribute('transform',`translate(${x} ${y})`)};
- const walkTo=(tx,ty)=>new Promise(res=>{const [x0,y0]=lp();const d=Math.hypot(tx-x0,ty-y0);if(d<4){res();return}const ms=Math.min(1600,Math.max(350,d*6));const t0=performance.now();anim('a-hop');
-  const step=now=>{const k=Math.min(1,(now-t0)/ms);const x=x0+(tx-x0)*k,y=y0+(ty-y0)*k;placeLulu(x,y);if(k<1)requestAnimationFrame(step);else{state.lulu=[Math.round(tx),Math.round(ty)];save();anim('');res()}};requestAnimationFrame(step)});
+ const setMood=(w,m)=>{if(RL[w].mood!==m){RL[w].mood=m;draw()}};
+ const place=(w,x,y)=>{const g=gEl(w);if(g)g.setAttribute('transform',`translate(${x} ${y})`)};
+ const clampP=(x,y)=>[Math.round(Math.max(24,Math.min(376,x))),Math.round(Math.max(178,Math.min(256,y)))];
+ const walkTo=(w,tx,ty)=>new Promise(res=>{[tx,ty]=clampP(tx,ty);const [x0,y0]=P(w);const d=Math.hypot(tx-x0,ty-y0);if(d<4){res();return}const ms=Math.min(1600,Math.max(350,d*6));const t0=performance.now();anim(w,'a-hop');
+  const step=now=>{const k=Math.min(1,(now-t0)/ms);place(w,x0+(tx-x0)*k,y0+(ty-y0)*k);if(k<1)requestAnimationFrame(step);else{setP(w,[tx,ty]);save();anim(w,'');res()}};requestAnimationFrame(step)});
  const tunes=()=>{try{const c=ac();[523,659,784,659,880,784].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;const t=c.currentTime+i*.22;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.4)})}catch(e){}};
- const talkLines=async(lines,ko,n,nko,my)=>{sub(lines.join(' '),ko);for(const l of lines){if(my!==runId)return;await say(l,'lulu',RATE[0])}if(my!==runId||!n)return;await wait(250);sub(n,nko);await say(n,'bobo',RATE[0])};
+ const talk=async(seq,my)=>{for(const [who,en,ko] of seq){if(my!==runId)return;sub(en,ko);await say(en,who,RATE[0]);if(my!==runId)return;await wait(150)}};
+ const narr=(w,en,ko)=>w==='me'?[en.replace(/^Lulu /,'She '),ko.replace(/^루루가 /,KID.subj+' ')]:[en,ko];
+ const select=w=>{RL.sel=w;sb.querySelectorAll('[data-sel]').forEach(b=>b.classList.toggle('on',b.dataset.sel===w));$('selName').textContent=w==='me'?`(${KID.me})`:'(루루)';draw()};
  const itemPos=k=>(state.room&&state.room[k])||DEFPOS[k];
- const doItem=async k=>{hush();const my=runId;const A=ITACT[k];if(!A)return;const [ix,iy]=itemPos(k);
+ const doItem=async(k,w)=>{w=w||RL.sel;hush();const my=runId;const A=ITACT[k];if(!A)return;const [ix,iy]=itemPos(k);
   let tx=ix,ty=iy;if(iy<175){ty=236}else if(k==='bed'){ty=iy-14}else if(k==='rug'||k==='stage'){ty=iy-4}else{tx=ix+(ix>200?-46:46);ty=Math.max(190,Math.min(252,iy))}
-  sub("Hop, hop! I'm walking.",'깡충깡충! 걷고 있어.');await walkTo(Math.max(24,Math.min(376,tx)),Math.max(178,Math.min(256,ty)));if(my!==runId)return;
-  RL.crown=RL.crown&&k!=='bed';const [x,y]=lp();
-  if(A.fx==='lamp'){RL.night=!RL.night;draw();const L=RL.night?A.off:A.on;chime(false);return talkLines(L.l,L.ko,L.n,L.nko,my)}
-  const f=A.fx;
-  if(f==='sleep'){setMood('sleep');[0,1,2,3].forEach(i=>setTimeout(()=>{if(my===runId)fx('Z',x+18+i*8,y-60-i*10)},i*500));}
-  else if(f==='water'){burst('💧',ix,iy-50,3)}else if(f==='dance'){anim('a-dance');burst('🎵',x,y-80,2)}
-  else if(f==='read'){fx('📖',x+16,y-40,true)}else if(f==='hug'){anim('a-sit');burst('❤️',x,y-90,3)}
-  else if(f==='piano'){tunes();burst('🎵',ix,iy-60,4)}else if(f==='look'){fx('❓',x,y-100,true)}
-  else if(f==='sparkle'){burst('✨',ix,iy-50,3)}else if(f==='sing'){anim('a-wave');burst('🎵',x+10,y-90,3)}
-  else if(f==='crown'){RL.crown=true;draw();burst('✨',x,y-100,2)}
+  sub(w==='me'?'Hi! I am here!':"Hop, hop! I'm walking.",'깡충깡충!');await walkTo(w,tx,ty);if(my!==runId)return;
+  RL[w].crown=RL[w].crown&&k!=='bed';const [x,y]=P(w);const V=VO(w);
+  if(A.fx==='lamp'){RL.night=!RL.night;draw();const L=RL.night?A.off:A.on;chime(false);return talk(L.l.map(t=>[V,t,L.ko]).concat([['bobo',L.n,L.nko]]),my)}
+  const f=A.fx;const top=w==='me'?70:90;
+  if(f==='sleep'){setMood(w,'sleep');[0,1,2,3].forEach(i=>setTimeout(()=>{if(my===runId)fx('Z',x+18+i*8,y-top+20-i*10)},i*500))}
+  else if(f==='water')burst('💧',ix,iy-50,3);else if(f==='dance'){anim(w,'a-dance');burst('🎵',x,y-top,2)}
+  else if(f==='read')fx('📖',x+16,y-40,true);else if(f==='hug'){anim(w,'a-sit');burst('❤️',x,y-top,3)}
+  else if(f==='piano'){tunes();burst('🎵',ix,iy-60,4)}else if(f==='look')fx('❓',x,y-top-10,true);
+  else if(f==='sparkle')burst('✨',ix,iy-50,3);else if(f==='sing'){anim(w,'a-wave');burst('🎵',x+10,y-top,3)}
+  else if(f==='crown'){RL[w].crown=true;draw();burst('✨',x,y-top-10,2)}
   else if(f==='rocket'){const g=rs.querySelector('[data-it="rocket"] .itg');if(g){g.classList.remove('blast');void g.getBBox();g.classList.add('blast')}setTimeout(()=>burst('🔥',ix,iy+4,2),300)}
-  await talkLines(A.l,A.ko,A.n,A.nko,my);if(my!==runId)return;if(f==='sleep'){await wait(600);if(my===runId)setMood('happy')}};
- const doAct=async(a,short)=>{const A=ACTS.find(x=>x[0]===a);if(!A)return;hush();const my=runId;if(A[0]==='cry')setMood('sad');else setMood('happy');anim(A[5]);const [x,y]=lp();
-  if(a==='wave')fx('👋',x+26,y-70);if(a==='eat')fx('🍎',x+18,y-44,true);if(a==='laugh')burst('😆',x,y-100,2);if(a==='cry')burst('💧',x-10,y-60,2);
-  if(short){sub(`I'm ${A[2]}!`,`나 ${A[3]}!`);await say(`I'm ${A[2]}!`,'lulu',RATE[0])}
-  else await talkLines([`I'm ${A[2]}!`],`나 ${A[3]}!`,`Lulu is ${A[2]}.`,`루루가 ${A[3]}요.`,my);
-  if(my===runId&&a==='cry'){await wait(400);if(my===runId)setMood('happy')}};
- const bodyTap=p=>{const [x,y]=lp();const lx=(p.x-x)/.6,ly=(p.y-y)/.6;let part;
-  if(ly<-112)part='ears';else if(ly<-45)part=(Math.abs(lx)<9&&ly>-78&&ly<-62)?'nose':'eyes';else if(lx>16&&ly<-6)part='tail';else if(ly>-12)part='feet';else if(Math.abs(lx)>18)part='arms';else part='tummy';
-  const B=BODY[part];hush();const my=runId;fx('✨',p.x,p.y-6);anim('a-laugh');talkLines([B[0],B[1]],B[2],null,null,my)};
- /* 끌기: 루루 또는 물건 */
+  const [n,nko]=narr(w,A.n,A.nko);await talk(A.l.map(t=>[V,t,A.ko]).concat([['bobo',n,nko]]),my);if(my!==runId)return;if(f==='sleep'){await wait(600);if(my===runId)setMood(w,'happy')}};
+ const doAct=async(a,short,w)=>{w=w||RL.sel;const A=ACTS.find(x=>x[0]===a);if(!A)return;hush();const my=runId;setMood(w,a==='cry'?'sad':'happy');anim(w,A[5]);const [x,y]=P(w);const top=w==='me'?70:90;
+  if(a==='wave')fx('👋',x+26,y-top+20);if(a==='eat')fx('🍎',x+18,y-44,true);if(a==='laugh')burst('😆',x,y-top-10,2);if(a==='cry')burst('💧',x-10,y-top+30,2);
+  const seq=[[VO(w),`I'm ${A[2]}!`,`나 ${A[3]}!`]];if(!short){const [n,nko]=narr(w,`Lulu is ${A[2]}.`,`루루가 ${A[3]}요.`);seq.push(['bobo',n,nko])}
+  await talk(seq,my);if(my===runId&&a==='cry'){await wait(400);if(my===runId)setMood(w,'happy')}};
+ const bodyTap=(p,w)=>{const [x,y]=P(w);const sc=w==='me'?.68:.6;const lx=(p.x-x)/sc,ly=(p.y-y)/sc;let B;
+  if(w==='me'){let part;if(ly<-96)part='hair';else if(ly<-62)part=(Math.abs(lx)<5&&ly>-70)?'nose':'glasses';else if(ly<-48)part='mouth';else if(ly<-18)part=Math.abs(lx)>20?'hands':'tummy';else part='feet';B=BODYME[part]}
+  else{let part;if(ly<-112)part='ears';else if(ly<-45)part=(Math.abs(lx)<9&&ly>-78&&ly<-62)?'nose':'eyes';else if(lx>16&&ly<-6)part='tail';else if(ly>-12)part='feet';else if(Math.abs(lx)>18)part='arms';else part='tummy';B=BODY[part]}
+  hush();const my=runId;fx('✨',p.x,p.y-6);anim(w,'a-laugh');talk([[VO(w),B[0],B[2]],[VO(w),B[1],B[2]]],my)};
+ /* 같이 놀기 */
+ const voiced=new Set();
+ const sayPrompt=(line,id)=>{const box=$('rsay');if(!line){box.hidden=true;return}box.hidden=false;box.innerHTML=`<div class="subk" style="margin:0">${KID.me} 대사를 따라 말해 봐요</div><div class="sub en">"${line[1]}"</div><div class="row"><button class="btn alt" id="psL">${SPK}듣기</button><button class="btn" id="psD">말했어요!</button></div>`;
+  $('psL').onclick=()=>{hush();say(line[1],'me',RATE[0])};const d=$('psD');speakGate(d,1200);d.onclick=()=>{d.disabled=true;if(!voiced.has(id)){voiced.add(id);addVoice(1)}else toast('잘했어요!');chime(true);box.hidden=true}};
+ const meet=async(gap)=>{const [lx,ly]=P('lulu');const tx=lx+(lx>200?-gap:gap);await walkTo('me',tx,ly)};
+ const ball=(from,to,ms)=>new Promise(res=>{const e=fx('⚽',from[0],from[1],true);e.setAttribute('class','');const t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms);const x=from[0]+(to[0]-from[0])*k,y=from[1]+(to[1]-from[1])*k-Math.sin(Math.PI*k)*60;e.setAttribute('x',x);e.setAttribute('y',y);if(k<1)requestAnimationFrame(step);else{e.remove();res()}};requestAnimationFrame(step)});
+ let hideAt=null;
+ const doTog=async id=>{const T=TOG.find(t=>t[0]===id);hush();const my=runId;sayPrompt(null);RL.hide=false;hideAt=null;
+  if(id==='hide'){const items=[...rs.querySelectorAll('[data-it]')].map(g=>g.dataset.it).filter(k=>itemPos(k)[1]>150);if(!items.length){sub("Let's play hide and seek!",'숨을 물건이 아직 없어요. 별을 모아 물건을 받아요!');return}
+   await talk(T[3],my);if(my!==runId)return;hideAt=items[Math.random()*items.length|0];RL.hide=true;draw();sub('Find me!','루루가 어디 숨었을까? 물건을 눌러 찾아봐요!');return}
+  if(['hello','high5','hug','catch','dance'].includes(id))await meet(id==='catch'?110:56);if(my!==runId)return;
+  const [lx,ly]=P('lulu'),[mx,my2]=P('me');
+  if(id==='hello'){anim('lulu','a-wave');anim('me','a-wave');fx('👋',mx,my2-70);fx('👋',lx,ly-90)}
+  if(id==='high5'){anim('lulu','a-jump');anim('me','a-jump');setTimeout(()=>{fx('✋',(lx+mx)/2,Math.min(ly,my2)-60);chime(true)},400)}
+  if(id==='dance'){anim('lulu','a-dance');anim('me','a-dance');burst('🎵',(lx+mx)/2,Math.min(ly,my2)-80,4)}
+  if(id==='eat'){anim('lulu','a-eat');anim('me','a-eat');fx('🍰',lx+18,ly-44,true);fx('🍰',mx+18,my2-40,true)}
+  if(id==='read'){fx('📖',lx+16,ly-40,true);fx('📖',mx+16,my2-36,true)}
+  if(id==='sleep'){RL.lulu.mood='sleep';RL.me.mood='sleep';draw();burst('Z',(lx+mx)/2,Math.min(ly,my2)-60,4)}
+  if(id==='hug'){anim('lulu','a-sit');anim('me','a-sit');burst('❤️',(lx+mx)/2,Math.min(ly,my2)-70,4)}
+  if(id==='catch'){const seq=T[3];for(let i=0;i<seq.length;i++){if(my!==runId)return;const [who,en,ko]=seq[i];sub(en,ko);const pr=say(en,who,RATE[0]);if(en==='Catch!'||en==='Your turn! Catch!'){const fromMe=who==='me';await ball(fromMe?[mx,my2-50]:[lx,ly-50],fromMe?[lx,ly-50]:[mx,my2-50],900);anim(fromMe?'lulu':'me','a-jump')}await pr;await wait(150)}}
+  else await talk(T[3],my);
+  if(my!==runId)return;if(id==='sleep'){await wait(700);RL.lulu.mood='happy';RL.me.mood='happy';draw()}
+  sayPrompt(T[3].find(l=>l[0]==='me'),id)};
+ const findAt=async k=>{const my=runId;if(k!==hideAt){hush();const my2=runId;sub('Not here!','여기 없어! 다른 곳을 눌러 봐요.');say('Not here!','lulu',RATE[0]);return}
+  hush();const my3=runId;const [ix,iy]=itemPos(k);RL.hide=false;hideAt=null;setP('lulu',clampP(ix+(ix>200?-40:40),Math.max(200,iy)));draw();anim('lulu','a-jump');burst('✨',ix,iy-40,3);chime(true);
+  await talk([['me','I found you!','찾았다!'],['lulu','You found me!','들켰다!']],my3);if(my3===runId)sayPrompt(['me','I found you!'],'hide')};
+ /* 끌기·누르기 */
  let drag=null;
  const toSvg=e=>{const pt=rs.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(rs.getScreenCTM().inverse())};
- rs.addEventListener('pointerdown',e=>{const p=toSvg(e);const L=e.target.closest('[data-lulu]');
-  if(L){e.preventDefault();const [x,y]=lp();drag={lulu:true,g:L,dx:x-p.x,dy:y-p.y,sx:e.clientX,sy:e.clientY,moved:false,pos:[x,y],p0:p};try{rs.setPointerCapture(e.pointerId)}catch(_){}return}
+ rs.addEventListener('pointerdown',e=>{const p=toSvg(e);const C=e.target.closest('[data-ch]');
+  if(C){e.preventDefault();const w=C.dataset.ch;const [x,y]=P(w);drag={ch:w,g:C,dx:x-p.x,dy:y-p.y,sx:e.clientX,sy:e.clientY,moved:false,pos:[x,y],p0:p};try{rs.setPointerCapture(e.pointerId)}catch(_){}return}
   const g=e.target.closest('[data-it]');if(!g){drag={floor:true,p0:p,sx:e.clientX,sy:e.clientY};return}e.preventDefault();const k=g.dataset.it,cur=itemPos(k);drag={g,k,dx:cur[0]-p.x,dy:cur[1]-p.y,sx:e.clientX,sy:e.clientY,moved:false,pos:cur};try{rs.setPointerCapture(e.pointerId)}catch(_){}});
- rs.addEventListener('pointermove',e=>{if(!drag||drag.floor)return;if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6){drag.moved=true;if(drag.lulu){hush();anim('a-drag')}else rs.insertBefore(drag.g,rs.querySelector('[data-lulu]'))}if(!drag.moved)return;const p=toSvg(e);
-  if(drag.lulu){const x=Math.round(Math.max(24,Math.min(376,p.x+drag.dx))),y=Math.round(Math.max(178,Math.min(256,p.y+drag.dy)));drag.pos=[x,y];placeLulu(x,y)}
+ rs.addEventListener('pointermove',e=>{if(!drag||drag.floor)return;if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6){drag.moved=true;if(drag.ch){hush();anim(drag.ch,'a-drag')}else rs.insertBefore(drag.g,rs.querySelector('[data-ch]'))}if(!drag.moved)return;const p=toSvg(e);
+  if(drag.ch){const [x,y]=clampP(p.x+drag.dx,p.y+drag.dy);drag.pos=[x,y];place(drag.ch,x,y)}
   else{const x=Math.round(Math.max(20,Math.min(380,p.x+drag.dx))),y=Math.round(Math.max(30,Math.min(258,p.y+drag.dy)));drag.pos=[x,y];drag.g.setAttribute('transform',`translate(${x} ${y})`)}});
  const end=e=>{if(!drag)return;const d=drag;drag=null;
-  if(d.floor){const p=d.p0;if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<8&&p.y>176){hush();const my=runId;sub("Hop, hop! I'm walking.",'깡충깡충! 걷고 있어.');say("Hop, hop! I'm walking.",'lulu',RATE[0]);walkTo(Math.max(24,Math.min(376,p.x)),Math.max(178,Math.min(256,p.y)))}return}
-  if(d.lulu){anim('');if(!d.moved){bodyTap(d.p0);return}state.lulu=d.pos;save();
+  if(d.floor){const p=d.p0;if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<8&&p.y>176){hush();const w=RL.sel;const t=w==='me'?'Hi! I am here!':"Hop, hop! I'm walking.";sub(t,w==='me'?'안녕! 나 여기 있어!':'깡충깡충! 걷고 있어.');say(t,VO(w),RATE[0]);walkTo(w,p.x,p.y)}return}
+  if(d.ch){anim(d.ch,'');if(RL.sel!==d.ch)select(d.ch);if(!d.moved){bodyTap(d.p0,d.ch);return}setP(d.ch,d.pos);save();
    const near=[...rs.querySelectorAll('[data-it]')].map(g=>{const k=g.dataset.it,q=itemPos(k);return {k,dist:Math.hypot(q[0]-d.pos[0],(q[1]-20)-(d.pos[1]-30))}}).sort((a,b)=>a.dist-b.dist)[0];
-   if(near&&near.dist<55)doItem(near.k);else{hush();const my=runId;anim('a-jump');talkLines(['Whee! Here I am!'],'슝! 나 여기 있어!',null,null,my)}return}
-  if(d.moved){state.room=Object.assign({},state.room,{[d.k]:d.pos});save();draw();render()}else doItem(d.k)};
- rs.addEventListener('pointerup',end);rs.addEventListener('pointercancel',e=>{if(drag&&drag.lulu)anim('');drag=null});
- /* 행동 버튼 + 명령 게임 */
+   if(near&&near.dist<55)doItem(near.k,d.ch);else{hush();const my=runId;anim(d.ch,'a-jump');talk(d.ch==='me'?[['me','Hi! I am here!','안녕! 나 여기 있어!']]:[['lulu','Whee! Here I am!','슝! 나 여기 있어!']],my)}return}
+  if(d.moved){state.room=Object.assign({},state.room,{[d.k]:d.pos});save();draw();render()}else if(RL.hide)findAt(d.k);else doItem(d.k)};
+ rs.addEventListener('pointerup',end);rs.addEventListener('pointercancel',()=>{if(drag&&drag.ch)anim(drag.ch,'');drag=null});
+ $('selRow').onclick=e=>{const b=e.target.closest('[data-sel]');if(b)select(b.dataset.sel)};
+ /* 행동 버튼 + 같이 놀기 + 명령 게임 */
  let game=null;
  $('abar').onclick=e=>{const b=e.target.closest('[data-la]');if(!b)return;pop(b);const a=b.dataset.la;if(game&&game.stage===1)return gameTap(a,b);if(game)return;doAct(a)};
+ $('tbar').onclick=e=>{const b=e.target.closest('[data-tog]');if(!b||game)return;pop(b);doTog(b.dataset.tog)};
  const gdots=(n,i)=>`<div class="dots">${Array.from({length:n},(_,j)=>`<i class="${j<i?'on':''}"></i>`).join('')}</div>`;
  const pick=()=>{let a;do{a=ACTS[Math.random()*ACTS.length|0]}while(game&&game.last===a[0]);game.last=a[0];return a};
  const g1=()=>{if(game.r>=5)return g2intro();const a=pick();game.cmd=a[0];$('rg').innerHTML=`${gdots(5,game.r)}<div class="sub" style="font-size:22px">잘 듣고 맞는 행동 버튼을 눌러요!</div><button class="btn alt" id="rgAg">${SPK}다시 듣기</button>`;
   sub('Listen and tap!','잘 듣고 눌러요!');const my=runId;setTimeout(()=>{if(my===runId)say(`Lulu, ${a[0]}!`,'pip',RATE[0])},300);$('rgAg').onclick=()=>{hush();say(`Lulu, ${game.cmd}!`,'pip',RATE[0])}};
  const gameTap=async(a,b)=>{if(game.busy)return;if(a!==game.cmd){b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');hush();say('Try again!','bobo');return}
-  game.busy=true;b.classList.add('right');chime(false);const A=ACTS.find(x=>x[0]===a);sub(`Yes! I'm ${A[2]}!`,`좋아! 나 ${A[3]}!`);await say('Yes!','lulu');await doAct(a,true);b.classList.remove('right');game.busy=false;game.r++;g1()};
+  game.busy=true;b.classList.add('right');chime(false);const A=ACTS.find(x=>x[0]===a);sub(`Yes! I'm ${A[2]}!`,`좋아! 나 ${A[3]}!`);await say('Yes!','lulu');await doAct(a,true,'lulu');b.classList.remove('right');game.busy=false;game.r++;g1()};
  const g2intro=async()=>{game.stage=2;game.r=0;$('abar').classList.remove('nok');sub('Now you tell me!','이제 네가 말해 줘!');await say('Now you tell me!','lulu',RATE[0]);g2()};
  const g2=()=>{if(game.r>=3)return gEnd();const a=pick();$('rg').innerHTML=`${gdots(3,game.r)}<div class="sub en">"Lulu, ${a[0]}!"</div><div class="subk" style="margin:0">(${a[1]}) 루루에게 크게 말해 줘요</div><button class="btn" id="rgDid">말했어요!</button>`;
-  const did=$('rgDid');speakGate(did,1500);did.onclick=async()=>{did.disabled=true;addVoice(1,true);chime(true);sub('OK!','좋아!');await say('OK!','lulu');await doAct(a[0],true);game.r++;g2()}};
+  const did=$('rgDid');speakGate(did,1500);did.onclick=async()=>{did.disabled=true;addVoice(1,true);chime(true);sub('OK!','좋아!');await say('OK!','lulu');await doAct(a[0],true,'lulu');game.r++;g2()}};
  const gEnd=async()=>{game=null;$('abar').classList.remove('nok');$('rg').innerHTML=`<div class="sub en">That was fun!</div><div class="subk" style="margin:0">명령 게임 끝! 목소리 별 +3</div><button class="btn" id="rgGo">한 번 더</button>`;$('rgGo').onclick=startGame;toast('명령 게임 끝! 목소리 별 +3');sub('That was fun! Thank you!','재미있었어! 고마워!');say('That was fun! Thank you!','lulu',RATE[0])};
- const startGame=()=>{hush();game={stage:1,r:0,last:null};$('abar').classList.add('nok');g1()};
+ const startGame=()=>{hush();RL.hide=false;hideAt=null;select('lulu');game={stage:1,r:0,last:null};$('abar').classList.add('nok');g1()};
  $('rgGo').onclick=startGame;
- $('coll').onclick=e=>{const b=e.target.closest('[data-pick]');if(b&&b.dataset.pick){pop(b);hush();const k=b.dataset.pick;const my=runId;sub(`${k}! ${ITSAY[k]}`,ROOM.concat(VROOM).find(r=>r[0]===k)[1]);sayMany([[k+'!','pip'],[ITSAY[k],'lulu']],RATE[0])}};
+ /* 꾸미기 */
+ const setMe=(k,v,line)=>{state.me=Object.assign({},state.me,{[k]:v});save();render();select('me');hush();const my=runId;anim('me','a-jump');talk([['me',line,'마음에 들어!']],my)};
+ $('optG').onclick=e=>{const b=e.target.closest('[data-gl]');if(!b)return;$('optG').querySelectorAll('[data-gl]').forEach(x=>x.classList.toggle('on',x===b));setMe('glasses',b.dataset.gl,b.dataset.gl+'!')};
+ $('optH').onclick=e=>{const b=e.target.closest('[data-hr]');if(!b)return;$('optH').querySelectorAll('[data-hr]').forEach(x=>x.classList.toggle('on',x===b));setMe('hair',b.dataset.hr,'I like my hair!')};
+ $('optO').onclick=e=>{const b=e.target.closest('[data-ot]');if(!b)return;$('optO').querySelectorAll('[data-ot]').forEach(x=>x.classList.toggle('on',x===b));setMe('outfit',b.dataset.ot,b.dataset.ot+'!')};
+ $('coll').onclick=e=>{const b=e.target.closest('[data-pick]');if(b&&b.dataset.pick){pop(b);hush();const k=b.dataset.pick;sub(`${k}! ${ITSAY[k]}`,ROOM.concat(VROOM).find(r=>r[0]===k)[1]);sayMany([[k+'!','pip'],[ITSAY[k],'lulu']],RATE[0])}};
  $('wallSel').onclick=e=>{const b=e.target.closest('[data-wall]');if(!b)return;state.wall=b.dataset.wall;save();draw();render();hush();sub(b.dataset.wall+'!','벽지 색을 바꿨어요');say(b.dataset.wall+'!','lulu',.9)};
  $('floorSel').onclick=e=>{const b=e.target.closest('[data-floor]');if(!b)return;state.floor=b.dataset.floor;save();draw();render();hush();sub(b.dataset.floor+'!','바닥 색을 바꿨어요');say(b.dataset.floor+'!','lulu',.9)};
- const got=Math.floor(total()/RS);const my=runId;setTimeout(()=>{if(my===runId)say(got?'Welcome to my room!':'Let\'s get some stars!','lulu')},250)}
+ select(RL.sel||'lulu');
+ const got=roomGot();const my=runId;setTimeout(()=>{if(my===runId)say(got?'Welcome to my room!':'Let\'s get some stars!','lulu')},250)}
 function pop(c){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
 function openDay(k){const L=lessonForDay(dayNum(k));if(!L)return;const dd=new Date(k+'T00:00'),done=state.days[k]||[];
  openStage(`${dd.getMonth()+1}월 ${dd.getDate()}일 ${KO_DAYS[dd.getDay()]}요일`,`<div class="sub">${k===TODAY?'오늘':'이날'} 미션 ${done.length}/${MISSIONS.length}${done.length===MISSIONS.length?' · <span class="en">Perfect Day!</span>':''}</div><div class="subk"><span class="en">${L.title}</span> · ${L.ko} · Lv.${L.lv+1}</div><div class="subk en">${L.words.join(', ')}</div><div class="missions" id="dm" style="width:100%">${MISSIONS.map(m=>`<button class="m${done.includes(m.id)?' done':''}" data-act="${m.id}"><span class="ic"><svg viewBox="0 0 24 24">${m.ic}</svg></span><span class="t">${m.t}</span><span class="s">${done.includes(m.id)?'이날 완료 · 다시 하기':'다시 하기'}</span></button>`).join('')}</div>`);
@@ -1112,13 +1219,13 @@ function render(){
  $('week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const x=new Date(mon);x.setDate(mon.getDate()+i);const k=key(x),n=(state.days[k]||[]).length;wk+=n;return `<button class="d${k===TODAY?' today':''}" data-day="${k}" ${k>TODAY||k<state.start?'disabled':''} aria-label="${x.getMonth()+1}월 ${x.getDate()}일"><div>${k===TODAY?'오늘':KO_DAYS[x.getDay()]}</div>${starSvg(n/MISSIONS.length)}<div class="n">${x.getMonth()+1}/${x.getDate()}</div></button>`}).join('');
  const days=Object.values(state.days).filter(a=>a.length).length,perfect=Object.values(state.days).filter(a=>a.length===MISSIONS.length).length;
  $('stats').innerHTML=[[Math.round(wk/(MISSIONS.length*7)*100)+'%',wkOff?'그 주 달성률':'이번 주 달성률'],[days+'일','영어랑 논 날'],[perfect+'번','Perfect Day'],[Math.min(ROOM.length,Math.floor(tot/RS)),'루루 방 물건'],[vt+'개','목소리 별 · '+vBadge(vt)]].map(s=>`<div class="st"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
- const n=dayNum(TODAY),Lt=W(),cw=Math.floor(Math.max(0,n)/7)%8;$('weekInfo').textContent=`${cw+1}주차 ${Math.max(0,n)%7+1}일째 · Lv.${Lt.lv+1} · ${Lt.review?Lt.ko+' ('+Lt.letter+')':'오늘의 단어 '+Lt.words.length+'개 · '+Lt.phon.join(', ')+' …'}`;$('todayT').textContent=`— ${Lt.ko}`;
+ const n=curDay(),Lt=W(),cw=Math.floor(Math.max(0,n)/7)%8;$('weekInfo').textContent=`${cw+1}주차 ${Math.max(0,n)%7+1}일째 · Lv.${Lt.lv+1} · ${Lt.review?Lt.ko+' ('+Lt.letter+')':'오늘의 단어 '+Lt.words.length+'개 · '+Lt.phon.join(', ')+' …'}`;$('todayT').textContent=`— ${Lt.ko}`;
  $('weekPick').innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<button class="pbtn" data-wk="${i}" style="${i===cw?'background:var(--pink);color:#fff':''}">${i+1}주차 (${LS[i*5][2]})</button>`).join('')+'<br><button class="pbtn" data-wk="back">하루 전 레슨으로</button><button class="pbtn" data-wk="fwd">다음 레슨으로</button>';
- const got=Math.min(ROOM.length,Math.floor(tot/RS));$('roomSvg').innerHTML=roomScene(false);
+ const got=roomGot();$('roomSvg').innerHTML=roomScene(false);
  $('roomHint').textContent=got>=ROOM.length?'— 모든 물건을 모았어요!':`— 물건 ${got}/${ROOM.length} · 다음 물건까지 별 ${(got+1)*RS-tot}개`;
 }
 
-function save(){const j=JSON.stringify(state);try{localStorage.setItem('lulu-progress',j)}catch(e){}idbSet(JSON.parse(j));
+function save(){if(TEST)return;const j=JSON.stringify(state);try{localStorage.setItem('lulu-progress',j)}catch(e){}idbSet(JSON.parse(j));
  if(!ref)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{Promise.resolve(ref.set(state)).catch(()=>{})},600)}
 
 function chime(big){try{const actx=ac();const notes=big?[523,659,784,1047]:[659,988];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,actx.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+i*.12+.35);o.connect(g).connect(actx.destination);o.start(actx.currentTime+i*.12);o.stop(actx.currentTime+i*.12+.4)})}catch(e){}}
@@ -1131,6 +1238,11 @@ $('missions').addEventListener('click',e=>{const b=e.target.closest('.m');if(!b)
 $('week').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b&&!b.disabled)openDay(b.dataset.day)});
 $('wkPrev').addEventListener('click',()=>{wkOff++;render()});$('wkNext').addEventListener('click',()=>{if(wkOff>0){wkOff--;render()}});
 $('roomGo').addEventListener('click',actRoom);
+$('testStart').addEventListener('click',()=>{try{sessionStorage.setItem('lulu-test','1')}catch(e){}location.reload()});
+$('testEnd').addEventListener('click',()=>{try{sessionStorage.removeItem('lulu-test')}catch(e){}location.reload()});
+if(TEST){const tb=$('testBar');tb.hidden=false;tb.style.display='flex';const cur=Math.max(0,dayNum(TODAY));TEST.day=cur;
+ $('testDay').innerHTML=Array.from({length:56},(_,n)=>{const L=lessonForDay(n);return `<option value="${n}"${n===cur?' selected':''}>${Math.floor(n/7)+1}주 ${n%7+1}일 · Lv.${L.lv+1} · ${L.ko}</option>`}).join('');
+ $('testDay').addEventListener('change',e=>{TEST.day=+e.target.value;render();toast('레슨을 바꿨어요: '+W().ko)});render()}
 $('famL').innerHTML=SPK+'듣기';$('famL').addEventListener('click',()=>{hush();say(phraseOf(W()),'lulu',RATE[W().lv])});
 $('kidName').value=kidName;
 $('kidSave').addEventListener('click',()=>{const n=$('kidName').value.replace(/[<>&"']/g,'').trim().slice(0,8);try{if(n)localStorage.setItem('lulu-name',n);else localStorage.removeItem('lulu-name')}catch(e){}setKid(n);toast(n?'이름을 저장했어요: '+n:'이름을 지웠어요')});
@@ -1165,7 +1277,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');window.save=save;
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261202-224658';
+const APP_VERSION='20261203-154957';
 let swReg=null;
 /* 서비스 워커 사용 안 함: 남아 있는 등록은 해제 */
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{if(rs.length){bootLog('SW 해제',String(rs.length));rs.forEach(r=>r.unregister())}}).catch(()=>{})}
@@ -1202,7 +1314,7 @@ const closeGate=()=>$('pGate').classList.remove('on');
 function checkGate(){if(+$('gA').value.trim()===ga){closeGate();openPanel()}else{$('gErr').textContent='다시 풀어 주세요';newQ()}}
 $('gOk').addEventListener('click',checkGate);$('gNo').addEventListener('click',closeGate);
 $('gA').addEventListener('keydown',e=>{if(e.key==='Enter')checkGate()});
-const code=()=>'LULU1.'+btoa(JSON.stringify({days:state.days,start:state.start,room:state.room,wall:state.wall,floor:state.floor,voice:state.voice,fam:state.fam}));
+const code=()=>'LULU1.'+btoa(JSON.stringify({days:state.days,start:state.start,room:state.room,wall:state.wall,floor:state.floor,voice:state.voice,fam:state.fam,me:state.me}));
 function openPanel(){$('bkOut').value=code();$('bkMsg').textContent='';$('bkIn').value='';
  const lb=state.lastBackup,gap=lb?Math.floor((new Date(TODAY)-new Date(lb))/864e5):null;
  $('bkWarn').innerHTML=lb?(gap>=7?`<p class="warn">마지막 백업이 ${gap}일 전이에요. 새로 백업해 주세요.</p>`:`<p>마지막 백업: ${gap?gap+'일 전':'오늘'}</p>`):(cloud?'':'<p class="warn">아직 백업한 적이 없어요. 아래에서 한 번 백업해 두세요.</p>');

@@ -1,7 +1,7 @@
 import json,hashlib,os,sys,subprocess,time,soundfile as sf,numpy as np
 from kokoro_onnx import Kokoro
 k=Kokoro('kokoro-v1.0.int8.onnx','voices-v1.0.bin')
-V={'lulu':('af_heart',1.12),'bobo':('am_puck',1.0),'pip':('af_kore',1.22)}
+V={'lulu':('af_heart',1.12),'bobo':('am_puck',1.0),'pip':('af_kore',1.22),'me':('af_bella',1.16)}
 SR=24000
 lines=json.load(open('lines.json'))
 out=sys.argv[1];os.makedirs(out,exist_ok=True)
