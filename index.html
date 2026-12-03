@@ -204,6 +204,7 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
 .cd{font-size:44px;color:var(--pink);min-height:1.1em;line-height:1.1}
 .fam{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--sunL);border-radius:24px;padding:16px 20px}
 .fam .sub{text-align:left;font-size:clamp(24px,4.5vw,32px)}
+#testBar[hidden]{display:none!important}
 .weekinfo{display:inline-block;margin-top:6px;background:var(--card);border-radius:999px;padding:4px 12px;font-size:15px}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}.wc.pop{animation:none}}
 @media(prefers-reduced-motion:reduce){.cf{display:none}.hop{animation:none}.bar i{transition:none}}
@@ -211,7 +212,7 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
 </style>
 </head>
 <body>
-<div id="testBar" hidden style="position:sticky;top:0;z-index:6;background:#1f2a5a;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px"><b>체험 모드</b><span>기록이 저장되지 않아요 · 방 물건 모두 열림</span><select id="testDay" style="font:inherit;font-size:15px;border-radius:10px;padding:6px;max-width:100%"></select><button class="pbtn" id="testEnd" style="margin:0">체험 끝내기</button></div>
+<div id="testBar" hidden style="position:sticky;top:0;z-index:6;background:#1f2a5a;color:#fff;padding:8px 14px;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px"><b>체험 모드</b><span>기록이 저장되지 않아요 · 방 물건 모두 열림</span><select id="testDay" style="font:inherit;font-size:15px;border-radius:10px;padding:6px;max-width:100%"></select><button class="pbtn" id="testEnd" style="margin:0">체험 끝내기</button></div>
 <div class="wrap">
 <header>
   <div><h1 id="appTitle">Lulu와 영어 놀이</h1><div class="date" id="date"></div><div class="weekinfo" id="weekInfo"></div></div>
@@ -1277,7 +1278,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');window.save=save;
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261203-154957';
+const APP_VERSION='20261203-160402';
 let swReg=null;
 /* 서비스 워커 사용 안 함: 남아 있는 등록은 해제 */
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{if(rs.length){bootLog('SW 해제',String(rs.length));rs.forEach(r=>r.unregister())}}).catch(()=>{})}
