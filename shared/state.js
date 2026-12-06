@@ -31,7 +31,8 @@ function clean(o){const out={days:{}};if(o&&o.days&&typeof o.days==='object'){fo
  return out}
 /* 무한 계단 게임 기록(docs/GAME.md 6장). 티켓 수는 저장하지 않고 그날 미션·플레이 수로 계산 */
 const SHOPIDS=new Set(OUTFIT.map(o=>o[0]).concat(STKPACK.map(p=>p[0])));
-const MAXPLAYS=[0,3,6,9,99]; // 99 = 무제한
+const MAXPLAYS=[0,10,20,30,99]; // 99 = 무제한
+const TICKET_PLAYS=10; // 티켓 1장 = 10판 (하루 최대 3장 = 30판)
 function cleanGame(G){G=G||{};const g={};const n=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;
  g.coins=n(G.coins,1e7)?G.coins:0;g.best=n(G.best,1e6)?G.best:0;g.pieces=n(G.pieces,2)?G.pieces:0;
  const dm=(o,max)=>{const r={};if(o&&typeof o==='object')for(const k of Object.keys(o))if(/^\d{4}-\d\d-\d\d$/.test(k)&&n(o[k],max))r[k]=o[k];return r};
@@ -39,13 +40,13 @@ function cleanGame(G){G=G||{};const g={};const n=(v,max)=>Number.isInteger(v)&&v
  g.miss={};if(G.miss&&typeof G.miss==='object')for(const k of Object.keys(G.miss))if(has(WD,k)&&Number.isInteger(G.miss[k])&&G.miss[k]>0)g.miss[k]=Math.min(30,G.miss[k]);
  g.owned=Array.isArray(G.owned)?[...new Set(G.owned.filter(x=>typeof x==='string'&&SHOPIDS.has(x)))]:[];
  g.equip={me:{},lulu:{}};if(G.equip&&typeof G.equip==='object')for(const w of ['me','lulu']){const e=G.equip[w];if(e&&typeof e==='object')for(const sl of ['head','eyes','back']){const o=OUTFIT.find(x=>x[0]===e[sl]);if(o&&o[1]===sl)g.equip[w][sl]=o[0]}}
- const S=(G.settings&&typeof G.settings==='object')?G.settings:{};g.settings={maxPlays:MAXPLAYS.includes(S.maxPlays)?S.maxPlays:9,tickets:S.tickets!==false};
+ const S=(G.settings&&typeof G.settings==='object')?G.settings:{};g.settings={maxPlays:MAXPLAYS.includes(S.maxPlays)?S.maxPlays:30,tickets:S.tickets!==false};
  return g}
 function gameState(){return state.game||(state.game=cleanGame({}))}
-/* 오늘 게임 티켓: 미션 3개 → 1장, 7개 모두 → 1장 더, 오늘의 한마디 확인 → 1장 더. 1장 = 3판. 부모님 설정 최대 판 수로 제한 */
+/* 오늘 게임 티켓: 미션 3개 → 1장, 7개 모두 → 1장 더, 오늘의 한마디 확인 → 1장 더. 1장 = 10판(TICKET_PLAYS). 부모님 설정 최대 판 수로 제한 */
 function gameInfo(){const g=state.game||cleanGame({}),S=g.settings;const done=(state.days[TODAY]||[]).length,fam=!!(state.fam&&state.fam[TODAY]);
  const tickets=(done>=3?1:0)+(done>=MISSIONS.length?1:0)+(fam?1:0);const played=g.plays[TODAY]||0;
- const max=S.maxPlays===99?Infinity:S.maxPlays;const allowed=Math.min(S.tickets?tickets*3:Infinity,max);
+ const max=S.maxPlays===99?Infinity:S.maxPlays;const allowed=Math.min(S.tickets?tickets*TICKET_PLAYS:Infinity,max);
  return {tickets,done,fam,played,allowed,max,ticketsOn:S.tickets,left:TEST?Infinity:Math.max(0,allowed-played)}}
 function merge(o){const r=clean(o);for(const k of Object.keys(r.days)){state.days[k]=[...new Set([...(state.days[k]||[]),...r.days[k]])]}
  if(r.start&&(!state.start||r.start<state.start))state.start=r.start;

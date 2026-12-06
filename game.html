@@ -195,11 +195,11 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--pink);outline-offse
 <button id="mus" aria-label="배경 음악 켜기/끄기"></button>
 <div id="toast" role="status"></div>
 
-<script src="shared/content.js?v=20261206-233642"></script>
-<script src="shared/chars.js?v=20261206-233642"></script>
-<script src="shared/voice.js?v=20261206-233642"></script>
-<script src="shared/music.js?v=20261206-233642"></script>
-<script src="shared/state.js?v=20261206-233642"></script>
+<script src="shared/content.js?v=20261206-234039"></script>
+<script src="shared/chars.js?v=20261206-234039"></script>
+<script src="shared/voice.js?v=20261206-234039"></script>
+<script src="shared/music.js?v=20261206-234039"></script>
+<script src="shared/state.js?v=20261206-234039"></script>
 <script>
 {
 document.title='루루의 무한 계단';
@@ -237,7 +237,7 @@ function renderHome(){const g=G(),I=gameInfo();$('hCoins').textContent=g.coins;$
  if(TEST)h=`<div class="left">체험 모드: <b class="en">∞</b>판</div>`;
  else if(I.max===0)h=`<div class="left">오늘은 부모님이 게임을 꺼 두었어요</div><p class="hint">공부를 마치면 부모님께 여쭤 봐요!</p>`;
  else{
-  if(I.ticketsOn)h+=`<h2 style="margin:0">오늘의 게임 티켓 <span class="hint" style="font-size:15px">티켓 1장 = 3판</span></h2><div class="tix">${tk(I.done>=3,'📚',`미션 3개 끝내기<br>(${Math.min(3,I.done)}/3)`)}${tk(I.done>=MISSIONS.length,'⭐',`미션 ${MISSIONS.length}개 모두<br>(${I.done}/${MISSIONS.length})`)}${tk(I.fam,'👨‍👩‍👧','오늘의 한마디<br>부모님 확인')}</div>`;
+  if(I.ticketsOn)h+=`<h2 style="margin:0">오늘의 게임 티켓 <span class="hint" style="font-size:15px">티켓 1장 = ${TICKET_PLAYS}판</span></h2><div class="tix">${tk(I.done>=3,'📚',`미션 3개 끝내기<br>(${Math.min(3,I.done)}/3)`)}${tk(I.done>=MISSIONS.length,'⭐',`미션 ${MISSIONS.length}개 모두<br>(${I.done}/${MISSIONS.length})`)}${tk(I.fam,'👨‍👩‍👧','오늘의 한마디<br>부모님 확인')}</div>`;
   h+=`<div class="left">남은 판: <b class="en">${I.left===Infinity?'∞':I.left}</b>${I.max!==Infinity&&I.allowed>=I.max&&I.ticketsOn?` <span class="hint">(하루 최대 ${I.max}판)</span>`:''}</div>`;
   if(I.left===0){const rest=MISSIONS.filter(m=>!(state.days[TODAY]||[]).includes(m.id));
    h+=I.ticketsOn&&I.tickets<3?`<p style="text-align:center;margin:4px 0">오늘 공부를 하면 티켓을 받아요!</p>${rest.length?`<div class="mlist">${rest.map(m=>`<span>${m.t}</span>`).join('')}</div>`:''}<div class="row"><a class="btn alt" href="./">미션 하러 가기 ›</a></div>`:`<p style="text-align:center;margin:4px 0">오늘 게임은 다 했어요. 내일 또 만나요!</p>`}}
