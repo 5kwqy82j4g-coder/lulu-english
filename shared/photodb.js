@@ -2,13 +2,15 @@
    IndexedDB 'lulu-photo' 에 태블릿 안에만 저장한다(서버·저장소로 보내지 않음).
    photos: {id, created, w, h, jpeg: Blob, thumb: Blob, stickers:[{kind, key, x, y, s, r}]}  (좌표·크기는 사진 너비 대비 0~1)
    books : {id, created, title, pages:[{photoId, tpl, slot}], rec:{[페이지 번호]: Blob}}
+   diary : {id: 날짜(YYYY-MM-DD), created, photoId, tpl, slot, rec: Blob|null}  (그림일기, 하루 한 장 — DB 버전 2에서 추가)
+   photos 에는 사진 미션으로 찍은 경우 mission: 미션 id 가 더 붙는다.
    체험 모드(TEST)에서는 메모리에만 두고 저장하지 않는다(그때도 기존 사진은 읽기만 함). */
 const PHOTO_LIMIT=200;
 const PDB=(()=>{
- let dbP=null;const mem={photos:new Map(),books:new Map(),gone:new Set()};
- const open=()=>dbP||(dbP=new Promise(res=>{try{const r=indexedDB.open('lulu-photo',1);
-  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos',{keyPath:'id'});if(!d.objectStoreNames.contains('books'))d.createObjectStore('books',{keyPath:'id'})};
-  r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}}));
+ let dbP=null;const mem={photos:new Map(),books:new Map(),diary:new Map(),gone:new Set()};
+ const open=()=>dbP||(dbP=new Promise(res=>{try{const r=indexedDB.open('lulu-photo',2);
+  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos',{keyPath:'id'});if(!d.objectStoreNames.contains('books'))d.createObjectStore('books',{keyPath:'id'});if(!d.objectStoreNames.contains('diary'))d.createObjectStore('diary',{keyPath:'id'})};
+  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{try{d.close()}catch(e){}dbP=null};res(d)};r.onerror=()=>res(null);r.onblocked=()=>setTimeout(()=>res(null),4000)}catch(e){res(null)}}));
  const req=(store,mode,fn)=>open().then(d=>d?new Promise(res=>{try{const tx=d.transaction(store,mode),q=fn(tx.objectStore(store));
   tx.oncomplete=()=>res(q?q.result:true);tx.onerror=tx.onabort=()=>res(null)}catch(e){res(null)}}):null);
  const id=()=>(Date.now().toString(36)+Math.random().toString(36).slice(2,6)).slice(0,14);

@@ -2,6 +2,7 @@
 
 아이가 좋아하는 "셀카 찍기 → 꾸미기 → 이야기 만들기"를 영어 단어·문장·말하기로 엮는다.
 1차(1·2장)를 먼저 만들고, 2차(3·4장)는 나중에 추가한다. **1차 완료** — `photo.html`, 데이터는 `shared/content.js` 의 `BOOKT`·`BOOKTITLE`·`PHOTOSAY`·`DECO`·`FRAMES`·`STKPACK`, 저장소는 `shared/photodb.js`.
+**2차 완료** — 사진 미션·오늘의 한 장도 `photo.html` 에 있다. 데이터는 `shared/content.js` 의 `MCOLOR`·`MSHAPE`·`MHOME`·`missionOf`·`dailyMissions`·`DIARYT`·`diaryLine`·`PHOTOLINES2`, 그림일기 저장은 `lulu-photo` DB 버전 2의 `diary` 저장소.
 
 ## 목표
 - 스티커 하나, 말풍선 하나마다 영어를 듣고 고른다 → 단어·문장을 직접 "써 보는" 경험
@@ -69,10 +70,19 @@
 - 루루: "Find something red!", "Take a picture of a cup!" 같은 미션. 미션 단어는 그날 레슨 단어 + 색깔·모양.
 - 찍으면 단어 스티커가 자동으로 붙고 별 +1 (하루 3개까지). 정답 판정은 하지 않는다(아이를 믿음).
 - 새 음성: `Find something ___!`, `Take a picture of a ___!`, `Great job! You found ___!` 등.
+- **구현**: 하루 미션 3개 = 색깔 1(`Find something red!`) · 모양 1(`Find a circle!`) · 물건 1(`Take a picture of a cup!`). 날짜로 정해져 하루 동안 같다(`dailyMissions(날짜, 레슨)`). 물건은 그날 레슨 단어 중 집에서 찾을 수 있는 것(`MHOME`), 없으면 지금까지 배운 것.
+- 찍기(뒤 카메라)·고르기 → 단어 스티커가 오른쪽 아래에 붙은 사진이 바로 [내 사진들]에 저장 → 성공 화면(`Great job! You found something red!`) → [더 꾸미기]로 꾸미기 화면(저장 후 미션 화면으로 돌아옴).
+- 3개를 다 하면 "하나 더" 미션(별 없음, [다른 미션]으로 바꾸기). 사진에는 `mission: 미션 id` 가 붙는다.
+- 기록: `state.photo.mission = {날짜: [미션 id …(3개까지)]}` (id: `c:red`, `s:circle`, `o:cup`).
 
 ## 4장. (2차) 오늘의 한 장 — 영어 그림일기
 - 하루 한 장: 사진 + 문장 한 줄(`Today I'm ___.`, `Today I ___.` 템플릿) + 원하면 녹음.
 - 달력 형태로 모아 보기.
+- **구현**: [오늘의 한 장 쓰기] → 사진 찍기/고르기/내 사진에서 고르기 → 문장 틀(`Today I'm ___.` 8개, `Today I ___.` 15개, 과거형 짧은 구) → [일기 완성!]. 쓴 날 별 +1(`state.photo.diary = {날짜: true}`).
+- 보기 화면: 루루가 읽어 줘요 / 내가 읽어요(녹음 10초, 날짜마다 처음 한 번 목소리 별 +1, `voiced` 키 `diary날짜_0`) / 내 목소리로 듣기 / 오늘 것만 [고치기](문장이 바뀌면 녹음은 지움).
+- 달력: 달 넘기기, 쓴 날은 사진이 칸에 보이고 누르면 다시 보기. 부모님 메뉴에서 일기 지우기, 일기에 쓴 사진은 일기를 먼저 지워야 지울 수 있음.
+- IndexedDB `lulu-photo` 버전 2: `diary` 저장소 `{id: 날짜, created, photoId, tpl, slot, rec: Blob|null}`.
+- `photo.html#mission`, `photo.html#diary` 로 바로 열 수 있다.
 
 ## 데이터 저장
 - **사진·녹음은 태블릿 안에만**: IndexedDB `lulu-photo`(별도 DB). 저장소/서버로 보내지 않는다.

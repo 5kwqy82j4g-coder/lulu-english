@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* 루루 포토 스튜디오: 셀카 찍기 → 영어 스티커로 꾸미기 → 내 영어 그림책 (docs/PHOTO.md 1·2장)
+   + 2차: 사진 미션(집 안 영어 보물찾기) · 오늘의 한 장(영어 그림일기) (3·4장)
    색·글꼴은 index.html 과 같게: 하늘색 바탕, 코랄 핑크, 햇살 노랑 / Jua + Baloo 2 */
 :root{color-scheme:light dark;
 --bg:light-dark(#cfeeff,#141d45);--bg2:light-dark(#e9f7ff,#1c2757);--card:light-dark(#ffffff,#24306a);
@@ -94,6 +95,32 @@ h2{font-size:22px;font-weight:400;margin:22px 0 10px}
 .recdot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#e8452c;margin-right:4px;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
 .now{color:var(--pink);transform:scale(1.04)}
+/* 2차: 사진 미션 · 오늘의 한 장 */
+.bigbtns.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bigbtns .btn small{font-size:14px;opacity:.85;line-height:1.1}
+.btn.mint{background:var(--mint);box-shadow:0 5px 0 #2a9a7a}
+label.btn{position:relative}label.btn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.mcards{display:grid;gap:12px;margin-top:12px}
+.mcard{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:24px;padding:12px 14px;box-shadow:0 5px 0 var(--line)}
+.mcard.done{background:var(--bg2);box-shadow:none}
+.mcard .art{border:0;background:none;padding:0;cursor:pointer}.mcard .art svg{width:92px;height:auto;display:block}
+.mt{font:inherit;font-family:"Baloo 2","Jua",sans-serif;font-weight:800;font-size:clamp(21px,4.2vw,28px);line-height:1.15;color:var(--ink);background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.mcard .mk2{font-size:16px;color:var(--soft)}
+.mcard .row{justify-content:flex-start;margin-top:8px}
+.mcard .btn{font-size:18px;min-height:48px;padding:8px 16px}
+.okb{display:inline-block;background:var(--mint);color:#fff;border-radius:999px;padding:6px 14px;font-size:17px}
+.stars{font-size:18px;color:var(--soft);text-align:center;margin:12px 0 0}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 8px}
+.calh b{font-weight:400;font-size:22px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .wd{text-align:center;color:var(--soft);font-size:15px}
+.dc{position:relative;aspect-ratio:1;border:0;border-radius:14px;background:var(--card);padding:0;overflow:hidden;font:inherit;color:inherit;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.dc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dc span{position:absolute;top:2px;left:6px;font-size:15px}
+.dc.has span{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.dc.today{outline:4px solid var(--pink);outline-offset:-4px}
+.dc:disabled{opacity:.35;cursor:default;box-shadow:none;background:transparent}
+.dc.blank{visibility:hidden}
 /* 부모님 메뉴·알림 */
 #pLock{position:fixed;right:12px;bottom:12px;width:46px;height:46px;border-radius:50%;border:0;padding:0;cursor:pointer;opacity:.5;z-index:4;--p:0;background:conic-gradient(var(--pink) calc(var(--p)*360deg),var(--card) 0);display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pLock span{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center}
@@ -123,7 +150,7 @@ h2{font-size:22px;font-weight:400;margin:22px 0 10px}
 </style>
 </head>
 <body>
-<div id="testBar" hidden><b>체험 모드</b><span>사진·책·별이 저장되지 않아요 · 스티커 모두 열림</span></div>
+<div id="testBar" hidden><b>체험 모드</b><span>사진·책·일기·별이 저장되지 않아요 · 스티커 모두 열림</span></div>
 <div class="wrap">
 <header class="top"><a class="x" href="./" id="home" aria-label="메인 화면으로">‹</a><h1>루루 포토 스튜디오</h1></header>
 
@@ -135,6 +162,10 @@ h2{font-size:22px;font-weight:400;margin:22px 0 10px}
   <label class="btn"><b>📷</b>사진 찍기<input type="file" accept="image/*" capture="user" id="fCam"></label>
   <label class="btn sun"><b>🖼️</b>사진 고르기<input type="file" accept="image/*" id="fPick"></label>
   <button class="btn alt" id="goBook"><b>📖</b>그림책 만들기</button>
+ </div>
+ <div class="bigbtns two">
+  <button class="btn mint" id="goMission"><b>🔍</b>사진 미션<small id="mStat"></small></button>
+  <button class="btn alt" id="goDiary"><b>📅</b>오늘의 한 장<small id="dStat"></small></button>
  </div>
  <p class="hint" id="camHint">카메라가 안 열리면 부모님께 카메라 권한을 허락해 달라고 해요</p>
  <div id="limWarn"></div>
@@ -158,6 +189,12 @@ h2{font-size:22px;font-weight:400;margin:22px 0 10px}
 <!-- 그림책 만들기 -->
 <section id="vMake" hidden><div class="mk" id="mk"></div></section>
 
+<!-- 사진 미션 -->
+<section id="vMission" hidden><div id="ms"></div></section>
+
+<!-- 오늘의 한 장 (그림일기) -->
+<section id="vDiary" hidden><div id="dy"></div></section>
+
 <!-- 그림책 읽기 -->
 <section id="vRead" hidden><div class="mk" id="rd"></div></section>
 </div>
@@ -167,19 +204,20 @@ h2{font-size:22px;font-weight:400;margin:22px 0 10px}
 <div id="pPanel" class="modal" role="dialog" aria-modal="true" aria-labelledby="ppT"><div class="pc pp">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 id="ppT">부모님 메뉴 · 포토 스튜디오</h3><button class="x" id="ppX" aria-label="닫기">✕</button></div>
  <p>사진과 녹음한 목소리는 <b>이 태블릿 안에만</b> 저장돼요. 인터넷으로 보내지 않아요.</p>
- <p class="warn">메인 화면의 백업 코드에는 사진·책·녹음이 들어가지 않아요. 남겨 두고 싶은 책은 아래 [이미지로 저장]으로 내려받아 주세요.</p>
+ <p class="warn">메인 화면의 백업 코드에는 사진·책·그림일기·녹음이 들어가지 않아요. 남겨 두고 싶은 책은 아래 [이미지로 저장]으로 내려받아 주세요.</p>
  <h4>만든 책</h4><div id="ppBooks"></div>
+ <h4>그림일기</h4><div id="ppDiary"></div>
  <h4>사진 <span id="ppCount"></span></h4>
- <p>책에 쓰인 사진은 그 책을 먼저 지워야 지울 수 있어요. 사진이 200장을 넘으면 오래된 것부터 지워 주세요.</p>
+ <p>책·그림일기에 쓰인 사진은 그 책·일기를 먼저 지워야 지울 수 있어요. 사진이 200장을 넘으면 오래된 것부터 지워 주세요.</p>
  <div class="pgrid" id="ppPhotos"></div>
 </div></div>
 <div id="toast" role="status"></div>
 
-<script src="shared/content.js?v=20261206-234039"></script>
-<script src="shared/chars.js?v=20261206-234039"></script>
-<script src="shared/voice.js?v=20261206-234039"></script>
-<script src="shared/state.js?v=20261206-234039"></script>
-<script src="shared/photodb.js?v=20261206-234039"></script>
+<script src="shared/content.js?v=20261207-000614"></script>
+<script src="shared/chars.js?v=20261207-000614"></script>
+<script src="shared/voice.js?v=20261207-000614"></script>
+<script src="shared/state.js?v=20261207-000614"></script>
+<script src="shared/photodb.js?v=20261207-000614"></script>
 <script>
 {
 document.title='루루 포토 스튜디오';
@@ -248,15 +286,16 @@ async function compose(P,maxSide){const img=await loadImg(objURL(P.jpeg));const 
  return cv}
 
 /* ---------- 화면 전환 ---------- */
-const VIEWS=['vHome','vEdit','vMake','vRead'];
-function show(v){hush();VIEWS.forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
+const VIEWS=['vHome','vEdit','vMake','vRead','vMission','vDiary'];
+function show(v){hush();stopRec(true);VIEWS.forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
 
 /* ---------- 홈 ---------- */
 $('hLulu').innerHTML=chr('lulu','happy');
-let PHOTOS=[],BOOKS=[];
-async function loadAll(){PHOTOS=await PDB.all('photos');BOOKS=await PDB.all('books')}
+let PHOTOS=[],BOOKS=[],DIARY=[];
+async function loadAll(){PHOTOS=await PDB.all('photos');BOOKS=await PDB.all('books');DIARY=await PDB.all('diary')}
 async function home(){show('vHome');freeURLs();await loadAll();
- $('nPhotos').textContent=PHOTOS.length?`${PHOTOS.length}장`:'';
+ $('nPhotos').textContent=PHOTOS.length?`${PHOTOS.length}장`:'';unlock();
+ $('mStat').textContent=`오늘 ${mDone().length} / 3`;$('dStat').textContent=DIARY.some(d=>d.id===TODAY)?'오늘 다 썼어요 ✅':'하루 한 장 영어 일기';
  $('limWarn').innerHTML=PHOTOS.length>=PHOTO_LIMIT?`<p class="warn">사진이 ${PHOTOS.length}장이에요. 태블릿 공간을 위해 부모님께 오래된 사진을 지워 달라고 해요.</p>`:'';
  $('photos').innerHTML=PHOTOS.length?PHOTOS.map(p=>`<button class="thumb" data-p="${p.id}" aria-label="사진 꾸미기"><img alt="" src="${objURL(p.thumb||p.jpeg)}"></button>`).join(''):'<div class="empty" style="grid-column:1/-1">아직 사진이 없어요. 사진을 찍어 봐요!</div>';
  $('shelf').innerHTML=BOOKS.length?BOOKS.map(b=>{const p=PHOTOS.find(x=>b.pages[0]&&x.id===b.pages[0].photoId);const d=new Date(b.created);
@@ -265,12 +304,13 @@ $('photos').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;
 $('shelf').onclick=async e=>{const b=e.target.closest('[data-b]');if(!b)return;const B=await PDB.get('books',b.dataset.b);if(B)openReader(B)};
 $('hSay').onclick=()=>{hush();say("Let's take a picture!",'lulu',RATEP)};
 
-/* 사진 가져오기: 긴 변 1280px 이하 JPEG(0.85) */
-async function importFile(f){if(!f)return;let img;const u=URL.createObjectURL(f);
- try{img=await loadImg(u)}catch(e){URL.revokeObjectURL(u);toast('사진을 열 수 없어요. 부모님께 카메라 권한을 허락해 달라고 해요');$('camHint').classList.add('warn');return}
+/* 사진 가져오기: 긴 변 1280px 이하 JPEG(0.85). 미션·일기도 같이 씀 */
+async function readPhoto(f){if(!f)return null;let img;const u=URL.createObjectURL(f);
+ try{img=await loadImg(u)}catch(e){URL.revokeObjectURL(u);toast('사진을 열 수 없어요. 부모님께 카메라 권한을 허락해 달라고 해요');$('camHint').classList.add('warn');return null}
  const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));const w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k);
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);
- const jpeg=await toBlob(cv,'image/jpeg',.85);openEditor({id:PDB.id(),created:Date.now(),w,h,jpeg,thumb:null,stickers:[]},true)}
+ const jpeg=await toBlob(cv,'image/jpeg',.85);return {id:PDB.id(),created:Date.now(),w,h,jpeg,thumb:null,stickers:[]}}
+async function importFile(f){const P=await readPhoto(f);if(P)openEditor(P,true)}
 for(const id of ['fCam','fPick'])$(id).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';importFile(f)});
 
 /* ---------- 꾸미기 ---------- */
@@ -285,7 +325,7 @@ function drawStk(){const P=E.P;const fr=P.stickers.find(s=>s.kind==='frame');$('
 function moveEl(i){const s=E.P.stickers[i],el=stk.querySelector(`[data-i="${i}"]`);if(!el)return;el.style.left=s.x*100+'%';el.style.top=s.y*100+'%';el.style.width=s.s*100+'%';el.style.transform=`translate(-50%,-50%) rotate(${s.r}deg)`}
 function tools(){const on=E&&E.sel!=null&&E.P.stickers[E.sel];['tBig','tSmall','tRot','tDel'].forEach(id=>$(id).disabled=!on);
  $('eMsg').textContent=E.P.stickers.filter(s=>s.kind!=='frame').length?'':'아래에서 스티커를 골라 붙여요'}
-function openEditor(P,isNew){show('vEdit');freeURLs();E={P:Object.assign({},P,{stickers:(P.stickers||[]).map(s=>Object.assign({},s))}),isNew,dirty:isNew,sel:null,tab:E?E.tab:'word',leave:false};
+function openEditor(P,isNew,back){show('vEdit');freeURLs();E={P:Object.assign({},P,{stickers:(P.stickers||[]).map(s=>Object.assign({},s))}),isNew,dirty:isNew,sel:null,tab:E?E.tab:'word',leave:false,back:back||home};
  $('ph').src=objURL(P.jpeg);unlock();tray();requestAnimationFrame(fitBox);$('eBack').textContent='‹ 나가기';
  if(isNew){const my=runId;setTimeout(()=>{if(my===runId)say('Great picture!','lulu',RATEP)},250)}}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -337,8 +377,8 @@ $('eSave').onclick=async()=>{const btn=$('eSave');btn.disabled=true;try{const P=
  P.thumb=await toBlob(await compose(P,600),'image/jpeg',.85);const ok=await PDB.put('photos',P);if(!ok)throw new Error('db');
  E.dirty=false;E.isNew=false;state.photo=state.photo||{};
  if(!(state.photo.firstByDay||{})[TODAY]){state.photo.firstByDay=Object.assign({},state.photo.firstByDay,{[TODAY]:true});save();chime(true);toast('오늘의 첫 작품! 별 +1')}else{chime(false);toast('저장했어요!')}
- await home()}catch(e){toast('저장하지 못했어요. 태블릿 공간을 확인해 주세요')}btn.disabled=false};
-$('eBack').onclick=()=>{if(E.dirty&&!E.leave){E.leave=true;$('eBack').textContent='한 번 더 누르면 그냥 나가요';toast('아직 저장하지 않았어요!');return}E=null;home()};
+ await E.back()}catch(e){toast('저장하지 못했어요. 태블릿 공간을 확인해 주세요')}btn.disabled=false};
+$('eBack').onclick=()=>{if(E.dirty&&!E.leave){E.leave=true;$('eBack').textContent='한 번 더 누르면 그냥 나가요';toast('아직 저장하지 않았어요!');return}const back=E.back;E=null;back()};
 
 /* ---------- 그림책 만들기 ---------- */
 let M=null; // {step, pick:[photoId], title, pages:[{photoId,tpl,slot}], p}
@@ -406,25 +446,143 @@ function playBlob(b){stopClip();return new Promise(res=>{const a=new Audio(objUR
 /* 페이지 녹음(최대 10초). 그 책·그 쪽 처음 한 번만 목소리 별 +1. 마이크가 안 되면 “말했어요!” */
 let REC=null,micFail=false;
 function stopRec(discard){if(!REC)return;const r=REC;REC=null;clearInterval(r.timer);r.discard=!!discard;try{if(r.mr.state!=='inactive')r.mr.stop()}catch(e){}try{r.stream.getTracks().forEach(t=>t.stop())}catch(e){}}
-function voiceStar(i){const k=voKey(R.B,i);state.photo=state.photo||{};const v=state.photo.voiced||{};if(v[k]){toast('잘 읽었어요!');return}
+/* 목소리 별: 키마다 처음 한 번만 (책: 책id_쪽, 그림일기: diary날짜_0) */
+function giveVoice(k){state.photo=state.photo||{};const v=state.photo.voiced||{};if(v[k]){toast('잘 읽었어요!');return}
  state.photo.voiced=Object.assign({},v,{[k]:true});addVoiceRaw(1);chime(true);toast('목소리 별 +1')}
+const voiceStar=i=>giveVoice(voKey(R.B,i));
+/* 녹음 시작(최대 10초): 이미 녹음 중이면 멈춤. fail = 마이크 실패 시 다시 그리기, done(blob) = 녹음 끝 */
+async function recStart(go,msgId,fail,done){if(REC){stopRec(false);return}hush();go.disabled=true;let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){micFail=true;toast('마이크를 쓸 수 없어요. 소리 내어 읽고 [말했어요!]를 눌러요');fail();return}
+ let mt='';for(const t of ['audio/webm;codecs=opus','audio/webm','audio/mp4'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)){mt=t;break}
+ let mr;try{mr=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());micFail=true;fail();return}
+ const chunks=[];const me={mr,stream,timer:0,discard:false};REC=me;let left=10;
+ mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data)};
+ mr.onstop=()=>{if(REC===me){REC=null;clearInterval(me.timer);try{stream.getTracks().forEach(t=>t.stop())}catch(e){}}if(me.discard||!chunks.length)return;
+  done(new Blob(chunks,{type:mr.mimeType||mt||'audio/webm'}))};
+ mr.start();go.disabled=false;go.innerHTML='■ 멈추기';const msg=()=>$(msgId);if(msg())msg().innerHTML=`<span class="recdot"></span>듣고 있어요… ${left}`;
+ me.timer=setInterval(()=>{left--;const m=msg();if(m)m.innerHTML=`<span class="recdot"></span>듣고 있어요… ${left}`;if(left<=0)stopRec(false)},1000)}
 function recPanel(){const i=R.p,B=R.B,has=!!(B.rec&&B.rec[i]);const bx=$('recBox');
  bx.innerHTML=micFail?`<div class="sentk">문장을 소리 내어 읽고 눌러요</div><div class="row"><button class="btn alt" id="rcL">${SPK}루루 듣기</button><button class="btn" id="rcSaid">말했어요!</button></div>`
   :`<div class="sentk" id="rcMsg">${has?'녹음했어요! 다시 들어 보거나 다시 녹음해요':'빨간 버튼을 누르고 문장을 읽어요 (10초까지)'}</div><div class="row"><button class="btn alt" id="rcL">${SPK}루루 듣기</button><button class="btn" id="rcGo">● ${has?'다시 녹음':'녹음하기'}</button>${has?'<button class="btn alt" id="rcPlay">▶ 다시 듣기</button>':''}</div>`;
  const L=lineOf(B.pages[i-1]);$('rcL').onclick=()=>{hush();if(L)say(L.t,'lulu',RATEP)};
  if(micFail){$('rcSaid').onclick=()=>{$('rcSaid').disabled=true;voiceStar(i)};return}
  if($('rcPlay'))$('rcPlay').onclick=()=>{hush();playBlob(B.rec[i])};
- $('rcGo').onclick=async()=>{if(REC){stopRec(false);return}hush();const go=$('rcGo');go.disabled=true;let stream;
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){micFail=true;toast('마이크를 쓸 수 없어요. 소리 내어 읽고 [말했어요!]를 눌러요');recPanel();return}
-  let mt='';for(const t of ['audio/webm;codecs=opus','audio/webm','audio/mp4'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)){mt=t;break}
-  let mr;try{mr=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());micFail=true;recPanel();return}
-  const chunks=[];const me={mr,stream,timer:0,discard:false};REC=me;let left=10;
-  mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data)};
-  mr.onstop=async()=>{if(REC===me){REC=null;clearInterval(me.timer);try{stream.getTracks().forEach(t=>t.stop())}catch(e){}}if(me.discard||!chunks.length)return;
-   const blob=new Blob(chunks,{type:mr.mimeType||mt||'audio/webm'});B.rec=Object.assign({},B.rec,{[i]:blob});await PDB.put('books',B);
-   if(R&&R.B===B&&R.p===i){voiceStar(i);drawReader();await playBlob(blob)}};
-  mr.start();go.disabled=false;go.innerHTML='■ 멈추기';$('rcMsg').innerHTML=`<span class="recdot"></span>듣고 있어요… ${left}`;
-  me.timer=setInterval(()=>{left--;const m=$('rcMsg');if(m)m.innerHTML=`<span class="recdot"></span>듣고 있어요… ${left}`;if(left<=0)stopRec(false)},1000)}}
+ $('rcGo').onclick=()=>recStart($('rcGo'),'rcMsg',recPanel,async blob=>{B.rec=Object.assign({},B.rec,{[i]:blob});await PDB.put('books',B);
+  if(R&&R.B===B&&R.p===i){voiceStar(i);drawReader();await playBlob(blob)}})}
+
+/* ---------- 2차 공통 ---------- */
+const heroHtml=(en,ko)=>`<div class="hero"><svg viewBox="-62 -168 124 172" aria-hidden="true">${chr('lulu','happy')}</svg><div class="bubble"><span class="en" data-hs="${esc(en)}" style="cursor:pointer">${esc(en)}</span><small>${esc(ko)}</small></div></div>`;
+const topRow=(id,label,mid)=>`<div class="row" style="width:100%;justify-content:space-between;margin-bottom:12px"><button class="btn alt" id="${id}">‹ ${label}</button><span class="pg">${mid||''}</span><span style="width:60px"></span></div>`;
+const later=(t,ms=250)=>{const my=runId;setTimeout(()=>{if(my===runId)say(t,'lulu',RATEP)},ms)};
+for(const id of ['ms','dy'])$(id).addEventListener('click',e=>{const h=e.target.closest('[data-hs]');if(h){hush();say(h.dataset.hs,'lulu',RATEP)}});
+/* 사진만 저장(스티커 그대로): 미리보기 합성 후 photos 에 넣기 */
+async function storePhoto(P){P.thumb=await toBlob(await compose(P,600),'image/jpeg',.85);if(!await PDB.put('photos',P)){toast('저장하지 못했어요. 태블릿 공간을 확인해 주세요');return false}return true}
+
+/* ---------- 3장. 사진 미션 — 집 안 영어 보물찾기 ---------- */
+/* 하루 미션 3개(그날 레슨 단어 + 색깔·모양). 찍으면 단어 스티커가 자동으로 붙고 별 +1(하루 3개까지). 정답 판정은 하지 않음 */
+const DAYM=()=>dailyMissions(TODAY,curLesson());
+const mDone=()=>((state.photo&&state.photo.mission)||{})[TODAY]||[];
+let extraM=null;
+function pickExtra(prev){const ms=DAYM();const pool=MISSIONIDS.filter(id=>!ms.includes(id)&&id!==prev&&(id[0]!=='o'||KNOWN.has(id.slice(2))));return pool[Math.random()*pool.length|0]||MISSIONIDS[0]}
+function mCard(id,extra){const m=missionOf(id);if(!m)return '';const ok=!extra&&mDone().includes(id);
+ return `<div class="mcard${ok?' done':''}"><button class="art" data-ms="${id}" aria-label="미션 듣기">${svgOf(wordArt(m.w))}</button><div><button class="mt" data-ms="${id}">${esc(m.t)}</button><div class="mk2">${esc(m.ko)}</div>
+  <div class="row">${ok?'<span class="okb">✅ 찾았어요! 별 +1</span>':`<label class="btn mint">📷 찍기<input type="file" accept="image/*" capture="environment" data-m="${id}"></label><label class="btn alt">🖼️ 고르기<input type="file" accept="image/*" data-m="${id}"></label>`}</div></div></div>`}
+function missionHome(talk){show('vMission');unlock();const ms=DAYM(),done=mDone(),all=ms.every(id=>done.includes(id));
+ if(all&&!extraM)extraM=pickExtra();
+ $('ms').innerHTML=topRow('mHome','포토 스튜디오','사진 미션')+heroHtml(all?'Mission complete!':"Let's go on a photo hunt!",all?'오늘 미션 다 했어! 정말 잘했어!':'루루가 내는 미션! 집 안에서 찾아서 사진을 찍어요')
+  +`<p class="stars">오늘 미션 별 ${'⭐'.repeat(done.length)}${'☆'.repeat(3-done.length)} ${done.length} / 3</p><div class="mcards">${ms.map(id=>mCard(id,false)).join('')}</div>`
+  +(all?`<h2>하나 더 해 볼까요? <span class="hint">(별은 하루 3개까지예요)</span></h2><div class="mcards">${mCard(extraM,true)}</div><div class="row" style="margin-top:12px"><button class="btn alt" id="mOther">🔄 다른 미션</button></div>`:'');
+ $('mHome').onclick=home;if($('mOther'))$('mOther').onclick=()=>{extraM=pickExtra(extraM);missionHome(false);const m=missionOf(extraM);if(m)later(m.t,100)};
+ if(talk)later(all?'One more?':"Let's go on a photo hunt!")}
+$('goMission').onclick=()=>missionHome(true);
+$('ms').addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(!b)return;const m=missionOf(b.dataset.ms);if(m){hush();say(m.t,'lulu',RATEP)}});
+$('ms').addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.m;if(!id)return;const f=e.target.files&&e.target.files[0];e.target.value='';if(f)missionShot(f,id)});
+async function missionShot(f,id){const m=missionOf(id);const P=await readPhoto(f);if(!P||!m)return;
+ P.mission=id;P.stickers=[{kind:'word',key:m.w,x:.8,y:.78,s:.28,r:-8}];if(!await storePhoto(P))return;
+ const ms=DAYM(),done=mDone();let star=false;
+ if(ms.includes(id)&&!done.includes(id)&&done.length<3){state.photo=state.photo||{};state.photo.mission=Object.assign({},state.photo.mission,{[TODAY]:done.concat(id)});save();star=true}
+ if(!ms.includes(id))extraM=pickExtra(id);
+ const allNow=star&&mDone().length>=3;
+ show('vMission');
+ $('ms').innerHTML=`<div class="mk"><div class="page"><img alt="미션 사진" src="${objURL(P.thumb)}"><div class="sent en">${esc(m.done)}</div><div class="sentk">${esc(m.doneKo)}</div></div>
+  ${star?`<span class="okb">⭐ 미션 성공! 별 +1${allNow?' · 오늘 미션 완료!':''}</span>`:''}
+  <div class="row"><button class="btn alt" id="mBack">‹ 미션</button><button class="btn" id="mDeco">✨ 더 꾸미기</button></div><p class="hint">사진은 [내 사진들]에 저장됐어요</p></div>`;
+ chime(star);toast(star?'미션 성공! 별 +1':'잘 찾았어요!');
+ const my=runId;setTimeout(async()=>{if(my!==runId)return;await say(m.done,'lulu',RATEP);if(my===runId&&allNow)say('Mission complete!','lulu',RATEP)},300);
+ $('mBack').onclick=()=>missionHome(false);$('mDeco').onclick=()=>openEditor(P,false,()=>missionHome(false))}
+
+/* ---------- 4장. 오늘의 한 장 — 영어 그림일기 ---------- */
+/* 하루 한 장: 사진 + 문장 한 줄(Today I'm ___. / Today I ___.) + 원하면 녹음. 쓴 날 별 +1, 녹음은 날마다 처음 한 번 목소리 별 +1 */
+let DM=null,W=null,DV=null; // DM: 달력 달 'YYYY-MM', W: 쓰기 {date, photoId, tpl, slot, step, old}, DV: 보기 {e, mode}
+const ym=k=>k.slice(0,7);
+const dKo=k=>{const d=new Date(k+'T00:00');return `${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`};
+const diaryOf=k=>DIARY.find(d=>d.id===k)||null;
+const photoOf=id=>PHOTOS.find(p=>p.id===id)||null;
+async function diaryHome(talk){freeURLs();await loadAll();show('vDiary');DM=DM||ym(TODAY);const t=diaryOf(TODAY);
+ const [Y,Mo]=DM.split('-').map(Number);const first=new Date(Y,Mo-1,1),days=new Date(Y,Mo,0).getDate();
+ let cells='일월화수목금토'.split('').map(d=>`<div class="wd">${d}</div>`).join('')+'<div class="dc blank"></div>'.repeat(first.getDay());
+ for(let d=1;d<=days;d++){const k=`${DM}-${String(d).padStart(2,'0')}`,e=diaryOf(k),p=e&&photoOf(e.photoId);
+  cells+=`<button class="dc${e?' has':''}${k===TODAY?' today':''}" data-day="${k}" ${k>TODAY||(!e&&k!==TODAY)?'disabled':''} aria-label="${dKo(k)}${e?' 일기':''}">${p?`<img alt="" src="${thumbURL(p)}">`:e?'<b style="font-size:26px">📝</b>':''}<span>${d}</span></button>`}
+ const n=DIARY.filter(d=>ym(d.id)===DM).length;
+ $('dy').innerHTML=topRow('dHome','포토 스튜디오','오늘의 한 장')+heroHtml(t?'My picture diary!':'What did you do today?',t?'나의 그림일기! 날짜를 눌러 다시 볼 수 있어요':'오늘 뭐 했어? 사진 한 장과 영어 한 줄로 일기를 써요')
+  +`<div class="row" style="margin-top:14px">${t?`<button class="btn" id="dOpen">📖 오늘의 한 장 보기</button>`:`<button class="btn" id="dNew">✏️ 오늘의 한 장 쓰기</button>`}</div>`
+  +`<div class="calh"><button class="x" id="dPrev" aria-label="지난달">‹</button><b>${Y}년 ${Mo}월 <span class="hint">${n?n+'장':''}</span></b><button class="x" id="dNext" aria-label="다음 달" ${DM>=ym(TODAY)?'disabled style="opacity:.3"':''}>›</button></div><div class="cal" id="dCal">${cells}</div>`;
+ $('dHome').onclick=home;
+ const mv=k=>{const d=new Date(Y,Mo-1+k,1);DM=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;diaryHome(false)};
+ $('dPrev').onclick=()=>mv(-1);$('dNext').onclick=()=>{if(DM<ym(TODAY))mv(1)};
+ if($('dOpen'))$('dOpen').onclick=()=>diaryView(t);if($('dNew'))$('dNew').onclick=()=>diaryWrite(null);
+ $('dCal').onclick=e=>{const b=e.target.closest('[data-day]');if(!b||b.disabled)return;const x=diaryOf(b.dataset.day);if(x)diaryView(x);else if(b.dataset.day===TODAY)diaryWrite(null)};
+ if(talk)later(t?'My picture diary!':'What did you do today?')}
+$('goDiary').onclick=()=>diaryHome(true);
+/* 쓰기: 사진 고르기 → 문장 고르기 → 완성 */
+async function diaryWrite(old){await loadAll();show('vDiary');W={date:TODAY,photoId:old?old.photoId:null,tpl:old?old.tpl:null,slot:old?old.slot:null,step:'photo',old};drawWrite();later('Pick a picture!',200)}
+function drawWrite(){const dy=$('dy');
+ if(W.step==='photo'){
+  dy.innerHTML=`<div class="mk">${topRow('wB','달력',dKo(W.date))}<div class="sent">오늘의 사진을 골라요</div><div class="sentk">새로 찍거나, 내 사진에서 골라요</div>
+   <div class="bigbtns two" style="width:100%;max-width:560px;margin:0"><label class="btn"><b>📷</b>사진 찍기<input type="file" accept="image/*" capture="user" id="wCam"></label><label class="btn sun"><b>🖼️</b>사진 고르기<input type="file" accept="image/*" id="wPick"></label></div>
+   ${PHOTOS.length?`<h2 style="margin:6px 0 0">내 사진에서 고르기</h2><div class="grid" id="wP" style="width:100%">${PHOTOS.map(p=>`<button class="thumb${p.id===W.photoId?' sel':''}" data-p="${p.id}" aria-label="이 사진 고르기"><img alt="" src="${thumbURL(p)}">${p.id===W.photoId?'<span class="n">✓</span>':''}</button>`).join('')}</div>`:''}
+   <div class="row"><button class="btn" id="wN" ${W.photoId&&photoOf(W.photoId)?'':'disabled'}>다음 ›</button></div></div>`;
+  $('wB').onclick=()=>diaryHome(false);$('wN').onclick=()=>{W.step='line';drawWrite();if(!W.tpl)later('How do you feel today?',150)};
+  if($('wP'))$('wP').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;W.photoId=b.dataset.p;W.step='line';drawWrite();if(!W.tpl)later('How do you feel today?',150)};
+  for(const id of ['wCam','wPick'])$(id).addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';const P=await readPhoto(f);if(!P||!await storePhoto(P))return;
+   PHOTOS.unshift(P);W.photoId=P.id;W.step='line';drawWrite();later('How do you feel today?',200)});
+  return}
+ const ph=photoOf(W.photoId),tp=DIARYT.find(d=>d.id===W.tpl),L=W.tpl&&W.slot?diaryLine(W.tpl,W.slot):null;
+ const sent=L?`<div class="sent en">${esc(L.t)}</div><div class="sentk">${esc(L.ko)}</div>`:tp?`<div class="sent en">${esc(tp.t).replace('___','<span class="blank">?</span>')}</div><div class="sentk">빈칸에 들어갈 말을 골라요</div>`:'<div class="sent">오늘은 어떤 하루였어요?</div><div class="sentk">아래에서 문장 틀을 골라요</div>';
+ dy.innerHTML=`<div class="mk">${topRow('wB','사진 다시 고르기',dKo(W.date))}<div class="page">${ph?`<img alt="" src="${thumbURL(ph)}">`:''}${sent}</div>
+  <div class="chips" id="wT">${DIARYT.map(d=>`<button class="chip en${d.id===W.tpl?' on':''}" data-t="${d.id}">${esc(d.t)}</button>`).join('')}</div>
+  ${tp?`<div class="chips" id="wS">${tp.slots.map(s=>`<button class="chip${s[0]===W.slot?' on':''}" data-s="${esc(s[0])}"><span class="en">${esc(s[0])}</span><small style="opacity:.75">${esc(s[1])}</small></button>`).join('')}</div>`:''}
+  <div class="row"><button class="btn alt" id="wL" ${L?'':'disabled'}>${SPK}듣기</button><button class="btn" id="wDone" ${L?'':'disabled'}>일기 완성! ✨</button></div></div>`;
+ const speak=()=>{if(L){hush();say(L.t,'lulu',RATEP)}};
+ $('wB').onclick=()=>{W.step='photo';drawWrite()};$('wL').onclick=speak;
+ $('wT').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;if(W.tpl!==b.dataset.t){W.tpl=b.dataset.t;W.slot=null}drawWrite();hush();say(W.tpl==='feel'?'How do you feel today?':'What did you do today?','lulu',RATEP)};
+ if($('wS'))$('wS').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;W.slot=b.dataset.s;drawWrite();const x=diaryLine(W.tpl,W.slot);if(x){hush();say(x.t,'lulu',RATEP)}};
+ $('wDone').onclick=async()=>{const o=W.old,same=o&&o.tpl===W.tpl&&o.slot===W.slot;
+  const e={id:W.date,created:o?o.created:Date.now(),photoId:W.photoId,tpl:W.tpl,slot:W.slot,rec:same?o.rec||null:null};
+  if(!await PDB.put('diary',e)){toast('저장하지 못했어요. 태블릿 공간을 확인해 주세요');return}
+  state.photo=state.photo||{};const P=state.photo;
+  if(!(P.diary||{})[W.date]){P.diary=Object.assign({},P.diary,{[W.date]:true});save();chime(true);toast('오늘의 한 장 완성! 별 +1')}else{chime(false);toast('일기를 고쳤어요!')}
+  W=null;await loadAll();diaryView(diaryOf(e.id)||e,true)}}
+/* 보기·읽기·녹음 */
+const dVoKey=e=>'diary'+e.id.replace(/-/g,'')+'_0';
+function diaryView(e,talk){show('vDiary');DV={e,mode:null};drawView();if(talk){const L=diaryLine(e.tpl,e.slot);if(L)later(L.t,400)}}
+function drawView(){stopRec(true);const e=DV.e,ph=photoOf(e.photoId),L=diaryLine(e.tpl,e.slot)||{t:'',ko:''};
+ $('dy').innerHTML=`<div class="mk">${topRow('vB','달력',dKo(e.id))}<div class="page">${ph?`<img alt="" src="${thumbURL(ph)}">`:'<div class="empty">사진이 지워졌어요</div>'}<div class="sent en" id="vS">${esc(L.t)}</div><div class="sentk">${esc(L.ko)}</div></div>
+  ${DV.mode==='me'?'<div class="rec" id="dRec"></div>':''}
+  <div class="row"><button class="btn" id="vLulu">${SPK}루루가 읽어 줘요</button><button class="btn sun" id="vMe">🎤 내가 읽어요</button><button class="btn alt" id="vMine" ${e.rec?'':'disabled'}>🎧 내 목소리로 듣기</button>${e.id===TODAY?'<button class="btn alt" id="vFix">✏️ 고치기</button>':''}</div></div>`;
+ $('vB').onclick=()=>diaryHome(false);
+ $('vLulu').onclick=async()=>{hush();const s=$('vS');s.classList.add('now');await say(L.t,'lulu',RATEP);if(s)s.classList.remove('now')};
+ $('vMine').onclick=async()=>{hush();if(e.rec){const s=$('vS');s.classList.add('now');await playBlob(e.rec);if(s)s.classList.remove('now')}};
+ $('vMe').onclick=()=>{hush();DV.mode='me';drawView();say('Your turn! Read it!','lulu',RATEP)};
+ if($('vFix'))$('vFix').onclick=()=>diaryWrite(e);
+ if($('dRec'))dRecPanel()}
+function dRecPanel(){const e=DV.e,L=diaryLine(e.tpl,e.slot),bx=$('dRec'),has=!!e.rec;
+ bx.innerHTML=micFail?`<div class="sentk">문장을 소리 내어 읽고 눌러요</div><div class="row"><button class="btn alt" id="drL">${SPK}루루 듣기</button><button class="btn" id="drSaid">말했어요!</button></div>`
+  :`<div class="sentk" id="drMsg">${has?'녹음했어요! 다시 들어 보거나 다시 녹음해요':'빨간 버튼을 누르고 문장을 읽어요 (10초까지)'}</div><div class="row"><button class="btn alt" id="drL">${SPK}루루 듣기</button><button class="btn" id="drGo">● ${has?'다시 녹음':'녹음하기'}</button>${has?'<button class="btn alt" id="drPlay">▶ 다시 듣기</button>':''}</div>`;
+ $('drL').onclick=()=>{hush();if(L)say(L.t,'lulu',RATEP)};
+ if(micFail){$('drSaid').onclick=()=>{$('drSaid').disabled=true;giveVoice(dVoKey(e))};return}
+ if($('drPlay'))$('drPlay').onclick=()=>{hush();playBlob(e.rec)};
+ $('drGo').onclick=()=>recStart($('drGo'),'drMsg',dRecPanel,async blob=>{e.rec=blob;await PDB.put('diary',e);if(DV&&DV.e===e){giveVoice(dVoKey(e));drawView();await playBlob(blob)}})}
 
 /* ---------- 부모님 메뉴 (자물쇠 2초 + 곱셈 문제) ---------- */
 const lock=$('pLock');let holdS=0,raf=0,ga=0;
@@ -439,18 +597,20 @@ const closeGate=()=>$('pGate').classList.remove('on');
 function checkGate(){if(+$('gA').value.trim()===ga){closeGate();openPanel()}else{$('gErr').textContent='다시 풀어 주세요';newQ()}}
 $('gOk').onclick=checkGate;$('gNo').onclick=closeGate;$('gA').addEventListener('keydown',e=>{if(e.key==='Enter')checkGate()});
 let armed=null;
-async function openPanel(){await loadAll();armed=null;const used=new Set(BOOKS.flatMap(b=>b.pages.map(p=>p.photoId)));
+async function openPanel(){await loadAll();armed=null;const used=new Set(BOOKS.flatMap(b=>b.pages.map(p=>p.photoId)).concat(DIARY.map(d=>d.photoId)));
  $('ppBooks').innerHTML=BOOKS.length?BOOKS.map(b=>{const p=PHOTOS.find(x=>x.id===b.pages[0].photoId);const d=new Date(b.created);
   return `<div class="prow"><img alt="" src="${p?objURL(p.thumb||p.jpeg):''}"><div><b class="en">${esc(b.title)}</b> · ${d.getMonth()+1}월 ${d.getDate()}일 · ${b.pages.length}쪽 · 녹음 ${Object.keys(b.rec||{}).length}개<br><button class="pbtn" data-exp="${b.id}">이미지로 저장</button><button class="pbtn" data-delb="${b.id}">지우기</button></div></div>`}).join(''):'<p>아직 만든 책이 없어요.</p>';
+ $('ppDiary').innerHTML=DIARY.length?DIARY.map(d=>{const p=photoOf(d.photoId),L=diaryLine(d.tpl,d.slot)||{t:''};
+  return `<div class="prow"><img alt="" src="${p?objURL(p.thumb||p.jpeg):''}"><div><b>${dKo(d.id)}</b> · <span class="en">${esc(L.t)}</span> · ${d.rec?'녹음 있음':'녹음 없음'}<br><button class="pbtn" data-deld="${d.id}">지우기</button></div></div>`}).join(''):'<p>아직 쓴 그림일기가 없어요.</p>';
  $('ppCount').textContent=`(${PHOTOS.length}장)`;
- $('ppPhotos').innerHTML=PHOTOS.slice().reverse().map(p=>`<div><img alt="" src="${objURL(p.thumb||p.jpeg)}">${used.has(p.id)?'<button class="pbtn" disabled>책에 쓰임</button>':`<button class="pbtn" data-delp="${p.id}">지우기</button>`}</div>`).join('')||'<p>사진이 없어요.</p>';
+ $('ppPhotos').innerHTML=PHOTOS.slice().reverse().map(p=>`<div><img alt="" src="${objURL(p.thumb||p.jpeg)}">${used.has(p.id)?'<button class="pbtn" disabled>책·일기에 쓰임</button>':`<button class="pbtn" data-delp="${p.id}">지우기</button>`}</div>`).join('')||'<p>사진이 없어요.</p>';
  $('pPanel').classList.add('on')}
 $('ppX').onclick=()=>{$('pPanel').classList.remove('on');home()};
 $('pPanel').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.exp){exportBook(b.dataset.exp);return}
- const del=b.dataset.delb||b.dataset.delp;if(!del)return;
+ const del=b.dataset.delb||b.dataset.delp||b.dataset.deld;if(!del)return;
  if(armed!==del){armed=del;b.textContent='한 번 더 누르면 지워요';return}
- await PDB.del(b.dataset.delb?'books':'photos',del);toast('지웠어요');openPanel()});
+ await PDB.del(b.dataset.delb?'books':b.dataset.deld?'diary':'photos',del);toast('지웠어요');openPanel()});
 /* 책을 세로로 이어 붙인 PNG 로 내려받기 */
 async function exportBook(id){const B=await PDB.get('books',id);if(!B)return;toast('이미지를 만들고 있어요…');
  const W=800,pad=40,iw=W-pad*2;const parts=[];
@@ -464,8 +624,8 @@ async function exportBook(id){const B=await PDB.get('books',id);if(!B)return;toa
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGate();$('pPanel').classList.remove('on')}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();stopRec(false)}});
 
-/* 시작: #shelf 로 오면 가장 최근 책 열기(루루의 방 액자) */
-stateReady.then(async()=>{await home();if(location.hash==='#shelf'&&BOOKS[0])openReader(await PDB.get('books',BOOKS[0].id))});
+/* 시작: #shelf 로 오면 가장 최근 책 열기(루루의 방 액자), #mission·#diary 는 바로 그 화면 */
+stateReady.then(async()=>{await home();const h=location.hash;if(h==='#shelf'&&BOOKS[0])openReader(await PDB.get('books',BOOKS[0].id));else if(h==='#mission')missionHome(true);else if(h==='#diary')diaryHome(true)});
 }
 </script>
 </body>

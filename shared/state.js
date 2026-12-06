@@ -26,6 +26,9 @@ function clean(o){const out={days:{}};if(o&&o.days&&typeof o.days==='object'){fo
   if(P.firstByDay&&typeof P.firstByDay==='object'){p.firstByDay={};for(const k of Object.keys(P.firstByDay))if(/^\d{4}-\d\d-\d\d$/.test(k)&&P.firstByDay[k]===true)p.firstByDay[k]=true}
   if(Number.isInteger(P.books)&&P.books>=0&&P.books<100000)p.books=P.books;
   if(P.voiced&&typeof P.voiced==='object'){p.voiced={};for(const k of Object.keys(P.voiced))if(/^[a-z0-9]{1,24}_\d{1,2}$/.test(k)&&P.voiced[k]===true)p.voiced[k]=true}
+  /* 2차: 사진 미션(날짜별 별 받은 미션, 하루 3개까지) · 그림일기(쓴 날) */
+  if(P.mission&&typeof P.mission==='object'){p.mission={};for(const k of Object.keys(P.mission)){const v=P.mission[k];if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(v)){const a=[...new Set(v.filter(x=>MISSIONIDS.includes(x)))].slice(0,3);if(a.length)p.mission[k]=a}}}
+  if(P.diary&&typeof P.diary==='object'){p.diary={};for(const k of Object.keys(P.diary))if(/^\d{4}-\d\d-\d\d$/.test(k)&&P.diary[k]===true)p.diary[k]=true}
   out.photo=p}
  if(o&&o.game&&typeof o.game==='object')out.game=cleanGame(o.game);
  return out}
@@ -55,7 +58,9 @@ function merge(o){const r=clean(o);for(const k of Object.keys(r.days)){state.day
  if(r.voice){state.voice=state.voice||{};for(const k of Object.keys(r.voice))state.voice[k]=Math.max(state.voice[k]||0,r.voice[k])}if(r.fam)state.fam=Object.assign({},state.fam||{},r.fam);
  if(r.lulu&&!state.lulu)state.lulu=r.lulu;if(r.mepos&&!state.mepos)state.mepos=r.mepos;if(r.me&&!state.me)state.me=r.me;
  if(r.room)state.room=Object.assign({},r.room,state.room||{});if(r.wall&&!state.wall)state.wall=r.wall;if(r.floor&&!state.floor)state.floor=r.floor;
- if(r.photo){const P=state.photo=state.photo||{};if(r.photo.firstByDay)P.firstByDay=Object.assign({},P.firstByDay||{},r.photo.firstByDay);if(r.photo.voiced)P.voiced=Object.assign({},P.voiced||{},r.photo.voiced);if(r.photo.books!=null)P.books=Math.max(P.books||0,r.photo.books)}
+ if(r.photo){const P=state.photo=state.photo||{};if(r.photo.firstByDay)P.firstByDay=Object.assign({},P.firstByDay||{},r.photo.firstByDay);if(r.photo.voiced)P.voiced=Object.assign({},P.voiced||{},r.photo.voiced);if(r.photo.books!=null)P.books=Math.max(P.books||0,r.photo.books)
+  if(r.photo.diary)P.diary=Object.assign({},P.diary||{},r.photo.diary);
+  if(r.photo.mission){P.mission=Object.assign({},P.mission||{});for(const k of Object.keys(r.photo.mission))P.mission[k]=[...new Set((P.mission[k]||[]).concat(r.photo.mission[k]))].slice(0,3)}}
  if(r.game){const had=!!state.game,g=gameState(),q=r.game;g.coins=Math.max(g.coins,q.coins);g.best=Math.max(g.best,q.best);g.pieces=Math.max(g.pieces,q.pieces);
   for(const f of ['plays','bestBy','miss'])for(const k of Object.keys(q[f]))g[f][k]=Math.max(g[f][k]||0,q[f][k]);
   g.owned=[...new Set(g.owned.concat(q.owned))];for(const w of ['me','lulu'])if(!Object.keys(g.equip[w]).length)g.equip[w]=q.equip[w];if(!had)g.settings=q.settings}
@@ -68,8 +73,8 @@ try{const s=localStorage.getItem('lulu-progress');if(s)state=clean(JSON.parse(s)
 if(!state.start)state.start=TODAY;
 let TEST=null;try{if(sessionStorage.getItem('lulu-test')==='1')TEST={day:null}}catch(e){}
 if(Number.isInteger(state.week)){const d=new Date(TODAY+'T00:00');d.setDate(d.getDate()-7*state.week);state.start=key(d);delete state.week}
-/* 포토 스튜디오 별: 하루 첫 작품마다 별 1개 (모은 별 total 에 더함) */
-function photoStars(){return Object.keys((state.photo&&state.photo.firstByDay)||{}).length}
+/* 포토 스튜디오 별 (모은 별 total 에 더함): 하루 첫 작품 1개 + 사진 미션(하루 3개까지) + 그림일기 쓴 날 1개 */
+function photoStars(){const P=state.photo||{};return Object.keys(P.firstByDay||{}).length+Object.values(P.mission||{}).reduce((a,v)=>a+v.length,0)+Object.keys(P.diary||{}).length}
 /* 목소리 별 더하기(화면 공통 부분만. 배지·방 물건 안내는 화면이 함) */
 function addVoiceRaw(n){state.voice=state.voice||{};state.voice[TODAY]=(state.voice[TODAY]||0)+n;save()}
 function dayNum(k){return Math.round((Date.parse(k)-Date.parse(state.start))/864e5)}

@@ -7,7 +7,7 @@
 | 0 ✅ | 공용 파일 분리 (1번 세션 시작 때 함께) | 아래 "0단계" | `shared/content.js`, `shared/chars.js`, `shared/voice.js`, `shared/state.js` |
 | 1 ✅ | 루루 포토 스튜디오 1차: 사진 꾸미기 + 내 영어 그림책 | `docs/PHOTO.md` 1~2장 | `photo.html`, `shared/photodb.js` |
 | 2 ✅ | 루루의 무한 계단 + 게임 티켓 | `docs/GAME.md` | `game.html` |
-| 3 | 포토 스튜디오 2차: 사진 미션, 오늘의 한 장 | `docs/PHOTO.md` 3~4장 | `photo.html` 확장 |
+| 3 ✅ | 포토 스튜디오 2차: 사진 미션, 오늘의 한 장 | `docs/PHOTO.md` 3~4장 | `photo.html` 확장 |
 
 ## 0단계: 공용 파일 분리
 
@@ -35,6 +35,12 @@
 - 게임 데이터는 `state.game`(`cleanGame`·`merge`·`code()` 반영). 티켓은 `gameInfo()` 로 계산(저장 안 함). 설정 `settings.maxPlays` 는 0/3/6/9/99(무제한).
 - 의상은 `shared/content.js` 의 `OUTFIT`, 그림은 `shared/chars.js` 의 `wearSvg`. `chr('me'|'lulu')` 가 장착 의상을 자동으로 함께 그린다(방·포토·게임 공통).
 - 보스 계단 의상 조각 3개 → 아직 없는 가장 싼 의상 1개(`state.game.pieces`).
+
+## 3단계에서 정해진 것 (다음 세션 참고)
+- 포토 스튜디오 별 = 하루 첫 작품 + 사진 미션(하루 3개까지) + 그림일기 쓴 날 (`photoStars()`, `index.html` 의 `total()` 에 이미 더해짐).
+- 녹음은 `photo.html` 의 `recStart(버튼, 안내id, 실패시, 끝나면(blob))` 하나로 그림책·그림일기가 같이 쓴다. 목소리 별은 `giveVoice(키)`.
+- 꾸미기 화면은 `openEditor(사진, 새것?, 돌아갈 화면)` — 저장·나가기 후 돌아갈 화면을 정할 수 있다.
+- `lulu-photo` DB 는 버전 2(`diary` 저장소 추가). 저장소를 더 만들면 버전을 올리고 `onupgradeneeded` 에 없을 때만 만든다.
 
 ## 공통 규칙 (세 작업 모두)
 

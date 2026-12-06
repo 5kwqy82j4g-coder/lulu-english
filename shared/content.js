@@ -497,3 +497,32 @@ const GSAY=Object.fromEntries(GAMESAY);
 function bossLines(i){const out=[],seen=new Set();for(let j=0;j<=Math.min(i,LS.length-1);j++)for(const s of mkLesson(j).story){if(s.ask||!['lulu','bobo','pip'].includes(s.who))continue;
  const ws=s.text.replace(/[^A-Za-z' ]/g,' ').trim().split(/\s+/);if(ws.length<3||ws.length>6||seen.has(s.text)||new Set(ws.map(w=>w.toLowerCase())).size<ws.length)continue;seen.add(s.text);out.push([s.who,s.text,ws])}
  return out}
+
+/* ---------- 포토 스튜디오 2차: 사진 미션 · 오늘의 한 장 (photo.html, docs/PHOTO.md 3·4장) ---------- */
+/* 미션 단어: 색깔·모양은 늘, 물건은 그날(없으면 지금까지) 배운 단어 중 집에서 찾을 수 있는 것 */
+const MCOLOR=['red','blue','yellow','green','purple','orange','white','black','brown'].filter(w=>WD[w]);
+const MSHAPE=['circle','square','triangle','star','heart'].filter(w=>WD[w]);
+const MHOME='cup ball book sock shoe bag hat cap pen spoon fork bowl plate apple banana orange lemon pear tangerine tomato carrot potato onion cucumber egg cookie candy clock watch calendar chair box bed key door sofa bell umbrella mirror sponge basket phone camera glasses scarf gloves boots dress pants shirt coat ring ribbon candle robot puzzle guitar piano kite flower leaf'.split(' ').filter(w=>WD[w]);
+const MPLURAL=new Set(['glasses','gloves','boots','pants']);
+const MBASIC=['cup','ball','book','sock','shoe','bag','hat','spoon','chair','clock'];
+const aWord=w=>MPLURAL.has(w)?w:(/^[aeiou]/.test(w)?'an ':'a ')+w;
+const koWord=w=>WD[w][2].replace(/\(.*\)/,'').trim();
+/* 미션 id: c:색깔 · s:모양 · o:물건 → {id, kind, w, t, ko, done, doneKo} */
+function missionOf(id){if(typeof id!=='string'||id[1]!==':')return null;const k=id[0],w=id.slice(2);
+ if(k==='c'&&MCOLOR.includes(w)){const ko=koWord(w);return {id,kind:k,w,t:`Find something ${w}!`,ko:`${ko} 물건을 찾아서 찍어 봐요!`,done:`Great job! You found something ${w}!`,doneKo:`잘했어요! ${ko} 물건을 찾았어요!`}}
+ if(k==='s'&&MSHAPE.includes(w)){const ko=koWord(w)+' 모양';return {id,kind:k,w,t:`Find a ${w}!`,ko:`${ko}을 찾아서 찍어 봐요!`,done:`Great job! You found a ${w}!`,doneKo:`잘했어요! ${ko}을 찾았어요!`}}
+ if(k==='o'&&MHOME.includes(w)){const ko=koWord(w),j=josa(ko,'을','를');return {id,kind:k,w,t:`Take a picture of ${aWord(w)}!`,ko:`${ko}${j} 찍어 봐요!`,done:`Great job! You found ${aWord(w)}!`,doneKo:`잘했어요! ${ko}${j} 찾았어요!`}}
+ return null}
+const MISSIONIDS=MCOLOR.map(w=>'c:'+w).concat(MSHAPE.map(w=>'s:'+w),MHOME.map(w=>'o:'+w));
+/* 그날의 미션 3개(색깔 1 · 모양 1 · 물건 1). 날짜로 정해져서 하루 동안 같음. li = 그날 레슨 번호 */
+function dailyMissions(date,li){const n=Math.round(Date.parse(date+'T00:00Z')/864e5);
+ const today=mkLesson(li).words.filter(w=>MHOME.includes(w));const known=wordsUpTo(li).filter(w=>MHOME.includes(w));
+ const pool=today.length?today:known.length>=3?known:MBASIC.filter(w=>WD[w]);
+ return ['c:'+seeded(MCOLOR,n)[0],'s:'+seeded(MSHAPE,n+3)[0],'o:'+seeded(pool,n+7)[0]]}
+/* 그림일기 문장 틀 */
+const DIARYT=[
+ {id:'feel',t:"Today I'm ___.",ko:'오늘 나는 ___.',slots:[['happy','행복해요'],['sad','슬퍼요'],['sleepy','졸려요'],['tired','피곤해요'],['silly','장난꾸러기예요'],['excited','신나요'],['angry','화났어요'],['scared','무서웠어요']]},
+ {id:'did',t:'Today I ___.',ko:'오늘 나는 ___.',slots:[['played with my friend','친구랑 놀았어요'],['went to school','학교에 갔어요'],['read a book','책을 읽었어요'],['drew a picture','그림을 그렸어요'],['sang a song','노래를 불렀어요'],['danced','춤을 췄어요'],['ate ice cream','아이스크림을 먹었어요'],['ate pizza','피자를 먹었어요'],['rode my bike','자전거를 탔어요'],['went to the park','공원에 갔어요'],['helped my mom','엄마를 도와드렸어요'],['helped my dad','아빠를 도와드렸어요'],['played a game','게임을 했어요'],['took a bath','목욕을 했어요'],['had fun','재미있게 놀았어요']]}];
+function diaryLine(tpl,slot){const tp=DIARYT.find(d=>d.id===tpl);if(!tp)return null;const s=tp.slots.find(x=>x[0]===slot);if(!s)return null;return {t:tp.t.replace('___',slot),ko:tp.ko.replace('___',s[1])}}
+/* 미션·일기에서 루루가 하는 말 */
+const PHOTOLINES2=[["Let's go on a photo hunt!",'사진 보물찾기 하자!'],['Mission complete!','오늘 미션 다 했어!'],['One more?','하나 더 해 볼까?'],['My picture diary!','나의 그림일기!'],['How do you feel today?','오늘 기분이 어때?'],['What did you do today?','오늘 뭐 했어?'],['Pick a picture!','사진을 골라 봐!']];

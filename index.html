@@ -245,7 +245,7 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
 
 <section class="band">
   <h2>놀이터</h2>
-  <a class="play" href="photo.html" id="goPhoto"><span class="pic" aria-hidden="true">📷</span><span><span class="t">루루 포토 스튜디오</span><span class="s">사진을 찍고 영어 스티커로 꾸며요 · 내 영어 그림책 만들기</span></span><span class="btn">가기 ›</span></a>
+  <a class="play" href="photo.html" id="goPhoto"><span class="pic" aria-hidden="true">📷</span><span><span class="t">루루 포토 스튜디오</span><span class="s">영어 스티커로 사진 꾸미기 · 내 영어 그림책 · 사진 미션 · 그림일기</span></span><span class="btn">가기 ›</span></a>
   <a class="play" href="game.html" id="goGame" style="margin-top:12px;background:var(--sunL)"><span class="pic" aria-hidden="true">🪜</span><span><span class="t">루루의 무한 계단</span><span class="s" id="gameSub">공부하면 게임 티켓을 받아요!</span></span><span class="btn">가기 ›</span></a>
 </section>
 
@@ -319,12 +319,12 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
   <button class="yay en" id="yay">Yay!</button>
 </div></div>
 
-<script src="shared/content.js?v=20261206-234039"></script>
-<script src="shared/chars.js?v=20261206-234039"></script>
-<script src="shared/voice.js?v=20261206-234039"></script>
-<script src="shared/music.js?v=20261206-234039"></script>
-<script src="shared/state.js?v=20261206-234039"></script>
-<script src="shared/photodb.js?v=20261206-234039"></script>
+<script src="shared/content.js?v=20261207-000614"></script>
+<script src="shared/chars.js?v=20261207-000614"></script>
+<script src="shared/voice.js?v=20261207-000614"></script>
+<script src="shared/music.js?v=20261207-000614"></script>
+<script src="shared/state.js?v=20261207-000614"></script>
+<script src="shared/photodb.js?v=20261207-000614"></script>
 <script>
 {
 const LEVELS=[[0,'아기 토끼'],[20,'새싹 탐험가'],[60,'단어 모험가'],[120,'파닉스 마법사'],[210,'영어 공주'],[400,'영어 여왕']];const RS=7;
@@ -738,7 +738,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');window.save=save;
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261206-234039';
+const APP_VERSION='20261207-000614';
 let swReg=null;
 /* 서비스 워커 사용 안 함: 남아 있는 등록은 해제 */
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{if(rs.length){bootLog('SW 해제',String(rs.length));rs.forEach(r=>r.unregister())}}).catch(()=>{})}

@@ -23,6 +23,9 @@ Object.values(BODYME).forEach(b=>{add('me',b[0]);add('me',b[1])});TOG.forEach(t=
 for(const tp of BOOKT){const sl=bookSlots(tp);if(!sl.length)add('lulu',bookLine(tp.id).t);else sl.forEach(x=>add('lulu',bookLine(tp.id,x).t))}
 BOOKTITLE.forEach(t=>add('lulu',t[0]));bubblesUpTo(LS.length-1).forEach(b=>add(b[0],b[1]));
 DECO.concat(FRAMES).forEach(d=>add('lulu',d[1]));PHOTOLINES.forEach(l=>add('lulu',l[0]));
+/* 포토 스튜디오 2차: 사진 미션(미션·성공 문장 전체), 그림일기 문장 전체, 안내 */
+MISSIONIDS.forEach(id=>{const m=missionOf(id);add('lulu',m.t);add('lulu',m.done)});
+DIARYT.forEach(tp=>tp.slots.forEach(s=>add('lulu',diaryLine(tp.id,s[0]).t)));PHOTOLINES2.forEach(l=>add('lulu',l[0]));
 /* 무한 계단: 루루 안내·보스, 의상 이름, 스티커팩 이름 (단어는 위의 pip|w!, lulu|w, pip|Yes! w! 재사용, 보스 문장은 이야기 음성 재사용) */
 GAMESAY.forEach(l=>add('lulu',l[0]));OUTFIT.forEach(o=>add('lulu',o[2]));Object.values(STKSAY).forEach(t=>add('lulu',t));
 return L;`)();
