@@ -936,7 +936,7 @@ function actSpeak(){const w=W(),lv=w.lv,rate=RATE[lv];const words=shuffle(w.word
   <div class="row"><button class="btn alt" id="hint">${SPK}힌트 듣기</button><button class="btn" id="did">말했어요!</button></div>`;
   const did=$('did');did.disabled=true;const my=runId;
   $('hint').onclick=()=>{quiet();sayMany([[right?'Yes!':'No!','lulu'],[x,'lulu']],rate)};
-  await say(`Hmm... ${guess}?`,'bobo',rate);if(my!==runId)return;
+  await say('Hmm...','bobo',rate);if(my!==runId)return;await wait(500);if(my!==runId)return;await say(`${guess}?`,'bobo',rate);if(my!==runId)return;
   $('tip').textContent=KID.turn+' 크게 말해 줘요';$('tip').classList.add('pulse');$('cd').textContent=lv<2?(right?'Yes! ___!':'No! ___!'):'';speakGate(did,1500);
   did.onclick=async()=>{did.disabled=true;quiet();chime(false);addVoice(1);const my2=runId;
    $('bq').textContent=right?"Yay! I'm right!":`Oh! ${x}!`;$('tip').classList.remove('pulse');$('tip').textContent=right?'보보가 맞혔대요!':KID.teacher;$('cd').textContent='';
@@ -1278,7 +1278,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');window.save=save;
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261203-160402';
+const APP_VERSION='20261206-230313';
 let swReg=null;
 /* 서비스 워커 사용 안 함: 남아 있는 등록은 해제 */
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{if(rs.length){bootLog('SW 해제',String(rs.length));rs.forEach(r=>r.unregister())}}).catch(()=>{})}
