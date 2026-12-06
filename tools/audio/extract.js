@@ -1,8 +1,9 @@
-const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
-const js=html.match(/<script>([\s\S]*?)<\/script>/g).map(x=>x.slice(8,-9)).join('\n');
-const grab=(start,end)=>{const i=js.indexOf(start);const j=js.indexOf(end,i);if(i<0||j<0)throw new Error('missing '+start);return js.slice(i,j)};
-const src=grab('const WD={','const RATE=')+'\n'+grab('const RATE=','const _lc=')+'\n'+grab('const ROOM=[','const DEFPOS')+'\n'+grab('const ITSAY=','\n')+'\nconst DEFPOS={};'+grab('const WALLS=','const ROOMKEYS');
-const out=new Function(src.replace(/let viewDay[\s\S]*$/,'')+`;
+const fs=require('fs'),path=require('path');
+/* 사용: node tools/audio/extract.js index.html lines.json
+   앱이 말하는 문장은 모두 shared/content.js 의 데이터에서 뽑는다(index.html 경로는 저장소 위치를 찾는 데만 씀). */
+const root=path.dirname(path.resolve(process.argv[2]));
+const content=fs.readFileSync(path.join(root,'shared/content.js'),'utf8');
+const out=new Function(content+`;
 const L=[];const add=(who,text)=>{if(!text)return;who=(who==='all'||who==='nar')?'lulu':who;L.push([who,text])};
 for(const w of Object.keys(WD)){add('lulu',w);add('pip',w+'!');add('pip','Yes! '+w+'!');add('bobo',w+'?');add('bobo','Oh! '+w+'!');if(WD[w][0])add('pip',WD[w][0])}
 for(let i=0;i<LS.length;i++){const l=mkLesson(i);for(const s of l.story)add(s.who,s.text);for(const sp of l.speak)add(sp[0],sp[1])}
