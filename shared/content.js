@@ -479,3 +479,21 @@ const FRAMES=[['hearts','Hearts!','하트 액자'],['stars','Stars!','별 액자
 const STKPACK=[['stk_sea','바다 친구들','whale dolphin octopus crab shark shell'],['stk_space','우주','rocket planet alien ufo moon star'],['stk_party','파티','cake cupcake candy ribbon party balloon'],['stk_magic','마법','unicorn dragon fairy wizard crown rainbow']].map(p=>[p[0],p[1],p[2].split(' ').filter(w=>WD[w])]);
 /* 포토 스튜디오에서 루루가 하는 말 */
 const PHOTOLINES=[["Let's take a picture!",'사진 찍자!'],['Great picture!','멋진 사진이야!'],["Let's make a book!",'책을 만들자!'],['Read with me!','같이 읽자!'],['Your turn! Read it!','네 차례! 읽어 봐!'],['Wow! Great reading!','우와! 정말 잘 읽었어!'],['Pick a picture!','사진을 골라 봐!']];
+
+/* ---------- 루루의 무한 계단 (game.html, docs/GAME.md) ---------- */
+/* 의상: [id, 자리(head 머리·eyes 눈·back 등), 영어 이름(루루가 읽음), 한국어 이름, 코인] — 그림은 shared/chars.js 의 wearSvg */
+const OUTFIT=[['hat_bow','head','Ribbon!','리본',30],['hat_straw','head','Straw hat!','밀짚모자',50],['hat_wizard','head','Wizard hat!','마법사 모자',90],
+ ['gl_star','eyes','Star glasses!','별 안경',60],['gl_heart','eyes','Heart glasses!','하트 안경',60],
+ ['cape_red','back','Red cape!','빨간 망토',100],['wings_butterfly','back','Butterfly wings!','나비 날개',140],['wings_angel','back','Angel wings!','천사 날개',160],
+ ['crown_gold','head','Gold crown!','금 왕관',120],['crown_pink','head','Pink crown!','분홍 왕관',150],['crown_blue','head','Blue crown!','파란 왕관',200]];
+const OUTSLOT={head:'머리',eyes:'안경',back:'등'};
+/* 상점의 특별 스티커팩(포토 스튜디오에서 열림): 값과 루루가 읽는 이름 */
+const STKPRICE=80;const STKSAY={stk_sea:'Sea friends!',stk_space:'Space stickers!',stk_party:'Party time!',stk_magic:'Magic stickers!'};
+/* 게임에서 루루가 하는 말 [영어, 한국어 자막] */
+const GAMESAY=[['Ready? Go!','준비됐니? 출발!'],['Watch out!','조심해!'],['Level up!','레벨 업!'],['Great job!','잘했어!'],['Oh no!','앗!'],['One more chance!','한 번 더 기회!'],['New record!','새 기록!'],
+ ['Choose the right way!','맞는 길을 골라!'],['Spell it!','철자를 맞혀 봐!'],['Which one?','어떤 거야?'],['Listen and tap in order!','잘 듣고 순서대로 눌러!'],['Put the words in order!','단어를 순서대로 놓아 봐!']];
+const GSAY=Object.fromEntries(GAMESAY);
+/* 보스 계단 Lv.3~4: 오늘까지 배운 이야기 문장 중 3~6단어짜리 [누가, 문장] */
+function bossLines(i){const out=[],seen=new Set();for(let j=0;j<=Math.min(i,LS.length-1);j++)for(const s of mkLesson(j).story){if(s.ask||!['lulu','bobo','pip'].includes(s.who))continue;
+ const ws=s.text.replace(/[^A-Za-z' ]/g,' ').trim().split(/\s+/);if(ws.length<3||ws.length>6||seen.has(s.text)||new Set(ws.map(w=>w.toLowerCase())).size<ws.length)continue;seen.add(s.text);out.push([s.who,s.text,ws])}
+ return out}

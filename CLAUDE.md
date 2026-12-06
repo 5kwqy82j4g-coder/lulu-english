@@ -1,8 +1,8 @@
 # 작업 규칙
 
 - 공용은 `shared/`, 화면은 `index.html`·`photo.html`·`game.html`. 외부 라이브러리 없음.
-  - `shared/content.js`(단어·레슨·그림·방 데이터와 순수 함수), `shared/chars.js`(캐릭터 그림), `shared/voice.js`(음성·효과음), `shared/state.js`(기록 `lulu-progress`, 백업 코드, 아이 이름).
-  - 모듈이 아닌 일반 `<script src="shared/…js?v=버전">` 로 부르고 함수·값은 전역이다. 순서: content → chars → voice → state → 화면 스크립트.
+  - `shared/content.js`(단어·레슨·그림·방 데이터와 순수 함수), `shared/chars.js`(캐릭터 그림), `shared/voice.js`(음성·효과음), `shared/music.js`(배경 음악 엔진, index·game), `shared/state.js`(기록 `lulu-progress`, 백업 코드, 아이 이름).
+  - 모듈이 아닌 일반 `<script src="shared/…js?v=버전">` 로 부르고 함수·값은 전역이다. 순서: content → chars → voice → (music) → state → 화면 스크립트.
 - 수정 후 커밋 전에 반드시 `tools/release.sh` 를 실행해 `index.html`·`sw.js`·`version.json` 의 버전과 화면 파일의 `shared/*.js?v=` 를 같은 값으로 올린다. 버전이 바뀌어야 아이 태블릿 앱이 새 버전을 받는다.
 - 저장 데이터(localStorage `lulu-progress`, IndexedDB `lulu`)의 형식은 하위 호환을 유지한다. 기존 키를 지우거나 의미를 바꾸지 않는다.
 - 화면 문구는 한국어(아이용은 쉬운 말), 영어 콘텐츠는 초등 2학년 수준.

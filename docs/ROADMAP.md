@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 0 ✅ | 공용 파일 분리 (1번 세션 시작 때 함께) | 아래 "0단계" | `shared/content.js`, `shared/chars.js`, `shared/voice.js`, `shared/state.js` |
 | 1 ✅ | 루루 포토 스튜디오 1차: 사진 꾸미기 + 내 영어 그림책 | `docs/PHOTO.md` 1~2장 | `photo.html`, `shared/photodb.js` |
-| 2 | 루루의 무한 계단 + 게임 티켓 | `docs/GAME.md` | `game.html` |
+| 2 ✅ | 루루의 무한 계단 + 게임 티켓 | `docs/GAME.md` | `game.html` |
 | 3 | 포토 스튜디오 2차: 사진 미션, 오늘의 한 장 | `docs/PHOTO.md` 3~4장 | `photo.html` 확장 |
 
 ## 0단계: 공용 파일 분리
@@ -29,6 +29,12 @@
 - 별: 화면별 별은 `state` 새 키로 세고 `index.html` 의 `total()` 에 더한다(사진 별은 `photoStars()`). 목소리 별은 `addVoiceRaw(n)`.
 - 새 문장 음성은 `tools/audio/extract.js` 에 추가(데이터는 `shared/content.js`) → `gen.py` 로 없는 것만 생성.
 - Playwright 확인은 `https://` 가짜 주소로 파일을 돌려주는 방식이 편하다(마이크는 보안 출처에서만 열림).
+
+## 2단계에서 정해진 것 (다음 세션 참고)
+- 배경 음악 엔진은 `shared/music.js` 로 옮겼다(`index.html`·`game.html`). 곡은 `SONGS`(home·sing·game), `musSong(이름)` 으로 바꾼다.
+- 게임 데이터는 `state.game`(`cleanGame`·`merge`·`code()` 반영). 티켓은 `gameInfo()` 로 계산(저장 안 함). 설정 `settings.maxPlays` 는 0/3/6/9/99(무제한).
+- 의상은 `shared/content.js` 의 `OUTFIT`, 그림은 `shared/chars.js` 의 `wearSvg`. `chr('me'|'lulu')` 가 장착 의상을 자동으로 함께 그린다(방·포토·게임 공통).
+- 보스 계단 의상 조각 3개 → 아직 없는 가장 싼 의상 1개(`state.game.pieces`).
 
 ## 공통 규칙 (세 작업 모두)
 

@@ -27,7 +27,26 @@ function clean(o){const out={days:{}};if(o&&o.days&&typeof o.days==='object'){fo
   if(Number.isInteger(P.books)&&P.books>=0&&P.books<100000)p.books=P.books;
   if(P.voiced&&typeof P.voiced==='object'){p.voiced={};for(const k of Object.keys(P.voiced))if(/^[a-z0-9]{1,24}_\d{1,2}$/.test(k)&&P.voiced[k]===true)p.voiced[k]=true}
   out.photo=p}
+ if(o&&o.game&&typeof o.game==='object')out.game=cleanGame(o.game);
  return out}
+/* 무한 계단 게임 기록(docs/GAME.md 6장). 티켓 수는 저장하지 않고 그날 미션·플레이 수로 계산 */
+const SHOPIDS=new Set(OUTFIT.map(o=>o[0]).concat(STKPACK.map(p=>p[0])));
+const MAXPLAYS=[0,3,6,9,99]; // 99 = 무제한
+function cleanGame(G){G=G||{};const g={};const n=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;
+ g.coins=n(G.coins,1e7)?G.coins:0;g.best=n(G.best,1e6)?G.best:0;g.pieces=n(G.pieces,2)?G.pieces:0;
+ const dm=(o,max)=>{const r={};if(o&&typeof o==='object')for(const k of Object.keys(o))if(/^\d{4}-\d\d-\d\d$/.test(k)&&n(o[k],max))r[k]=o[k];return r};
+ g.plays=dm(G.plays,999);g.bestBy=dm(G.bestBy,1e6);
+ g.miss={};if(G.miss&&typeof G.miss==='object')for(const k of Object.keys(G.miss))if(has(WD,k)&&Number.isInteger(G.miss[k])&&G.miss[k]>0)g.miss[k]=Math.min(30,G.miss[k]);
+ g.owned=Array.isArray(G.owned)?[...new Set(G.owned.filter(x=>typeof x==='string'&&SHOPIDS.has(x)))]:[];
+ g.equip={me:{},lulu:{}};if(G.equip&&typeof G.equip==='object')for(const w of ['me','lulu']){const e=G.equip[w];if(e&&typeof e==='object')for(const sl of ['head','eyes','back']){const o=OUTFIT.find(x=>x[0]===e[sl]);if(o&&o[1]===sl)g.equip[w][sl]=o[0]}}
+ const S=(G.settings&&typeof G.settings==='object')?G.settings:{};g.settings={maxPlays:MAXPLAYS.includes(S.maxPlays)?S.maxPlays:9,tickets:S.tickets!==false};
+ return g}
+function gameState(){return state.game||(state.game=cleanGame({}))}
+/* 오늘 게임 티켓: 미션 3개 → 1장, 7개 모두 → 1장 더, 오늘의 한마디 확인 → 1장 더. 1장 = 3판. 부모님 설정 최대 판 수로 제한 */
+function gameInfo(){const g=state.game||cleanGame({}),S=g.settings;const done=(state.days[TODAY]||[]).length,fam=!!(state.fam&&state.fam[TODAY]);
+ const tickets=(done>=3?1:0)+(done>=MISSIONS.length?1:0)+(fam?1:0);const played=g.plays[TODAY]||0;
+ const max=S.maxPlays===99?Infinity:S.maxPlays;const allowed=Math.min(S.tickets?tickets*3:Infinity,max);
+ return {tickets,done,fam,played,allowed,max,ticketsOn:S.tickets,left:TEST?Infinity:Math.max(0,allowed-played)}}
 function merge(o){const r=clean(o);for(const k of Object.keys(r.days)){state.days[k]=[...new Set([...(state.days[k]||[]),...r.days[k]])]}
  if(r.start&&(!state.start||r.start<state.start))state.start=r.start;
 
@@ -36,6 +55,9 @@ function merge(o){const r=clean(o);for(const k of Object.keys(r.days)){state.day
  if(r.lulu&&!state.lulu)state.lulu=r.lulu;if(r.mepos&&!state.mepos)state.mepos=r.mepos;if(r.me&&!state.me)state.me=r.me;
  if(r.room)state.room=Object.assign({},r.room,state.room||{});if(r.wall&&!state.wall)state.wall=r.wall;if(r.floor&&!state.floor)state.floor=r.floor;
  if(r.photo){const P=state.photo=state.photo||{};if(r.photo.firstByDay)P.firstByDay=Object.assign({},P.firstByDay||{},r.photo.firstByDay);if(r.photo.voiced)P.voiced=Object.assign({},P.voiced||{},r.photo.voiced);if(r.photo.books!=null)P.books=Math.max(P.books||0,r.photo.books)}
+ if(r.game){const had=!!state.game,g=gameState(),q=r.game;g.coins=Math.max(g.coins,q.coins);g.best=Math.max(g.best,q.best);g.pieces=Math.max(g.pieces,q.pieces);
+  for(const f of ['plays','bestBy','miss'])for(const k of Object.keys(q[f]))g[f][k]=Math.max(g[f][k]||0,q[f][k]);
+  g.owned=[...new Set(g.owned.concat(q.owned))];for(const w of ['me','lulu'])if(!Object.keys(g.equip[w]).length)g.equip[w]=q.equip[w];if(!had)g.settings=q.settings}
  return Object.keys(r.days).length}
 let idbP=null;
 function idb(){return idbP||(idbP=new Promise(res=>{try{const r=indexedDB.open('lulu',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}}))}
@@ -52,7 +74,7 @@ function addVoiceRaw(n){state.voice=state.voice||{};state.voice[TODAY]=(state.vo
 function dayNum(k){return Math.round((Date.parse(k)-Date.parse(state.start))/864e5)}
 function save(){if(TEST)return;const j=JSON.stringify(state);try{localStorage.setItem('lulu-progress',j)}catch(e){}idbSet(JSON.parse(j));
  if(!ref)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{Promise.resolve(ref.set(state)).catch(()=>{})},600)}
-const code=()=>'LULU1.'+btoa(JSON.stringify({days:state.days,start:state.start,room:state.room,wall:state.wall,floor:state.floor,voice:state.voice,fam:state.fam,me:state.me,photo:state.photo}));
+const code=()=>'LULU1.'+btoa(JSON.stringify({days:state.days,start:state.start,room:state.room,wall:state.wall,floor:state.floor,voice:state.voice,fam:state.fam,me:state.me,photo:state.photo,game:state.game}));
 /* 이중 저장(IndexedDB) 에서 되살리기: 화면은 stateReady.then(바뀜=>…) 으로 다시 그림 */
 const stateReady=(async()=>{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
  const v=await idbGet();let ch=false;if(v){merge(v);ch=true}save();return ch})();
