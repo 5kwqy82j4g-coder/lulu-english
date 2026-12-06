@@ -443,3 +443,39 @@ function learned(w){return [...new Set(LS.slice(0,w.i+1).flatMap(x=>x[3]))]}
 const icon=(w,cls='')=>ICON[w]?`<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true">${ICON[w]}</svg>`:`<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true"><text x="50" y="56" font-size="64" text-anchor="middle" dominant-baseline="middle">${WD[w]?WD[w][1]:''}</text></svg>`;
 const SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- 포토 스튜디오 (photo.html) ---------- */
+/* 오늘까지(레슨 i까지) 배운 단어 전체: 소리 단어 + 주제 단어 */
+function wordsUpTo(i){const s=new Set();for(let j=0;j<=Math.min(i,LS.length-1);j++)mkLesson(j).words.forEach(w=>s.add(w));return [...s]}
+/* 받침 있으면 a, 없으면 b (한국어 자막 조사) */
+function josa(w,a,b){const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b}
+/* 그림책 문장 틀. slots: [영어, 한국어] 또는 단어 목록(w), last: 마지막 장 고정 */
+const BOOKT=[
+ {id:'me',t:'This is me.',ko:'이게 나예요.'},
+ {id:'feel',t:"I'm ___.",ko:'나는 ___.',slots:[['happy','행복해요'],['sad','슬퍼요'],['sleepy','졸려요'],['silly','장난꾸러기예요'],['scared','무서워요'],['angry','화났어요']]},
+ {id:'like',t:'I like ___.',ko:'나는 ___ 좋아해요.',slots:[['cats','고양이를'],['dogs','강아지를'],['fish','물고기를'],['pizza','피자를'],['ice cream','아이스크림을'],['apples','사과를'],['bananas','바나나를'],['cookies','쿠키를'],['cake','케이크를'],['books','책을'],['music','음악을'],['flowers','꽃을']]},
+ {id:'can',t:'I can ___!',ko:'나는 ___ 수 있어요!',slots:[['dance','춤출'],['sing','노래할'],['jump','점프할'],['swim','수영할'],['run','달릴'],['read','책 읽을'],['draw','그림 그릴']]},
+ {id:'my',t:'This is my ___.',ko:'이건 내 ___',w:'family mom dad grandma grandpa baby bag hat cap map book dog cat fish bed pen cup sock shoe coat dress ball bike kite robot puzzle piano guitar phone camera umbrella chair'.split(' ')},
+ {id:'look',t:'Look! A ___!',ko:'봐! ___!',w:'cat hat map bag van bat rat ant pig fish dog fox frog box sock hen egg bed bus bug duck cup sun ship shell sheep chick star snake tree crab cake bike kite bone rose moon book bee car bird owl spider mouse ladybug snail butterfly apple banana cookie ball robot flower whale cow horse rabbit turtle tiger lion monkey penguin dolphin octopus rainbow rocket unicorn dragon'.split(' ')},
+ {id:'end',t:'The end. Bye-bye!',ko:'끝. 안녕!',last:true}];
+const BOOKTITLE=[['My Book','나의 책'],['My Happy Book','나의 행복한 책'],['My Fun Book','나의 신나는 책'],['My Photo Book','나의 사진 책'],['My Best Day','나의 최고의 날']];
+/* 빈칸에 들어갈 수 있는 단어(배운 단어로 거르기, 사물·명사 목록) */
+function bookSlots(tp,known){if(tp.slots)return tp.slots.map(s=>s[0]);if(tp.w)return tp.w.filter(w=>WD[w]&&(!known||known.has(w)));return []}
+/* 문장 만들기: {t: 영어, ko: 한국어} */
+function bookLine(id,slot){const tp=BOOKT.find(b=>b.id===id);if(!tp)return null;if(!tp.t.includes('___'))return {t:tp.t,ko:tp.ko};
+ let t=tp.t,ko;if(tp.slots){const s=tp.slots.find(x=>x[0]===slot);if(!s)return null;ko=tp.ko.replace('___',s[1])}
+ else{if(!WD[slot])return null;const k=WD[slot][2].replace(/\(.*\)/,'').trim();ko=tp.id==='my'?tp.ko.replace('___',k+josa(k,'이에요.','예요.')):tp.ko.replace('___',k+josa(k,'이다','다'))}
+ if(tp.id==='look'&&/^[aeiou]/.test(slot)&&!/^(u[nfs])/.test(slot))t=t.replace('A ___','An ___');
+ return {t:t.replace('___',slot),ko}}
+/* 말풍선 스티커: 레슨 말하기 문장(짧은 것) + 아래 사진용 문장 [누가, 영어, 한국어] */
+const PHOTOSAY=[['lulu','Hello!','안녕!'],['lulu','Cheese!','치즈!'],['lulu','I love you!','사랑해!'],['lulu','So cute!','너무 귀여워!'],['lulu','Wow!','우와!'],['lulu','Yummy!','맛있다!'],['lulu','Best friends!','단짝 친구!'],['lulu','Good morning!','좋은 아침!'],['lulu','Good night!','잘 자!'],['lulu','Happy birthday!','생일 축하해!'],['lulu','I did it!','해냈다!'],['lulu',"Let's play!",'같이 놀자!']];
+function bubblesUpTo(i){const out=PHOTOSAY.slice();const seen=new Set(out.map(x=>x[1]));
+ for(let j=0;j<=Math.min(i,LS.length-1);j++)for(const sp of mkLesson(j).speak){if(seen.has(sp[1])||sp[1].split(/\s+/).length>5||sp[0]==='all')continue;seen.add(sp[1]);out.push([sp[0],sp[1],sp[2]])}
+ return out}
+/* 꾸미기 스티커 이름(루루가 읽음)과 액자 */
+const DECO=[['ears','Bunny ears!','루루 귀 머리띠'],['glasses','Pink glasses!','분홍 안경'],['crown','A crown!','왕관'],['catears','Cat ears!','핍 고양이 귀'],['blush','Rosy cheeks!','볼터치'],['sparkle','Sparkle, sparkle!','반짝이'],['heart','A heart!','하트'],['bow','A pink bow!','분홍 리본']];
+const FRAMES=[['hearts','Hearts!','하트 액자'],['stars','Stars!','별 액자'],['rainbow','Rainbow!','무지개 액자'],['flowers','Flowers!','꽃 액자'],['dots','Polka dots!','물방울 액자'],['gold','Gold!','금빛 액자']];
+/* 특별 스티커팩: 게임 상점(state.game.owned)에서 사면 열림 — 단어 스티커 묶음 */
+const STKPACK=[['stk_sea','바다 친구들','whale dolphin octopus crab shark shell'],['stk_space','우주','rocket planet alien ufo moon star'],['stk_party','파티','cake cupcake candy ribbon party balloon'],['stk_magic','마법','unicorn dragon fairy wizard crown rainbow']].map(p=>[p[0],p[1],p[2].split(' ').filter(w=>WD[w])]);
+/* 포토 스튜디오에서 루루가 하는 말 */
+const PHOTOLINES=[["Let's take a picture!",'사진 찍자!'],['Great picture!','멋진 사진이야!'],["Let's make a book!",'책을 만들자!'],['Read with me!','같이 읽자!'],['Your turn! Read it!','네 차례! 읽어 봐!'],['Wow! Great reading!','우와! 정말 잘 읽었어!'],['Pick a picture!','사진을 골라 봐!']];

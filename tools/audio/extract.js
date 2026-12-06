@@ -19,6 +19,10 @@ for(const A of ACTS){add('me',"I'm "+A[2]+'!');add('bobo','She is '+A[2]+'.')}
 const walkMe=o=>{if(!o||typeof o!=='object')return;if(Array.isArray(o.l))o.l.forEach(t=>add('me',t));if(o.n)add('bobo',o.n.replace(/^Lulu /,'She '));for(const v of Object.values(o))if(v&&typeof v==='object'&&!Array.isArray(v))walkMe(v)};Object.values(ITACT).forEach(walkMe);
 Object.values(BODYME).forEach(b=>{add('me',b[0]);add('me',b[1])});TOG.forEach(t=>t[3].forEach(l=>add(l[0],l[1])));
 ['pink','purple','blue','red','white','yellow'].forEach(c=>add('me',c+'!'));add('me','I like my hair!');
+/* 포토 스튜디오: 그림책 문장 전체 조합, 제목, 말풍선, 꾸미기·액자 이름, 루루 안내 */
+for(const tp of BOOKT){const sl=bookSlots(tp);if(!sl.length)add('lulu',bookLine(tp.id).t);else sl.forEach(x=>add('lulu',bookLine(tp.id,x).t))}
+BOOKTITLE.forEach(t=>add('lulu',t[0]));bubblesUpTo(LS.length-1).forEach(b=>add(b[0],b[1]));
+DECO.concat(FRAMES).forEach(d=>add('lulu',d[1]));PHOTOLINES.forEach(l=>add('lulu',l[0]));
 return L;`)();
 const seen=new Set();const uniq=out.filter(([w,t])=>{const k=w+'|'+t;if(seen.has(k))return false;seen.add(k);return true});
 fs.writeFileSync(process.argv[3],JSON.stringify(uniq));console.log('lines',uniq.length,'by',['lulu','bobo','pip'].map(w=>w+':'+uniq.filter(x=>x[0]===w).length).join(' '));

@@ -4,8 +4,8 @@
 
 | 순서 | 작업 | 설계서 | 결과물 |
 |---|---|---|---|
-| 0 | 공용 파일 분리 (1번 세션 시작 때 함께) | 아래 "0단계" | `shared/content.js`, `shared/voice.js`, `shared/state.js` |
-| 1 | 루루 포토 스튜디오 1차: 사진 꾸미기 + 내 영어 그림책 | `docs/PHOTO.md` 1~2장 | `photo.html` |
+| 0 ✅ | 공용 파일 분리 (1번 세션 시작 때 함께) | 아래 "0단계" | `shared/content.js`, `shared/chars.js`, `shared/voice.js`, `shared/state.js` |
+| 1 ✅ | 루루 포토 스튜디오 1차: 사진 꾸미기 + 내 영어 그림책 | `docs/PHOTO.md` 1~2장 | `photo.html`, `shared/photodb.js` |
 | 2 | 루루의 무한 계단 + 게임 티켓 | `docs/GAME.md` | `game.html` |
 | 3 | 포토 스튜디오 2차: 사진 미션, 오늘의 한 장 | `docs/PHOTO.md` 3~4장 | `photo.html` 확장 |
 
@@ -21,6 +21,14 @@
 - 분리 후 `index.html` 의 기존 기능이 그대로 동작하는지 브라우저로 확인한다(레슨 7개 활동, 루루의 방, 부모님 메뉴, 체험 모드, 백업/복원).
 - `tools/audio/extract.js` 가 문장을 `index.html` 에서 뽑으므로, 분리 후 `shared/*.js` 도 읽도록 고친다.
 - `CLAUDE.md` 의 "앱은 index.html 하나" 규칙을 "공용은 shared/, 화면은 index.html·photo.html·game.html" 로 바꾼다.
+
+## 0·1단계에서 정해진 것 (다음 세션 참고)
+- 화면 스크립트는 `{ … }` 블록 안에 두고, 공용 값은 shared 의 전역(`state`, `save`, `say`, `hush`, `chime`, `TEST`, `TODAY`, `KID` 등)을 쓴다.
+- 배경 음악이 있는 화면은 `duckHook=on=>…` 로 말할 때 음악을 줄인다(`shared/voice.js`).
+- IndexedDB 되살리기는 `stateReady.then(바뀜=>…)` 로 받아 화면을 다시 그린다.
+- 별: 화면별 별은 `state` 새 키로 세고 `index.html` 의 `total()` 에 더한다(사진 별은 `photoStars()`). 목소리 별은 `addVoiceRaw(n)`.
+- 새 문장 음성은 `tools/audio/extract.js` 에 추가(데이터는 `shared/content.js`) → `gen.py` 로 없는 것만 생성.
+- Playwright 확인은 `https://` 가짜 주소로 파일을 돌려주는 방식이 편하다(마이크는 보안 출처에서만 열림).
 
 ## 공통 규칙 (세 작업 모두)
 
