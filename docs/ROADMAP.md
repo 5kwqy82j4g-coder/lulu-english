@@ -1,0 +1,34 @@
+# 다음 작업 순서
+
+새 세션에서 하나씩 진행한다. 각 세션은 이 파일과 해당 설계서, `CLAUDE.md` 를 먼저 읽는다.
+
+| 순서 | 작업 | 설계서 | 결과물 |
+|---|---|---|---|
+| 0 | 공용 파일 분리 (1번 세션 시작 때 함께) | 아래 "0단계" | `shared/content.js`, `shared/voice.js`, `shared/state.js` |
+| 1 | 루루 포토 스튜디오 1차: 사진 꾸미기 + 내 영어 그림책 | `docs/PHOTO.md` 1~2장 | `photo.html` |
+| 2 | 루루의 무한 계단 + 게임 티켓 | `docs/GAME.md` | `game.html` |
+| 3 | 포토 스튜디오 2차: 사진 미션, 오늘의 한 장 | `docs/PHOTO.md` 3~4장 | `photo.html` 확장 |
+
+## 0단계: 공용 파일 분리
+
+지금은 앱 전체가 `index.html` 한 파일에 있다. 게임과 포토 스튜디오가 같은 단어·캐릭터·음성·기록을 쓰도록, 첫 세션 시작 때 공용 부분을 파일로 나눈다.
+
+- `shared/content.js`: `WD`(단어: [끝소리, 그림, 뜻]), `LS`(40개 레슨), `PK`(주제 단어 팩), `mkLesson`, `mkReview`, `lessonForDay`, `learned`, `ICON`(그린 단어 그림 16개), `icon()`, `ROOM`, `IT`, `ITSAY`, `ACTS`, `TOG` 등 데이터와 순수 함수
+- `shared/chars.js`: `face`, `chr`(루루·보보·핍), `girl`(나), `meLook`, `MEGL`·`MEOUT`·`MEHAIR`
+- `shared/voice.js`: 녹음 음성 재생(`CLIPS`, `playClip`, `say`, `sayMany`, `hush`, `quiet`, 기기 음성 대체 `web`), 효과음 `chime`, 오디오 컨텍스트 `ac`
+- `shared/state.js`: `lulu-progress` 읽기/쓰기, `clean`, `merge`, `save`(localStorage + IndexedDB `lulu` 이중 저장), 체험 모드(`sessionStorage lulu-test`)면 저장 안 함, `KID`(아이 이름, `lulu-name`)
+- 각 파일은 `<script src="shared/…js"></script>` 로 불러온다(모듈 아님, 전역 함수 유지 — 기존 코드와 호환).
+- 분리 후 `index.html` 의 기존 기능이 그대로 동작하는지 브라우저로 확인한다(레슨 7개 활동, 루루의 방, 부모님 메뉴, 체험 모드, 백업/복원).
+- `tools/audio/extract.js` 가 문장을 `index.html` 에서 뽑으므로, 분리 후 `shared/*.js` 도 읽도록 고친다.
+- `CLAUDE.md` 의 "앱은 index.html 하나" 규칙을 "공용은 shared/, 화면은 index.html·photo.html·game.html" 로 바꾼다.
+
+## 공통 규칙 (세 작업 모두)
+
+- 기록 형식은 하위 호환: 새 데이터는 `state` 에 새 키로만 추가하고 `clean`(검증)·`merge`(합치기)·백업 코드(`code()`)에 반영한다.
+- 아이 이름은 코드·음성에 넣지 않는다(공개 저장소). 화면 표시는 `KID` 로.
+- 영어 음성은 `tools/audio/README.md` 대로 Kokoro 로 미리 만든다. 캐릭터 목소리: 루루 af_heart×1.12, 보보 am_puck, 핍 af_kore×1.22, 나 af_bella×1.16. 아이용으로 천천히.
+- 한국어는 자막(소리 없음).
+- 메인 화면(`index.html`)에 새 화면으로 가는 큰 버튼을 추가한다. 화면 간 이동은 일반 링크(같은 출처라 기록 공유).
+- 커밋 전 `tools/release.sh`. 서비스 워커는 쓰지 않는다.
+- 부모님 체험 모드(`sessionStorage lulu-test`)에서는 모든 기능이 열리고 저장하지 않는다. 새 화면도 이를 따른다.
+- 확인은 Playwright(크롬)로 태블릿 크기(820×1180)와 휴대폰 크기(390×844) 둘 다.
