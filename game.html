@@ -54,6 +54,12 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--pink);outline-offse
 .recs div{background:var(--card);border-radius:18px;padding:10px;text-align:center;box-shadow:0 3px 0 var(--line)}
 .recs b{display:block;font-size:28px;font-weight:400;line-height:1.1}
 .recs span{font-size:14px;color:var(--soft)}
+.top5{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.top5 li{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:16px;padding:6px 14px}
+.top5 li.first{background:var(--sunL)}
+.top5 .md{width:34px;text-align:center;font-size:24px;color:var(--soft)}
+.top5 b{font-size:28px;font-weight:400;line-height:1.1}
+.top5 small{margin-left:auto;color:var(--soft);font-size:15px}
 .hint{color:var(--soft);font-size:15px;text-align:center;margin:10px 0 0}
 .mlist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
 .mlist span{background:var(--bg2);border-radius:999px;padding:4px 12px;font-size:15px}
@@ -159,6 +165,7 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--pink);outline-offse
  <div class="bubble"><span class="en">Let's climb!</span><small>계단을 오르면서 영어 문제를 풀어요!</small></div></section>
 <section class="card" id="tixCard"></section>
 <div class="recs" id="recs"></div>
+<section class="card" id="topCard"></section>
 <div class="row" style="margin-top:16px"><button class="btn big" id="goPlay">게임 시작!</button><button class="btn sun" id="goShop" style="min-height:76px;font-size:22px">🛍️ 상점 · 옷 입기</button></div>
 <section class="card"><h2 style="margin:0 0 6px">하는 법</h2>
  <p style="margin:4px 0">🩷 <b style="font-weight:400">오르기</b>: 보고 있는 쪽으로 한 칸 · 💙 <b style="font-weight:400">방향 바꾸기</b>: 반대쪽으로 한 칸</p>
@@ -197,11 +204,11 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--pink);outline-offse
 <button id="mus" aria-label="배경 음악 켜기/끄기"></button>
 <div id="toast" role="status"></div>
 
-<script src="shared/content.js?v=20261207-231118"></script>
-<script src="shared/chars.js?v=20261207-231118"></script>
-<script src="shared/voice.js?v=20261207-231118"></script>
-<script src="shared/music.js?v=20261207-231118"></script>
-<script src="shared/state.js?v=20261207-231118"></script>
+<script src="shared/content.js?v=20261207-233200"></script>
+<script src="shared/chars.js?v=20261207-233200"></script>
+<script src="shared/voice.js?v=20261207-233200"></script>
+<script src="shared/music.js?v=20261207-233200"></script>
+<script src="shared/state.js?v=20261207-233200"></script>
 <script>
 {
 document.title='루루의 무한 계단';
@@ -233,6 +240,8 @@ const pic=w=>icon(w,'');
 function heroSvg(){return `<g transform="translate(-60 0)">${chr('me','happy')}</g><g transform="translate(70 0) scale(.85)">${chr('lulu','happy')}</g>`}
 function renderHome(){const g=G(),I=gameInfo();$('hCoins').textContent=g.coins;$('heroSvg').innerHTML=heroSvg();
  const best=g.best,tb=g.bestBy[TODAY]||0,week=weekPlays();
+ const md=['🥇','🥈','🥉','4','5'];
+ $('topCard').innerHTML=`<h2 style="margin:0 0 6px">🏆 내 기록 Top 5</h2>`+(g.top.length?`<ol class="top5">${g.top.map((t,i)=>`<li${i===0?' class="first"':''}><span class="md">${md[i]}</span><b class="en">${t[0]}</b><span>계단</span><small>${+t[1].slice(5,7)}월 ${+t[1].slice(8)}일${t[1]===TODAY?' · 오늘':''}</small></li>`).join('')}</ol>`:`<p class="hint" style="margin:0">아직 기록이 없어요. 첫 기록을 만들어 봐요!</p>`);
  $('recs').innerHTML=`<div><b class="en">${best}</b><span>최고 기록(계단)</span></div><div><b class="en">${tb}</b><span>오늘 최고</span></div><div><b class="en">${I.played}</b><span>오늘 한 판</span></div>`;
  const tk=(on,ic,t)=>`<div class="tk${on?' on':''}"><b>${on?'🎟️':ic}</b>${t}</div>`;
  let h='';
@@ -312,7 +321,7 @@ function startGame(){const I=gameInfo();if(!(I.left>0)){renderHome();return}
  hush();setPool();
  if(!TEST){const g=G();g.plays[TODAY]=(g.plays[TODAY]||0)+1;save()}
  run={steps:[{x:0,dx:1,coin:false}],nextFork:15+(Math.random()*6|0),cur:0,dir:1,time:1,hearts:3,shield:false,slowT:0,dbl:0,
-  usedCont:false,state:'run',grace:true,queue:[],words:new Set(),earned:0,
+  usedCont:false,id:Date.now(),state:'run',grace:true,queue:[],words:new Set(),earned:0,
   pos:{x:0,y:0},from:{x:0,y:0},hopT:1,fallT:0,cam:{x:0,y:0},anchor:.6,stage:0,stageT:1,prevStage:0,warnAt:0,lastT:0,t0:performance.now(),bestAtStart:G().best};
  for(let i=1;i<40;i++)genStep(i);
  $('home').hidden=true;$('shopV').hidden=true;$('play').hidden=false;$('q').hidden=true;$('play').classList.remove('qon');$('lay').hidden=true;$('ctrl').hidden=false;
@@ -336,7 +345,10 @@ function step(a){const R=run;const nd=a==='turn'?-R.dir:a==='up'?R.dir:a.abs;R.g
  if(nx.x-cur.x===nd){R.from={x:R.pos.x,y:R.pos.y};R.cur++;R.hopT=0;R.time=Math.min(1,R.time+.09);sStep(R.cur);genStep(R.cur+40);if(R.dbl>0)R.dbl--;land(nx);return true}
  if(R.shield){R.shield=false;sShield();talk('Watch out!','방패가 지켜 줬어요!',true);hud();return false}
  fall('wrong');return false}
-function land(st){const R=run;hud();
+/* 이번 판 기록을 바로 반영(게임 중에 앱을 닫아도 남게): 최고 기록·오늘 최고·Top 5 */
+function commitRun(){const R=run;if(!R||!R.cur||TEST)return;const g=G(),s=R.cur;g.best=Math.max(g.best,s);g.bestBy[TODAY]=Math.max(g.bestBy[TODAY]||0,s);
+ const t=g.top.filter(x=>x[2]!==R.id);t.push([s,TODAY,R.id]);g.top=t.sort((a,b)=>b[0]-a[0]||b[2]-a[2]).slice(0,5)}
+function land(st){const R=run;hud();if(R.cur%10===0){commitRun();save()}
  if(st.coin){st.coin=false;addCoins(R.dbl>0?2:1);sCoin()}
  const sg=stageOf(R.cur);if(sg!==R.stage){R.prevStage=R.stage;R.stage=sg;R.stageT=0;talk('Level up!',`${BG[sg].n}에 왔어요!`)}
  if(R.cur>R.bestAtStart&&R.bestAtStart>0&&!R.recordSaid){R.recordSaid=true;talk('New record!','새 기록!')}
@@ -352,7 +364,8 @@ function pause(){if(!run||run.state==='over')return;const was=run.state;if(was==
  lay(`<h3>잠깐 멈춤</h3><p>${run.cur}계단까지 올랐어요</p><div class="row"><button class="btn big" id="resB">계속하기</button><button class="btn alt" id="quitB">그만하기</button></div>`);
  $('resB').onclick=()=>{$('lay').hidden=true;run.state=run.paused;run.grace=run.state==='run';last=performance.now()};$('quitB').onclick=()=>{$('lay').hidden=true;endGame()}}
 $('pauseB').addEventListener('click',pause);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(run&&!$('play').hidden)pause();quiet()}});
+addEventListener('pagehide',()=>{commitRun();save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){commitRun();save();if(run&&!$('play').hidden)pause();quiet()}});
 function lay(h){$('lay').innerHTML=`<div class="pc">${h}</div>`;$('lay').hidden=false}
 
 /* ---------- 매 프레임 ---------- */
@@ -389,6 +402,11 @@ function drawStep(i,st,T){const [sx,sy]=scr(st.x,i);const s=stageOf(i),C=BG[s].s
  if(st.fork&&!st.forkDone){cx.fillStyle='#8a5a2b';cx.fillRect(sx+w/2-U*.16,sy-U*.62,U*.07,U*.62);cx.fillStyle='#ffc23a';rr(sx+w/2-U*.42,sy-U*.82,U*.56,U*.32,6);cx.fill();cx.fillStyle='#1f2a5a';cx.font=`bold ${U*.26}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('?',sx+w/2-U*.14,sy-U*.66)}
  if(st.coin){const b=Math.sin(T*4+i)*3;cx.fillStyle='#ffc23a';cx.strokeStyle='#d99500';cx.lineWidth=2;cx.beginPath();cx.ellipse(sx,sy-U*.32+b,U*.16,U*.18,0,0,7);cx.fill();cx.stroke();cx.fillStyle='#fff3b0';cx.beginPath();cx.ellipse(sx-U*.05,sy-U*.36+b,U*.04,U*.06,0,0,7);cx.fill()}
  if(st.box){const b=Math.sin(T*3+i)*2,bw=U*.48;cx.fillStyle='#b48cff';rr(sx-bw/2,sy-bw-2+b,bw,bw,6);cx.fill();cx.fillStyle='#ffc23a';cx.fillRect(sx-U*.05,sy-bw-2+b,U*.1,bw);cx.fillRect(sx-bw/2,sy-bw*.62+b,bw,U*.08);cx.fillStyle='#fff';cx.font=`bold ${U*.26}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('?',sx+bw*.28,sy-bw*.75+b)}}
+/* 최고 기록 계단에 깃발: 목표가 보이게 */
+function drawBest(T){const R=run,b=R.bestAtStart;if(!(b>0)||b<R.cur-12)return;const st=R.steps[b];if(!st||(R.fork&&b>R.cur))return;const [sx,sy]=scr(st.x,b);if(sy<-U||sy>H+U)return;
+ const x=sx-U*.42,top=sy-U*1.15,wv=Math.sin(T*4)*U*.04,done=R.cur>=b;cx.fillStyle='#8a5a2b';cx.fillRect(x-2,top,4,U*1.15);
+ cx.fillStyle=done?'#3cc9a0':'#ff4f7b';cx.beginPath();cx.moveTo(x+2,top);cx.quadraticCurveTo(x+U*.4,top+U*.08+wv,x+U*.78,top+U*.04);cx.lineTo(x+U*.78,top+U*.4);cx.quadraticCurveTo(x+U*.4,top+U*.44+wv,x+2,top+U*.36);cx.fill();
+ cx.fillStyle='#fff';cx.font=`${Math.round(U*.19)}px Jua,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(done?'통과!':'최고 '+b,x+U*.4,top+U*.21)}
 function drawFork(T){const R=run,f=R.fork;if(!f)return;const st=R.steps[R.cur];const [sx,sy]=scr(st.x,R.cur);const N=f.n;
  for(let j=0;j<N;j++){const ox=(j-(N-1)/2)*1.45;for(let k=1;k<=2;k++){const x=sx+ox*U*k/2,y=sy-SH*k*1.1;cx.globalAlpha=f.pick===undefined||f.pick===j||f.ans===j?1:.35;cx.fillStyle=FC[j];rr(x-U*.36,y,U*.72,SH*.34,6);cx.fill()}
   const x=sx+ox*U,y=sy-SH*2.2;cx.fillStyle='#8a5a2b';cx.fillRect(x-2,y-U*.9,4,U*.9);cx.fillStyle=FC[j];cx.beginPath();cx.moveTo(x+2,y-U*.9);cx.lineTo(x+U*.55,y-U*.72);cx.lineTo(x+2,y-U*.54);cx.fill();cx.fillStyle='#fff';cx.font=`${U*.22}px sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(FS[j],x+U*.2,y-U*.72);cx.globalAlpha=1}}
@@ -397,7 +415,7 @@ function draw(T){const R=run;cx.setTransform(DPR,0,0,DPR,0,0);
  if(R.stageT<1){bgLayer(R.prevStage,1,T);bgLayer(R.stage,R.stageT,T)}else bgLayer(R.stage,1,T);
  const i0=Math.max(0,Math.floor(R.cam.y-(H*.45)/SH)-1),i1=Math.ceil(R.cam.y+(H*.62)/SH)+1;
  for(let i=i1;i>=i0;i--){genStep(i);if(R.fork&&i>R.cur)continue;drawStep(i,R.steps[i],T)}
- drawFork(T);
+ drawFork(T);drawBest(T);
  /* 루루: 옆에서 둥실둥실 따라오며 응원 */
  const [lx,ly]=scr(R.cam.x-R.dir*1.5,R.cam.y+.6);sprite('lulu',lx,ly+Math.sin(T*3)*6,R.dir<0,0,.95);
  /* 나 */
@@ -484,12 +502,13 @@ function qBoss(){const R=run;const lv=lessonLv();const lines=lv>=2?bossLines(cur
 function rankOf(s){let p=58-Math.floor(s/3);p+=(seedN(TODAY+s)%5)-2;return Math.max(1,Math.min(60,p))}
 function seedN(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
 function endGame(){const R=run;if(!R||R.state==='over')return;R.state='over';hush();mStop();
- const g=G(),s=R.cur;const rec=s>g.best&&s>0;g.best=Math.max(g.best,s);g.bestBy[TODAY]=Math.max(g.bestBy[TODAY]||0,s);save();
+ const g=G(),s=R.cur;const rec=s>R.bestAtStart&&s>0;commitRun();if(TEST){g.best=Math.max(g.best,s);g.bestBy[TODAY]=Math.max(g.bestBy[TODAY]||0,s)}save();
+ const rank=g.top.findIndex(x=>x[2]===R.id);
  const I=gameInfo();const ws=[...R.words];
  lay(`${rec?'<h3 class="en" style="color:var(--pink)">New record!</h3>':'<h3>잘했어요!</h3>'}<div class="bigN en">${s}</div><p>계단을 올랐어요 · 코인 +${R.earned}</p>
   <p>${s>=10?`루루 친구들 중 <b style="color:var(--ink);font-weight:400">상위 ${rankOf(s)}%</b>!`:'다음엔 더 높이 올라가 봐요!'}</p>
   ${ws.length?`<p>맞힌 단어 ${ws.length}개</p><div class="chips">${ws.slice(0,12).map(w=>`<span class="chip">${pic(w)}<span class="en">${esc(w)}</span></span>`).join('')}</div>`:''}
-  <p>최고 기록 ${g.best}계단 · 오늘 최고 ${g.bestBy[TODAY]}계단</p>
+  ${rank>=0?`<p>🏆 내 기록 <b style="color:var(--ink);font-weight:400">${rank+1}등</b>에 올랐어요!</p>`:''}<p>최고 기록 ${g.best}계단 · 오늘 최고 ${g.bestBy[TODAY]||s}계단</p>
   <div class="row"><button class="btn big" id="againB" ${I.left>0?'':'disabled'}>${I.left>0?`한 판 더${I.left!==Infinity?` (${I.left}판 남음)`:''}`:'오늘 판을 다 썼어요'}</button></div>
   <div class="row"><button class="btn alt" id="homeB">처음으로</button><button class="btn sun" id="shopB">🛍️ 상점</button></div>`);
  if(rec){confetti(80);chime(true);say('New record!','lulu')}else say('Great job!','lulu');

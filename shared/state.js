@@ -38,8 +38,11 @@ const MAXPLAYS=[0,10,20,30,99]; // 99 = 무제한
 const TICKET_PLAYS=10; // 티켓 1장 = 10판 (하루 최대 3장 = 30판)
 function cleanGame(G){G=G||{};const g={};const n=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;
  g.coins=n(G.coins,1e7)?G.coins:0;g.best=n(G.best,1e6)?G.best:0;g.pieces=n(G.pieces,2)?G.pieces:0;
+ /* 내 기록 Top 5: [계단 수, 날짜, 판 번호(시작 시각 ms)] */
+ g.top=Array.isArray(G.top)?G.top.filter(t=>Array.isArray(t)&&n(t[0],1e6)&&t[0]>0&&typeof t[1]==='string'&&/^\d{4}-\d\d-\d\d$/.test(t[1])&&n(t[2],1e15)).sort((a,b)=>b[0]-a[0]).slice(0,5):[];
  const dm=(o,max)=>{const r={};if(o&&typeof o==='object')for(const k of Object.keys(o))if(/^\d{4}-\d\d-\d\d$/.test(k)&&n(o[k],max))r[k]=o[k];return r};
  g.plays=dm(G.plays,999);g.bestBy=dm(G.bestBy,1e6);
+ if(!g.top.length)g.top=Object.entries(g.bestBy).filter(e=>e[1]>0).map(([d,v])=>[v,d,Date.parse(d)||0]).sort((a,b)=>b[0]-a[0]).slice(0,5); // 예전 기록은 날짜별 최고로 채움
  g.miss={};if(G.miss&&typeof G.miss==='object')for(const k of Object.keys(G.miss))if(has(WD,k)&&Number.isInteger(G.miss[k])&&G.miss[k]>0)g.miss[k]=Math.min(30,G.miss[k]);
  g.owned=Array.isArray(G.owned)?[...new Set(G.owned.filter(x=>typeof x==='string'&&SHOPIDS.has(x)))]:[];
  g.equip={me:{},lulu:{}};if(G.equip&&typeof G.equip==='object')for(const w of ['me','lulu']){const e=G.equip[w];if(e&&typeof e==='object')for(const sl of ['head','eyes','back']){const o=OUTFIT.find(x=>x[0]===e[sl]);if(o&&o[1]===sl)g.equip[w][sl]=o[0]}}
@@ -62,6 +65,7 @@ function merge(o){const r=clean(o);for(const k of Object.keys(r.days)){state.day
   if(r.photo.diary)P.diary=Object.assign({},P.diary||{},r.photo.diary);
   if(r.photo.mission){P.mission=Object.assign({},P.mission||{});for(const k of Object.keys(r.photo.mission))P.mission[k]=[...new Set((P.mission[k]||[]).concat(r.photo.mission[k]))].slice(0,3)}}
  if(r.game){const had=!!state.game,g=gameState(),q=r.game;g.coins=Math.max(g.coins,q.coins);g.best=Math.max(g.best,q.best);g.pieces=Math.max(g.pieces,q.pieces);
+  {const m=new Map();for(const t of g.top.concat(q.top)){const o=m.get(t[2]);if(!o||t[0]>o[0])m.set(t[2],t)}g.top=[...m.values()].sort((a,b)=>b[0]-a[0]).slice(0,5)}
   for(const f of ['plays','bestBy','miss'])for(const k of Object.keys(q[f]))g[f][k]=Math.max(g[f][k]||0,q[f][k]);
   g.owned=[...new Set(g.owned.concat(q.owned))];for(const w of ['me','lulu'])if(!Object.keys(g.equip[w]).length)g.equip[w]=q.equip[w];if(!had)g.settings=q.settings}
  return Object.keys(r.days).length}
