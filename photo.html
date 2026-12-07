@@ -71,11 +71,12 @@ h2{font-size:22px;font-weight:400;margin:22px 0 10px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tab{font:inherit;font-size:18px;border:0;border-radius:999px;padding:8px 16px;min-height:46px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line)}
 .tab.on{background:var(--pink);color:#fff}
-.tray{width:100%;max-width:900px;max-height:min(40vh,330px);overflow:auto;background:var(--bg2);border-radius:20px;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;align-content:start}
+.tray{width:100%;max-width:900px;max-height:min(40vh,330px);overflow:auto;background:var(--bg2);border-radius:20px;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));grid-auto-rows:max-content;gap:8px;align-content:start}
 .tray.wide{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.ti{border:0;border-radius:16px;background:var(--card);padding:6px;cursor:pointer;font:inherit;color:inherit;display:grid;justify-items:center;gap:2px;box-shadow:0 3px 0 var(--line);min-height:84px;align-content:center}
-.ti svg{width:100%;max-height:70px}
-.ti .k{font-size:13px;color:var(--soft);line-height:1.15}
+/* 스티커 칸: 그림 높이를 70px 로 못 박아 둔다(일부 태블릿 브라우저에서 max-height 만 쓰면 그림이 커져 아래 한글과 겹쳤음) */
+.ti{border:0;border-radius:16px;background:var(--card);padding:6px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 3px 0 var(--line);min-height:84px}
+.ti svg{display:block;flex:none;width:100%;height:70px;overflow:hidden}
+.ti .k{flex:none;position:relative;font-size:13px;color:var(--soft);line-height:1.15;text-align:center}
 .ti.lock{opacity:.5;cursor:default}
 .ti.on{outline:3px solid var(--pink)}
 .trayh{grid-column:1/-1;font-size:15px;color:var(--soft);margin:4px 2px 0}
@@ -213,11 +214,11 @@ label.btn{position:relative}label.btn input{position:absolute;width:1px;height:1
 </div></div>
 <div id="toast" role="status"></div>
 
-<script src="shared/content.js?v=20261207-220251"></script>
-<script src="shared/chars.js?v=20261207-220251"></script>
-<script src="shared/voice.js?v=20261207-220251"></script>
-<script src="shared/state.js?v=20261207-220251"></script>
-<script src="shared/photodb.js?v=20261207-220251"></script>
+<script src="shared/content.js?v=20261207-231118"></script>
+<script src="shared/chars.js?v=20261207-231118"></script>
+<script src="shared/voice.js?v=20261207-231118"></script>
+<script src="shared/state.js?v=20261207-231118"></script>
+<script src="shared/photodb.js?v=20261207-231118"></script>
 <script>
 {
 document.title='루루 포토 스튜디오';
