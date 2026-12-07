@@ -8,7 +8,7 @@ const MISSIONS=[
  {id:'speak',t:'말하기 놀이',s:'Speak · 보보 가르치기 + 역할극',ic:'<rect x="9" y="3" width="6" height="11" rx="3" fill="#ff6f9f"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="#ff6f9f" stroke-width="2.2" fill="none"/>'},
  {id:'draw',t:'오늘 단어 그리기',s:'Draw · 그림 일기',ic:'<path d="M4 20l3-1 11-11-2-2L5 17z" fill="#ffc23a"/><path d="M15 5l2-2 2 2-2 2z" fill="#ff6f9f"/>'}
 ];
-const ROOM=[['bed','침대','#ff9ec0'],['lamp','램프','#ffc23a'],['plant','화분','#3cc9a0'],['rug','러그','#a68cff'],['book','책','#5aa8ff'],['teddy','곰인형','#c8925a'],['piano','피아노','#1f2a5a'],['clock','시계','#ff8a3d'],['star','별','#ffc23a'],['rocket','로켓','#ff6f9f'],['castle','성','#a68cff'],['crown','왕관','#ffc23a']];
+const ROOM=[['bed','침대','#ff9ec0'],['lamp','램프','#ffc23a'],['rug','러그','#a68cff'],['book','책','#5aa8ff'],['teddy','곰인형','#c8925a'],['piano','피아노','#1f2a5a'],['clock','시계','#ff8a3d'],['star','별','#ffc23a'],['rocket','로켓','#ff6f9f'],['castle','성','#a68cff'],['crown','왕관','#ffc23a']];
 const IT={
 bed:'<rect x="-44" y="-50" width="8" height="50" rx="3" fill="#a8743f"/><rect x="36" y="-34" width="8" height="34" rx="3" fill="#a8743f"/><rect x="-40" y="-30" width="80" height="18" rx="5" fill="#fff"/><rect x="-14" y="-34" width="56" height="22" rx="6" fill="#ff9ec0"/><rect x="-36" y="-42" width="22" height="13" rx="6" fill="#fff" stroke="#e5d9e0"/><rect x="-40" y="-12" width="80" height="6" fill="#c8925a"/>',
 lamp:'<ellipse cx="0" cy="-3" rx="14" ry="4" fill="#5b6796"/><rect x="-2" y="-58" width="4" height="56" fill="#5b6796"/><ellipse cx="0" cy="-52" rx="24" ry="9" fill="#ffe58a" opacity=".55"/><path d="M-18 -56 L18 -56 L10 -80 L-10 -80Z" fill="#ffc23a"/>',
@@ -61,8 +61,12 @@ const TOG=[['hello','인사','👋',[['me','Hi, Lulu!','안녕, 루루!'],['lulu
 ['hug','꼭 안기','🤗',[['lulu','I love you!','사랑해!'],['me','I love you, too!','나도 사랑해!']]]];
 const BODYME={hair:['This is my hair.','I like my hair!','내 머리예요. 내 머리가 좋아!'],glasses:['These are my glasses.','I can see you!','내 안경이에요. 네가 잘 보여!'],nose:['This is my nose.','Sniff, sniff!','내 코예요. 킁킁!'],mouth:['This is my mouth.','I can talk!','내 입이에요. 나는 말할 수 있어!'],tummy:['This is my tummy.','Hee hee! That tickles!','내 배예요. 히히, 간지러워!'],hands:['These are my hands.','I can wave!','내 손이에요. 손을 흔들 수 있어!'],feet:['These are my shoes.','They are pink!','내 신발이에요. 분홍색이야!']};
 const RFIX=[['lulu','Not here!','여기 없어!'],['me','I found you!','찾았다!'],['lulu','You found me!','들켰다!'],['me','I like it!','마음에 들어!'],['me','Hi! I am here!','안녕! 나 여기 있어!'],['lulu','Whee! Here I am!','슝! 나 여기 있어!'],['lulu',"Hop, hop! I'm walking.",'깡충깡충! 걷고 있어.'],['bobo','Listen and tap!','잘 듣고 눌러요!'],['lulu','Now you tell me!','이제 네가 말해 줘!'],['lulu','OK!','좋아!'],['lulu','That was fun! Thank you!','재미있었어! 고마워!']];
+const LOUT={none:['','안 입기','#ffffff',"옷 안 입을래! 나는 토끼니까!"],dress:['a pink dress','분홍 원피스','#ff9ec0','분홍 원피스를 입었어요'],tshirt:['a red T-shirt','빨간 티셔츠','#ff6b6b','빨간 티셔츠를 입었어요'],overalls:['blue overalls','파란 멜빵바지','#5aa8ff','파란 멜빵바지를 입었어요'],sweater:['a green sweater','초록 스웨터','#5fd39a','초록 스웨터를 입었어요'],raincoat:['a yellow raincoat','노란 비옷','#ffd84a','노란 비옷을 입었어요'],pajamas:['purple pajamas','보라 잠옷','#b99cff','보라 잠옷을 입었어요']};
+const LHAT={bow:['a bow','리본','#ffc23a','리본을 달았어요'],cap:['a red cap','빨간 모자','#ff6b6b','빨간 모자를 썼어요'],beanie:['a blue hat','파란 털모자','#5aa8ff','파란 털모자를 썼어요'],party:['a party hat','고깔모자','#ff9ec0','고깔모자를 썼어요'],flowers:['a flower crown','꽃 화관','#ff8fb3','꽃 화관을 썼어요']};
+const LNONE="No clothes! I'm a bunny!";
+const PLANTL={done:[['My plant is happy!','See you tomorrow!'],'오늘은 물을 줬어요. 내일 또 줘요!'],grow:[['Look! A sprout!','새싹이 났어요!'],['Look! More leaves!','잎이 많아졌어요!'],['Look! A bud!','꽃봉오리가 생겼어요!'],['Wow! A flower!','꽃이 피었어요!'],['Wow! Another flower!','꽃이 또 피었어요!']]};
 /*/ROOMFUN*/
-const ROOMKEYS=new Set(ROOM.map(r=>r[0]).concat(VROOM.map(v=>v[0])));const has=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
+const ROOMKEYS=new Set(ROOM.map(r=>r[0]).concat(VROOM.map(v=>v[0]),['plant']));const has=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
 
 /* ---------- 영어 콘텐츠 (4주 커리큘럼) ---------- */
 const ICON={

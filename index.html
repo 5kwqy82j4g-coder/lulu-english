@@ -319,12 +319,12 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
   <button class="yay en" id="yay">Yay!</button>
 </div></div>
 
-<script src="shared/content.js?v=20261207-233200"></script>
-<script src="shared/chars.js?v=20261207-233200"></script>
-<script src="shared/voice.js?v=20261207-233200"></script>
-<script src="shared/music.js?v=20261207-233200"></script>
-<script src="shared/state.js?v=20261207-233200"></script>
-<script src="shared/photodb.js?v=20261207-233200"></script>
+<script src="shared/content.js?v=20261207-233813"></script>
+<script src="shared/chars.js?v=20261207-233813"></script>
+<script src="shared/voice.js?v=20261207-233813"></script>
+<script src="shared/music.js?v=20261207-233813"></script>
+<script src="shared/state.js?v=20261207-233813"></script>
+<script src="shared/photodb.js?v=20261207-233813"></script>
 <script>
 {
 const LEVELS=[[0,'아기 토끼'],[20,'새싹 탐험가'],[60,'단어 모험가'],[120,'파닉스 마법사'],[210,'영어 공주'],[400,'영어 여왕']];const RS=7;
@@ -517,13 +517,26 @@ function starSvg(f,isToday){const id='g'+Math.random().toString(36).slice(2,7);r
 function itemSvgOld(c,locked){return locked?'<svg viewBox="0 0 54 54"><rect x="15" y="24" width="24" height="18" rx="4" fill="var(--line)"/><path d="M20 24v-5a7 7 0 0 1 14 0v5" stroke="var(--line)" stroke-width="4" fill="none"/></svg>':`<svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" fill="${c}" opacity=".18"/><circle cx="27" cy="27" r="14" fill="${c}"/><circle cx="22" cy="22" r="4" fill="#fff" opacity=".6"/></svg>`}
 
 let wkOff=0;
-function itemSvg(k,locked){return locked?'<svg viewBox="0 0 54 54"><rect x="15" y="24" width="24" height="18" rx="4" fill="var(--line)"/><path d="M20 24v-5a7 7 0 0 1 14 0v5" stroke="var(--line)" stroke-width="4" fill="none"/></svg>':`<svg viewBox="-50 -90 100 100">${IT[k]}</svg>`}
+const plantN=()=>(state.plant&&state.plant.n)||0;
+function plantStage(n){return n>=7?4:n>=5?3:n>=3?2:n>=1?1:0}
+function plantFlowers(n){return n>=7?Math.min(3,1+Math.floor((n-7)/4)):0}
+function plantSvg(n){const s=plantStage(n);const pot='<path d="M-14 -24 H14 L10 0 H-10Z" fill="#e07b4f"/><rect x="-16" y="-29" width="32" height="7" rx="3" fill="#c9653d"/>';
+ const leaves='<path d="M0 -24 q-20 -10 -18 -36 q14 8 18 36z M0 -24 q20 -12 16 -40 q-14 10 -16 40z" fill="#3cc9a0"/>';let g='';
+ if(s===0)g='<ellipse cx="0" cy="-29" rx="9" ry="3" fill="#6b4630"/><ellipse cx="0" cy="-31" rx="4" ry="3" fill="#a8744f"/>';
+ else if(s===1)g='<path d="M0 -26 V-42" stroke="#2fae84" stroke-width="3" stroke-linecap="round"/><path d="M0 -40 q-13 -1 -13 -11 q11 0 13 11z M0 -40 q13 -1 13 -11 q-11 0 -13 11z" fill="#3cc9a0"/>';
+ else if(s===2)g=`<g transform="translate(0 -24) scale(.8) translate(0 24)">${leaves}</g><path d="M0 -24 q-2 -20 3 -36 q6 18 -3 36z" fill="#2fae84"/>`;
+ else{g=`<path d="M0 -26 V-70" stroke="#2fae84" stroke-width="3.5" stroke-linecap="round"/>${leaves}<path d="M0 -50 q-14 -2 -16 -12 q12 0 16 12z" fill="#2fae84"/>`;
+  if(s===3)g+='<ellipse cx="0" cy="-74" rx="6" ry="9" fill="#ff8fb3"/><path d="M-6 -70 q6 6 12 0 l-2 6 h-8z" fill="#3cc9a0"/>';
+  else{const P=[[0,-74],[-17,-58],[18,-62]];for(let i=0;i<plantFlowers(n);i++){const [x,y]=P[i];if(i)g+=`<path d="M0 ${y+18} Q${x/2} ${y+8} ${x} ${y}" stroke="#2fae84" stroke-width="2.5" fill="none"/>`;g+=`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(d=>`<circle cx="${(7*Math.cos(d*Math.PI/180)).toFixed(1)}" cy="${(7*Math.sin(d*Math.PI/180)).toFixed(1)}" r="6" fill="${['#ff8fb3','#ffc23a','#b99cff'][i]}"/>`).join('')}<circle r="4.5" fill="#fff6b0"/></g>`}}}
+ return g+pot}
+const itArt=k=>k==='plant'?plantSvg(plantN()):IT[k];
+function itemSvg(k,locked){return locked?'<svg viewBox="0 0 54 54"><rect x="15" y="24" width="24" height="18" rx="4" fill="var(--line)"/><path d="M20 24v-5a7 7 0 0 1 14 0v5" stroke="var(--line)" stroke-width="4" fill="none"/></svg>':`<svg viewBox="-50 -90 100 100">${itArt(k)}</svg>`}
 const RL={lulu:{mood:'happy',crown:false},me:{mood:'happy',crown:false},night:false,sel:'lulu',hide:false};
 function roomScene(edit){const got=roomGot();const wall=WALLS[state.wall||'pink'],floor=FLOORS[state.floor||'brown'];
  let s=`<defs><pattern id="wp${edit?1:0}" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.2" fill="#fff" opacity=".6"/><circle cx="18" cy="18" r="2.2" fill="#fff" opacity=".6"/></pattern></defs><rect width="400" height="170" fill="${wall}"/><rect width="400" height="170" fill="url(#wp${edit?1:0})"/><rect x="26" y="28" width="96" height="84" rx="8" fill="#fff"/><rect x="32" y="34" width="84" height="72" rx="4" fill="#9fd8ff"/><circle cx="98" cy="52" r="9" fill="#ffc23a"/><ellipse cx="56" cy="82" rx="18" ry="7" fill="#fff"/><path d="M74 34v72M32 70h84" stroke="#fff" stroke-width="4"/><path d="M20 24 q14 46 4 92 h-8v-92z M128 24 q-14 46 -4 92 h8v-92z" fill="#ff9ec0"/><rect y="170" width="400" height="90" fill="${floor}"/>${[0,1,2].map(i=>`<path d="M0 ${194+i*24}H400" stroke="#000" stroke-opacity=".08" stroke-width="2"/>`).join('')}<rect y="166" width="400" height="7" fill="#fff" opacity=".85"/>`;
- const vt=voiceTotal();const list=ROOM.slice(0,got).map(r=>r[0]).concat(VROOM.filter(v=>vt>=v[2]).map(v=>v[0])).map(k=>({k,p:(state.room&&state.room[k])||DEFPOS[k]}));
+ const vt=voiceTotal();const list=['plant'].concat(ROOM.slice(0,got).map(r=>r[0])).concat(VROOM.filter(v=>vt>=v[2]).map(v=>v[0])).map(k=>({k,p:(state.room&&state.room[k])||DEFPOS[k]}));
  const flat=k=>k==='rug'||k==='stage'?0:1;list.sort((a,b)=>flat(a.k)-flat(b.k)||a.p[1]-b.p[1]);
- for(const it of list){s+=`<g data-it="${it.k}" transform="translate(${it.p[0]} ${it.p[1]})"><g class="itg">${edit?'<rect x="-40" y="-84" width="80" height="86" fill="transparent"/>':''}${IT[it.k]}</g></g>`}
+ for(const it of list){s+=`<g data-it="${it.k}" transform="translate(${it.p[0]} ${it.p[1]})"><g class="itg">${edit?'<rect x="-40" y="-84" width="80" height="86" fill="transparent"/>':''}${itArt(it.k)}</g></g>`}
  const chars=[['lulu',state.lulu||[150,238]],['me',state.mepos||[262,240]]].filter(c=>!(RL.hide&&c[0]==='lulu')).sort((p,q)=>p[1][1]-q[1][1]);
  for(const [w,p] of chars){const C=RL[w];s+=`<g ${edit?`data-ch="${w}"`:'pointer-events="none"'} transform="translate(${p[0]} ${p[1]})"><g class="lg"><g transform="scale(${w==='me'?.68:.6})">${edit?'<rect x="-44" y="-160" width="88" height="164" fill="transparent"/>':''}${chr(w,C.mood)}${C.crown?`<text x="0" y="${w==='me'?-118:-150}" font-size="40" text-anchor="middle">👑</text>`:''}</g></g>${edit&&RL.sel===w?`<path d="M-7 ${w==='me'?-94:-102} h14 l-7 9z" fill="#ff6f9f"/>`:''}</g>`}
  if(bookCover)s+=`<g ${edit?'data-frame="1" style="cursor:pointer"':''}><rect x="146" y="30" width="52" height="44" rx="4" fill="#c8925a"/><rect x="151" y="35" width="42" height="34" fill="#fff"/><image href="${bookCover}" x="152" y="36" width="40" height="32" preserveAspectRatio="xMidYMid slice"/><path d="M172 30 L172 22" stroke="#a8743f" stroke-width="2"/><circle cx="172" cy="21" r="2.5" fill="#a8743f"/></g>`;
@@ -539,9 +552,14 @@ function actRoom(){
  <div class="row" id="selRow" style="gap:8px"><span class="subk" style="margin:0">움직일 친구</span><button class="chipw on" data-sel="lulu">루루</button><button class="chipw" data-sel="me">${KID.me}</button></div>
  <div class="roomEd"><svg id="rs" viewBox="0 0 400 260"></svg></div>
  <div class="rgame" id="rsay" hidden></div>
+ <div class="row" style="gap:10px;align-items:center"><button class="btn" id="waterBtn">💧 화분에 물 주기</button><span class="subk" id="plantInfo" style="margin:0"></span></div>
  <div class="subk" style="margin:0">혼자 하는 행동 <span id="selName">(루루)</span></div><div class="abar" id="abar">${vbtn}</div>
  <div class="subk" style="margin:0">루루랑 같이 놀기</div><div class="abar" id="tbar">${tbtn}</div>
  <div class="rgame" id="rg"><button class="btn" id="rgGo">루루 명령 게임</button><div class="subk" style="margin:0">영어 명령을 듣고 루루를 움직여 봐요</div></div>
+ <details class="rgame" style="display:block;text-align:left"><summary style="font-size:18px;cursor:pointer">👗 루루 옷 입히기</summary>
+  <div class="swr" style="margin-top:8px"><span>옷</span><span id="optLO">${Object.keys(LOUT).map(c=>`<button class="chipw${c===(luluLook().out||'none')?' on':''}" data-lo="${c}"><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${LOUT[c][2]};border:2px solid #0002;vertical-align:-2px"></span> ${LOUT[c][1]}</button>`).join('')}</span></div>
+  <div class="swr"><span>모자</span><span id="optLH">${Object.keys(LHAT).map(c=>`<button class="chipw${c===(luluLook().hat||'bow')?' on':''}" data-lh="${c}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${LHAT[c][2]};vertical-align:-2px"></span> ${LHAT[c][1]}</button>`).join('')}</span></div>
+  <div class="subk" id="lhNote" style="margin:0"></div></details>
  <details class="rgame" style="display:block;text-align:left"><summary style="font-size:18px;cursor:pointer">${KID.me} 꾸미기</summary>
   <div class="swr" style="margin-top:8px"><span>안경</span><span id="optG">${opt('gl',MEGL,c=>`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid ${MEGL[c]};vertical-align:-2px"></span> ${c}`,ML().glasses||'pink')}</span></div>
   <div class="swr"><span>머리</span><span id="optH">${opt('hr',MEHAIR,c=>MEHAIR[c],ML().hair||'long')}</span></div>
@@ -552,7 +570,9 @@ function actRoom(){
  const setP=(w,p)=>{if(w==='me')state.mepos=p;else state.lulu=p};
  const VO=w=>w==='me'?'me':'lulu';
  const draw=()=>{rs.innerHTML=roomScene(true);const got=roomGot();
-  $('coll').innerHTML=ROOM.map((r,i)=>{const lk=i>=got;return `<button class="it${lk?' lock':''}" data-pick="${lk?'':r[0]}" ${lk?'disabled':''}>${itemSvg(r[0],lk)}<div class="w en">${lk?'?':r[0]}</div><div class="k">${lk?`별 ${(i+1)*RS}개`:r[1]}</div></button>`}).join('')+VROOM.map(v=>{const lk=voiceTotal()<v[2];return `<button class="it${lk?' lock':''}" data-pick="${lk?'':v[0]}" ${lk?'disabled':''}>${itemSvg(v[0],lk)}<div class="w en">${lk?'?':v[0]}</div><div class="k">${lk?`목소리 별 ${v[2]}개`:v[1]}</div></button>`}).join('');
+  $('coll').innerHTML=`<button class="it" data-pick="plant">${itemSvg('plant')}<div class="w en">plant</div><div class="k">물 주며 키워요</div></button>`+ROOM.map((r,i)=>{const lk=i>=got;return `<button class="it${lk?' lock':''}" data-pick="${lk?'':r[0]}" ${lk?'disabled':''}>${itemSvg(r[0],lk)}<div class="w en">${lk?'?':r[0]}</div><div class="k">${lk?`별 ${(i+1)*RS}개`:r[1]}</div></button>`}).join('')+VROOM.map(v=>{const lk=voiceTotal()<v[2];return `<button class="it${lk?' lock':''}" data-pick="${lk?'':v[0]}" ${lk?'disabled':''}>${itemSvg(v[0],lk)}<div class="w en">${lk?'?':v[0]}</div><div class="k">${lk?`목소리 별 ${v[2]}개`:v[1]}</div></button>`}).join('');
+  const pn=plantN(),wt=state.plant&&state.plant.d===key(new Date());$('plantInfo').textContent=wt?`오늘 물 줬어요 ✓ · 물 준 날 ${pn}일`:(pn?`물 준 날 ${pn}일 · 오늘도 물을 주세요!`:'하루에 한 번 물을 주면 쑥쑥 자라요');
+  $('lhNote').textContent=worn('lulu').head?'게임에서 산 모자를 쓰고 있어서 방 모자는 안 보여요':'';
   sb.querySelectorAll('[data-wall]').forEach(b=>b.classList.toggle('on',b.dataset.wall===(state.wall||'pink')));sb.querySelectorAll('[data-floor]').forEach(b=>b.classList.toggle('on',b.dataset.floor===(state.floor||'brown')))};
  draw();
  const gEl=w=>rs.querySelector(`[data-ch="${w}"]`);
@@ -576,7 +596,14 @@ function actRoom(){
   if(A.fx==='lamp'){RL.night=!RL.night;draw();const L=RL.night?A.off:A.on;chime(false);return talk(L.l.map(t=>[V,t,L.ko]).concat([['bobo',L.n,L.nko]]),my)}
   const f=A.fx;const top=w==='me'?70:90;
   if(f==='sleep'){setMood(w,'sleep');[0,1,2,3].forEach(i=>setTimeout(()=>{if(my===runId)fx('Z',x+18+i*8,y-top+20-i*10)},i*500))}
-  else if(f==='water')burst('💧',ix,iy-50,3);else if(f==='dance'){anim(w,'a-dance');burst('🎵',x,y-top,2)}
+  else if(f==='water'){const today=key(new Date());const V2=VO(w);
+   if(state.plant&&state.plant.d===today){burst('💚',ix,iy-50,2);return talk(PLANTL.done[0].map(t=>[V2,t,PLANTL.done[1]]),my)}
+   const n0=plantN(),s0=plantStage(n0),f0=plantFlowers(n0);fx('🚿',x+(ix>x?14:-14),y-(w==='me'?64:80),true);burst('💧',ix,iy-50,3);
+   await talk(A.l.map(t=>[V2,t,A.ko]),my);if(my!==runId)return;
+   state.plant={n:n0+1,d:today};save();draw();const g=rs.querySelector('[data-it="plant"] .itg');if(g){g.classList.remove('bob');void g.getBBox();g.classList.add('bob')}
+   const s1=plantStage(n0+1),f1=plantFlowers(n0+1);let G=null;if(s1>s0)G=PLANTL.grow[s1-1];else if(f1>f0)G=PLANTL.grow[4];
+   if(G){burst('✨',ix,iy-60,3);chime(true);anim(w,'a-jump');await talk([[V2,G[0],G[1]]],my);if(my!==runId)return}
+   const [n,nko]=narr(w,A.n,A.nko);return talk([['bobo',n,nko]],my)}else if(f==='dance'){anim(w,'a-dance');burst('🎵',x,y-top,2)}
   else if(f==='read')fx('📖',x+16,y-40,true);else if(f==='hug'){anim(w,'a-sit');burst('❤️',x,y-top,3)}
   else if(f==='piano'){tunes();burst('🎵',ix,iy-60,4)}else if(f==='look')fx('❓',x,y-top-10,true);
   else if(f==='sparkle')burst('✨',ix,iy-50,3);else if(f==='sing'){anim(w,'a-wave');burst('🎵',x+10,y-top,3)}
@@ -652,10 +679,14 @@ function actRoom(){
  $('rgGo').onclick=startGame;
  /* 꾸미기 */
  const setMe=(k,v,line)=>{state.me=Object.assign({},state.me,{[k]:v});save();render();select('me');hush();const my=runId;anim('me','a-jump');talk([['me',line,'마음에 들어!']],my)};
+ const setLulu=(k,v,en,ko,nar,nko)=>{state.luluLook=Object.assign({},state.luluLook,{[k]:v});save();render();select('lulu');hush();const my=runId;anim('lulu','a-jump');burst('✨',P('lulu')[0],P('lulu')[1]-90,2);talk([['lulu',en,ko]].concat(nar?[['bobo',nar,nko]]:[]),my)};
+ $('optLO').onclick=e=>{const b=e.target.closest('[data-lo]');if(!b)return;$('optLO').querySelectorAll('[data-lo]').forEach(x=>x.classList.toggle('on',x===b));const c=b.dataset.lo,L=LOUT[c];if(c==='none')setLulu('out',c,LNONE,L[3]);else setLulu('out',c,`I'm wearing ${L[0]}!`,L[3]+'!',`Lulu is wearing ${L[0]}.`,'루루가 '+L[3]+'.')};
+ $('optLH').onclick=e=>{const b=e.target.closest('[data-lh]');if(!b)return;$('optLH').querySelectorAll('[data-lh]').forEach(x=>x.classList.toggle('on',x===b));const c=b.dataset.lh,L=LHAT[c];setLulu('hat',c,`I'm wearing ${L[0]}!`,L[3]+'!',`Lulu is wearing ${L[0]}.`,'루루가 '+L[3]+'.')};
+ $('waterBtn').onclick=e=>{pop(e.currentTarget);if(RL.hide)return;doItem('plant')};
  $('optG').onclick=e=>{const b=e.target.closest('[data-gl]');if(!b)return;$('optG').querySelectorAll('[data-gl]').forEach(x=>x.classList.toggle('on',x===b));setMe('glasses',b.dataset.gl,b.dataset.gl+'!')};
  $('optH').onclick=e=>{const b=e.target.closest('[data-hr]');if(!b)return;$('optH').querySelectorAll('[data-hr]').forEach(x=>x.classList.toggle('on',x===b));setMe('hair',b.dataset.hr,'I like my hair!')};
  $('optO').onclick=e=>{const b=e.target.closest('[data-ot]');if(!b)return;$('optO').querySelectorAll('[data-ot]').forEach(x=>x.classList.toggle('on',x===b));setMe('outfit',b.dataset.ot,b.dataset.ot+'!')};
- $('coll').onclick=e=>{const b=e.target.closest('[data-pick]');if(b&&b.dataset.pick){pop(b);hush();const k=b.dataset.pick;sub(`${k}! ${ITSAY[k]}`,ROOM.concat(VROOM).find(r=>r[0]===k)[1]);sayMany([[k+'!','pip'],[ITSAY[k],'lulu']],RATE[0])}};
+ $('coll').onclick=e=>{const b=e.target.closest('[data-pick]');if(b&&b.dataset.pick){pop(b);hush();const k=b.dataset.pick;sub(`${k}! ${ITSAY[k]}`,(ROOM.concat(VROOM).find(r=>r[0]===k)||[0,'화분'])[1]);sayMany([[k+'!','pip'],[ITSAY[k],'lulu']],RATE[0])}};
  $('wallSel').onclick=e=>{const b=e.target.closest('[data-wall]');if(!b)return;state.wall=b.dataset.wall;save();draw();render();hush();sub(b.dataset.wall+'!','벽지 색을 바꿨어요');say(b.dataset.wall+'!','lulu',.9)};
  $('floorSel').onclick=e=>{const b=e.target.closest('[data-floor]');if(!b)return;state.floor=b.dataset.floor;save();draw();render();hush();sub(b.dataset.floor+'!','바닥 색을 바꿨어요');say(b.dataset.floor+'!','lulu',.9)};
  select(RL.sel||'lulu');
@@ -738,7 +769,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');window.save=save;
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261207-233200';
+const APP_VERSION='20261207-233813';
 let swReg=null;
 /* 서비스 워커 사용 안 함: 남아 있는 등록은 해제 */
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{if(rs.length){bootLog('SW 해제',String(rs.length));rs.forEach(r=>r.unregister())}}).catch(()=>{})}
