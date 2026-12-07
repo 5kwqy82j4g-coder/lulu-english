@@ -82,8 +82,10 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--pink);outline-offse
 .cb.up{background:#ff6f9f;box-shadow:0 7px 0 #d94d7d}
 .cb.down{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
 /* 문제 카드 */
-#q{position:absolute;left:0;right:0;bottom:0;padding:10px 12px max(14px,env(safe-area-inset-bottom));display:grid;justify-items:center}
-.qc{background:var(--card);color:var(--ink);border-radius:28px;padding:14px;width:min(100%,760px);box-shadow:0 6px 0 rgba(0,0,0,.2);display:grid;gap:10px;justify-items:center;text-align:center;max-height:calc(100vh - 170px);overflow:auto}
+/* 문제 카드는 위쪽(HUD 바로 아래)에 띄움: 아래 오르기·방향 버튼 자리를 연타하다가 보기를 잘못 누르지 않게. 아래쪽은 비워 둠 */
+#q{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 112px);padding:0 12px;display:grid;justify-items:center}
+#play.qon #bub{opacity:0}
+.qc{background:var(--card);color:var(--ink);border-radius:28px;padding:14px;width:min(100%,760px);box-shadow:0 6px 0 rgba(0,0,0,.2);display:grid;gap:10px;justify-items:center;text-align:center;max-height:calc(100vh - max(10px,env(safe-area-inset-top)) - 112px - 190px);overflow:auto}
 .qt{font-size:26px;line-height:1.15}
 .qt small{display:block;font-size:16px;color:var(--soft);font-family:Jua}
 .opts{display:grid;gap:10px;width:100%}
@@ -195,11 +197,11 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--pink);outline-offse
 <button id="mus" aria-label="배경 음악 켜기/끄기"></button>
 <div id="toast" role="status"></div>
 
-<script src="shared/content.js?v=20261207-000614"></script>
-<script src="shared/chars.js?v=20261207-000614"></script>
-<script src="shared/voice.js?v=20261207-000614"></script>
-<script src="shared/music.js?v=20261207-000614"></script>
-<script src="shared/state.js?v=20261207-000614"></script>
+<script src="shared/content.js?v=20261207-220251"></script>
+<script src="shared/chars.js?v=20261207-220251"></script>
+<script src="shared/voice.js?v=20261207-220251"></script>
+<script src="shared/music.js?v=20261207-220251"></script>
+<script src="shared/state.js?v=20261207-220251"></script>
 <script>
 {
 document.title='루루의 무한 계단';
@@ -311,9 +313,9 @@ function startGame(){const I=gameInfo();if(!(I.left>0)){renderHome();return}
  if(!TEST){const g=G();g.plays[TODAY]=(g.plays[TODAY]||0)+1;save()}
  run={steps:[{x:0,dx:1,coin:false}],nextFork:15+(Math.random()*6|0),cur:0,dir:1,time:1,hearts:3,shield:false,slowT:0,dbl:0,
   usedCont:false,state:'run',grace:true,queue:[],words:new Set(),earned:0,
-  pos:{x:0,y:0},from:{x:0,y:0},hopT:1,fallT:0,cam:{x:0,y:0},stage:0,stageT:1,prevStage:0,warnAt:0,lastT:0,t0:performance.now(),bestAtStart:G().best};
+  pos:{x:0,y:0},from:{x:0,y:0},hopT:1,fallT:0,cam:{x:0,y:0},anchor:.6,stage:0,stageT:1,prevStage:0,warnAt:0,lastT:0,t0:performance.now(),bestAtStart:G().best};
  for(let i=1;i<40;i++)genStep(i);
- $('home').hidden=true;$('shopV').hidden=true;$('play').hidden=false;$('q').hidden=true;$('lay').hidden=true;$('ctrl').hidden=false;
+ $('home').hidden=true;$('shopV').hidden=true;$('play').hidden=false;$('q').hidden=true;$('play').classList.remove('qon');$('lay').hidden=true;$('ctrl').hidden=false;
  resize();hud();
  if(mus.on){musSong('game');mStart()}
  talk('Ready? Go!',GSAY['Ready? Go!']);
@@ -324,7 +326,7 @@ function heartSvg(on){return `<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-
 function hud(){if(!run)return;$('hearts').innerHTML=[0,1,2].map(i=>heartSvg(i<run.hearts)).join('');$('score').innerHTML=`${run.cur}<small>계단</small>`;$('gCoins').textContent=G().coins;
  const b=[];if(run.shield)b.push('🛡️ 방패');if(run.slowT>0)b.push(`🐢 느리게 ${Math.ceil(run.slowT)}`);if(run.dbl>0)b.push(`${coinI}×2 · ${run.dbl}`);$('badges').innerHTML=b.map(x=>`<span class="badge">${x}</span>`).join('')}
 /* 입력: 빠르게 눌러도 순서대로 처리(큐) */
-function input(a){if(!run||run.state!=='run')return;try{ac()}catch(e){}run.queue.push(a)}
+function input(a){if(!run||run.state!=='run'||performance.now()<(run.lockUntil||0))return;try{ac()}catch(e){}run.queue.push(a)}
 function bindHold(el,a){el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('down');input(a)});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>el.classList.remove('down')));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input(a)}})}
 bindHold($('bUp'),'up');bindHold($('bTurn'),'turn');
 document.addEventListener('keydown',e=>{if($('play').hidden||!run)return;
@@ -363,7 +365,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;const R=run;if(!R)r
  if(R.state==='fall'){R.fallT+=dt;if(R.fallT>=.75)afterFall()}
  if(R.hopT<1)R.hopT=Math.min(1,R.hopT+dt/.09);
  const tg={x:R.steps[R.cur].x,y:R.cur};R.pos={x:R.from.x+(tg.x-R.from.x)*R.hopT,y:R.from.y+(tg.y-R.from.y)*R.hopT};
- const k=Math.min(1,dt*9);R.cam.x+=(R.pos.x-R.cam.x)*k;R.cam.y+=(R.pos.y-R.cam.y)*k;
+ const k=Math.min(1,dt*9);R.cam.x+=(R.pos.x-R.cam.x)*k;R.cam.y+=(R.pos.y-R.cam.y)*k;R.anchor+=(($('q').hidden?.6:.8)-R.anchor)*k;
  if(R.stageT<1)R.stageT=Math.min(1,R.stageT+dt/1.4);
  const tf=$('tfill');tf.style.transform=`scaleX(${Math.max(0,R.time).toFixed(3)})`;$('tbar').classList.toggle('low',R.time<.25);
  draw(t/1000);raf=requestAnimationFrame(loop)}
@@ -379,7 +381,7 @@ function bgLayer(s,alpha,T){const B=BG[s];cx.globalAlpha=alpha;const g=cx.create
   else if(B.d==='flower'){cx.fillStyle=['#ff9ec0','#ffc23a','#b48cff'][((k%3)+3)%3];for(let p=0;p<5;p++){cx.beginPath();cx.arc(x+Math.cos(p*1.26)*8,y+Math.sin(p*1.26)*8,6,0,7);cx.fill()}cx.fillStyle='#fff3b0';cx.beginPath();cx.arc(x,y,5,0,7);cx.fill()}
   else{cx.fillStyle='rgba(255,111,159,.25)';const r=10+h*8;cx.beginPath();cx.moveTo(x,y+r);cx.bezierCurveTo(x-r*1.6,y-r*.1,x-r*.9,y-r*1.2,x,y-r*.45);cx.bezierCurveTo(x+r*.9,y-r*1.2,x+r*1.6,y-r*.1,x,y+r);cx.fill()}}
  cx.globalAlpha=1}
-function scr(x,y){return [W/2+(x-run.cam.x)*U,H*.6+(run.cam.y-y)*SH]}
+function scr(x,y){return [W/2+(x-run.cam.x)*U,H*run.anchor+(run.cam.y-y)*SH]}
 function drawStep(i,st,T){const [sx,sy]=scr(st.x,i);const s=stageOf(i),C=BG[s].st;const w=U*(st.fork||st.boss?1.5:1.04),th=SH*.42;
  cx.fillStyle='rgba(0,0,0,.18)';rr(sx-w/2,sy+3,w,th+6,8);cx.fill();
  cx.fillStyle=C[1];rr(sx-w/2,sy,w,th+4,8);cx.fill();cx.fillStyle=C[0];rr(sx-w/2,sy-2,w,th*.55,8);cx.fill();
@@ -406,8 +408,9 @@ function draw(T){const R=run;cx.setTransform(DPR,0,0,DPR,0,0);
 
 /* ---------- 영어 문제 (게임은 멈춤) ---------- */
 const LISTEN=`<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
-function showQ(h){const q=$('q');q.innerHTML=`<div class="qc">${h}</div>`;q.hidden=false;$('ctrl').hidden=true;$('q').querySelector('.qc').scrollTop=0}
-function closeQ(){hush();$('q').hidden=true;$('ctrl').hidden=false;const R=run;if(!R)return;R.fork=null;if(R.hearts<=0){R.state='wait';if(!R.usedCont)qContinue();else endGame();return}R.state='run';R.grace=true;hud()}
+function showQ(h){const q=$('q');qShownAt=performance.now();$('play').classList.add('qon');q.innerHTML=`<div class="qc">${h}</div>`;q.hidden=false;$('ctrl').hidden=true;$('q').querySelector('.qc').scrollTop=0}
+function closeQ(){hush();$('q').hidden=true;$('play').classList.remove('qon');$('ctrl').hidden=false;const R=run;if(!R)return;R.lockUntil=performance.now()+450;R.fork=null;if(R.hearts<=0){R.state='wait';if(!R.usedCont)qContinue();else endGame();return}R.state='run';R.grace=true;hud()}
+let qShownAt=0;$('q').addEventListener('click',e=>{if(performance.now()-qShownAt<600){e.stopPropagation();e.preventDefault()}},true);
 const cols=n=>`grid-template-columns:repeat(${n},minmax(0,1fr))`;
 function optHtml(w,mode,j){return `<button class="opt${mode==='txt'?' txt':''}" data-w="${esc(w)}" ${j!=null?`style="border-top-color:${FC[j]}"`:''}>${mode!=='txt'?pic(w):''}${mode!=='pic'?`<span class="w en">${esc(w)}</span>`:''}${j!=null?`<span style="position:absolute;left:10px;top:4px;color:${FC[j]};font-size:22px">${FS[j]}</span>`:''}</button>`}
 function lose(){const R=run;if(R.shield){R.shield=false;sShield();toast('방패가 하트를 지켜 줬어요!');return}R.hearts=Math.max(0,R.hearts-1);hud()}
@@ -445,7 +448,7 @@ function qBox(){const R=run;const spell=SPELL.length&&(tierOf(R.cur)>=2?Math.ran
 function qContinue(){const R=run;hush();
  showQ(`<div class="qt en">One more chance!<small>하트가 없어요! 단어 3개를 연속으로 맞히면 그 자리에서 이어서 해요</small></div><div class="row"><button class="btn big" id="cy">도전!</button><button class="btn alt" id="cn">그만하기</button></div>`);
  say('One more chance!','lulu');
- $('cn').onclick=()=>{hush();$('q').hidden=true;endGame()};
+ $('cn').onclick=()=>{hush();$('q').hidden=true;$('play').classList.remove('qon');endGame()};
  $('cy').onclick=()=>{R.usedCont=true;let n=0;const used=[];
   const round=()=>{const w=pickWeighted(PICS.filter(x=>!used.includes(x)));used.push(w);const opts=shuffle([w,...others(w,2,PICS)]);
    showQ(`<div class="qt en">Which one?<small>핍이 말하는 단어의 그림을 골라요</small></div><div class="dots">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><div class="opts" id="og" style="${cols(3)}">${opts.map(x=>optHtml(x,'pic')).join('')}</div><button class="lbtn" id="ag">${LISTEN}다시 듣기</button>`);
@@ -453,7 +456,7 @@ function qContinue(){const R=run;hush();
    $('og').onclick=async e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const all=[...$('og').children];all.forEach(x=>x.disabled=true);hush();
     if(b.dataset.w===w){b.classList.add('right');gotRight(w);chime(false);n++;await say(`Yes! ${w}!`,'pip');await wait(250);if(run!==R)return;
      if(n>=3){R.hearts=1;R.time=1;chime(true);toast('성공! 하트 1개로 이어서 해요');await say('Great job!','lulu');closeQ()}else round()}
-    else{b.classList.add('wrong');all.find(x=>x.dataset.w===w).classList.add('right');missed(w);await say(w,'lulu');await wait(600);if(run===R){$('q').hidden=true;endGame()}}}};
+    else{b.classList.add('wrong');all.find(x=>x.dataset.w===w).classList.add('right');missed(w);await say(w,'lulu');await wait(600);if(run===R){$('q').hidden=true;$('play').classList.remove('qon');endGame()}}}};
   round()}}
 /* 보스 계단(100계단마다): Lv.1~2 단어 3개 듣고 순서대로 / Lv.3~4 문장 단어 순서 맞추기 */
 function qBoss(){const R=run;const lv=lessonLv();const lines=lv>=2?bossLines(curLesson()):[];
@@ -491,7 +494,7 @@ function endGame(){const R=run;if(!R||R.state==='over')return;R.state='over';hus
   <div class="row"><button class="btn alt" id="homeB">처음으로</button><button class="btn sun" id="shopB">🛍️ 상점</button></div>`);
  if(rec){confetti(80);chime(true);say('New record!','lulu')}else say('Great job!','lulu');
  $('againB').onclick=()=>{$('lay').hidden=true;startGame()};$('homeB').onclick=()=>{leave();renderHome()};$('shopB').onclick=()=>{leave();openShop()}}
-function leave(){cancelAnimationFrame(raf);run=null;hush();$('play').hidden=true;$('lay').hidden=true;$('q').hidden=true;$('home').hidden=false;if(mus.on){musSong('home')}renderHome();scrollTo(0,0)}
+function leave(){cancelAnimationFrame(raf);run=null;hush();$('play').hidden=true;$('lay').hidden=true;$('q').hidden=true;$('play').classList.remove('qon');$('home').hidden=false;if(mus.on){musSong('home')}renderHome();scrollTo(0,0)}
 
 $('goPlay').addEventListener('click',()=>{try{ac()}catch(e){}startGame()});
 renderHome();
