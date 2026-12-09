@@ -107,6 +107,7 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
 .abtn{border:0;border-radius:16px;background:var(--card);box-shadow:0 4px 0 var(--line);padding:8px 4px;font:inherit;color:var(--ink);cursor:pointer;display:grid;justify-items:center;min-height:60px}
 .abtn .ic{font-size:22px;line-height:1.1}.abtn .en{font-size:19px}.abtn .k{font-size:13px;color:var(--soft)}.abar.nok .k{visibility:hidden}
 .abtn.right{background:var(--mint);color:#fff}.abtn.wrong{animation:shake .4s}
+.rgame[hidden]{display:none!important}
 .rgame{width:100%;max-width:820px;background:var(--sunL);border-radius:20px;padding:12px 16px;display:grid;gap:8px;justify-items:center;text-align:center}
 #rs [data-lulu]{cursor:grab}
 #rs .lg{transform-box:fill-box;transform-origin:50% 100%}
@@ -319,12 +320,12 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
   <button class="yay en" id="yay">Yay!</button>
 </div></div>
 
-<script src="shared/content.js?v=20261207-234547"></script>
-<script src="shared/chars.js?v=20261207-234547"></script>
-<script src="shared/voice.js?v=20261207-234547"></script>
-<script src="shared/music.js?v=20261207-234547"></script>
-<script src="shared/state.js?v=20261207-234547"></script>
-<script src="shared/photodb.js?v=20261207-234547"></script>
+<script src="shared/content.js?v=20261209-114444"></script>
+<script src="shared/chars.js?v=20261209-114444"></script>
+<script src="shared/voice.js?v=20261209-114444"></script>
+<script src="shared/music.js?v=20261209-114444"></script>
+<script src="shared/state.js?v=20261209-114444"></script>
+<script src="shared/photodb.js?v=20261209-114444"></script>
 <script>
 {
 const LEVELS=[[0,'아기 토끼'],[20,'새싹 탐험가'],[60,'단어 모험가'],[120,'파닉스 마법사'],[210,'영어 공주'],[400,'영어 여왕']];const RS=7;
@@ -529,51 +530,58 @@ function plantSvg(n){const s=plantStage(n);const pot='<path d="M-14 -24 H14 L10 
   if(s===3)g+='<ellipse cx="0" cy="-74" rx="6" ry="9" fill="#ff8fb3"/><path d="M-6 -70 q6 6 12 0 l-2 6 h-8z" fill="#3cc9a0"/>';
   else{const P=[[0,-74],[-17,-58],[18,-62]];for(let i=0;i<plantFlowers(n);i++){const [x,y]=P[i];if(i)g+=`<path d="M0 ${y+18} Q${x/2} ${y+8} ${x} ${y}" stroke="#2fae84" stroke-width="2.5" fill="none"/>`;g+=`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(d=>`<circle cx="${(7*Math.cos(d*Math.PI/180)).toFixed(1)}" cy="${(7*Math.sin(d*Math.PI/180)).toFixed(1)}" r="6" fill="${['#ff8fb3','#ffc23a','#b99cff'][i]}"/>`).join('')}<circle r="4.5" fill="#fff6b0"/></g>`}}}
  return g+pot}
-const itArt=k=>k==='plant'?plantSvg(plantN()):IT[k];
+const itArt=k=>k==='plant'?plantSvg(plantN()):(IT[k]||MIT[k]);
+const MUN=MROOM.filter(r=>!r[3]);function mroomGot(){return TEST?MUN.length:Math.min(MUN.length,Math.floor(total()/RS))}
+const myRoom=()=>state.myroom||{};
 function itemSvg(k,locked){return locked?'<svg viewBox="0 0 54 54"><rect x="15" y="24" width="24" height="18" rx="4" fill="var(--line)"/><path d="M20 24v-5a7 7 0 0 1 14 0v5" stroke="var(--line)" stroke-width="4" fill="none"/></svg>':`<svg viewBox="-50 -90 100 100">${itArt(k)}</svg>`}
-const RL={lulu:{mood:'happy',crown:false},me:{mood:'happy',crown:false},night:false,sel:'lulu',hide:false};
-function roomScene(edit){const got=roomGot();const wall=WALLS[state.wall||'pink'],floor=FLOORS[state.floor||'brown'];
- let s=`<defs><pattern id="wp${edit?1:0}" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.2" fill="#fff" opacity=".6"/><circle cx="18" cy="18" r="2.2" fill="#fff" opacity=".6"/></pattern></defs><rect width="400" height="170" fill="${wall}"/><rect width="400" height="170" fill="url(#wp${edit?1:0})"/><rect x="26" y="28" width="96" height="84" rx="8" fill="#fff"/><rect x="32" y="34" width="84" height="72" rx="4" fill="#9fd8ff"/><circle cx="98" cy="52" r="9" fill="#ffc23a"/><ellipse cx="56" cy="82" rx="18" ry="7" fill="#fff"/><path d="M74 34v72M32 70h84" stroke="#fff" stroke-width="4"/><path d="M20 24 q14 46 4 92 h-8v-92z M128 24 q-14 46 -4 92 h8v-92z" fill="#ff9ec0"/><rect y="170" width="400" height="90" fill="${floor}"/>${[0,1,2].map(i=>`<path d="M0 ${194+i*24}H400" stroke="#000" stroke-opacity=".08" stroke-width="2"/>`).join('')}<rect y="166" width="400" height="7" fill="#fff" opacity=".85"/>`;
- const vt=voiceTotal();const list=['plant'].concat(ROOM.slice(0,got).map(r=>r[0])).concat(VROOM.filter(v=>vt>=v[2]).map(v=>v[0])).map(k=>({k,p:(state.room&&state.room[k])||DEFPOS[k]}));
+const RL={lulu:{mood:'happy',crown:false},me:{mood:'happy',crown:false},night:false,sel:'lulu',hide:false,room:'lulu'};
+function roomScene(edit){const got=roomGot();const mine=edit&&RL.room==='me';const wall=mine?WALLS[myRoom().wall||'blue']:WALLS[state.wall||'pink'],floor=mine?FLOORS[myRoom().floor||'orange']:FLOORS[state.floor||'brown'];
+ const lines=[0,1,2].map(i=>`<path d="M0 ${194+i*24}H400" stroke="#000" stroke-opacity=".08" stroke-width="2"/>`).join('');
+ let s=mine?`<defs><pattern id="wq" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="9" height="22" fill="#fff" opacity=".35"/></pattern></defs><rect width="400" height="170" fill="${wall}"/><rect width="400" height="170" fill="url(#wq)"/><rect x="270" y="28" width="96" height="84" rx="8" fill="#fff"/><rect x="276" y="34" width="84" height="72" rx="4" fill="#9fd8ff"/><path d="M280 106 q18 -30 36 0z M304 106 q20 -40 44 0z" fill="#8fd1a8"/><circle cx="342" cy="50" r="8" fill="#fff8c4"/><path d="M318 34v72M276 70h84" stroke="#fff" stroke-width="4"/><path d="M264 24 q14 46 4 92 h-8v-92z M372 24 q-14 46 -4 92 h8v-92z" fill="#7fb8ff"/><rect y="170" width="400" height="90" fill="${floor}"/>${lines}<rect y="166" width="400" height="7" fill="#fff" opacity=".85"/><ellipse cx="206" cy="236" rx="74" ry="17" fill="#fff" opacity=".35"/>`:`<defs><pattern id="wp${edit?1:0}" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.2" fill="#fff" opacity=".6"/><circle cx="18" cy="18" r="2.2" fill="#fff" opacity=".6"/></pattern></defs><rect width="400" height="170" fill="${wall}"/><rect width="400" height="170" fill="url(#wp${edit?1:0})"/><rect x="26" y="28" width="96" height="84" rx="8" fill="#fff"/><rect x="32" y="34" width="84" height="72" rx="4" fill="#9fd8ff"/><circle cx="98" cy="52" r="9" fill="#ffc23a"/><ellipse cx="56" cy="82" rx="18" ry="7" fill="#fff"/><path d="M74 34v72M32 70h84" stroke="#fff" stroke-width="4"/><path d="M20 24 q14 46 4 92 h-8v-92z M128 24 q-14 46 -4 92 h8v-92z" fill="#ff9ec0"/><rect y="170" width="400" height="90" fill="${floor}"/>${lines}<rect y="166" width="400" height="7" fill="#fff" opacity=".85"/>`;
+ const vt=voiceTotal();const list=mine?MROOM.filter(r=>r[3]).concat(MUN.slice(0,mroomGot())).map(r=>({k:r[0],p:(myRoom().items||{})[r[0]]||MDEFPOS[r[0]]})):['plant'].concat(ROOM.slice(0,got).map(r=>r[0])).concat(VROOM.filter(v=>vt>=v[2]).map(v=>v[0])).map(k=>({k,p:(state.room&&state.room[k])||DEFPOS[k]}));
  const flat=k=>k==='rug'||k==='stage'?0:1;list.sort((a,b)=>flat(a.k)-flat(b.k)||a.p[1]-b.p[1]);
  for(const it of list){s+=`<g data-it="${it.k}" transform="translate(${it.p[0]} ${it.p[1]})"><g class="itg">${edit?'<rect x="-40" y="-84" width="80" height="86" fill="transparent"/>':''}${itArt(it.k)}</g></g>`}
  const chars=[['lulu',state.lulu||[150,238]],['me',state.mepos||[262,240]]].filter(c=>!(RL.hide&&c[0]==='lulu')).sort((p,q)=>p[1][1]-q[1][1]);
  for(const [w,p] of chars){const C=RL[w];s+=`<g ${edit?`data-ch="${w}"`:'pointer-events="none"'} transform="translate(${p[0]} ${p[1]})"><g class="lg"><g transform="scale(${w==='me'?.68:.6})">${edit?'<rect x="-44" y="-160" width="88" height="164" fill="transparent"/>':''}${chr(w,C.mood)}${C.crown?`<text x="0" y="${w==='me'?-118:-150}" font-size="40" text-anchor="middle">👑</text>`:''}</g></g>${edit&&RL.sel===w?`<path d="M-7 ${w==='me'?-94:-102} h14 l-7 9z" fill="#ff6f9f"/>`:''}</g>`}
- if(bookCover)s+=`<g ${edit?'data-frame="1" style="cursor:pointer"':''}><rect x="146" y="30" width="52" height="44" rx="4" fill="#c8925a"/><rect x="151" y="35" width="42" height="34" fill="#fff"/><image href="${bookCover}" x="152" y="36" width="40" height="32" preserveAspectRatio="xMidYMid slice"/><path d="M172 30 L172 22" stroke="#a8743f" stroke-width="2"/><circle cx="172" cy="21" r="2.5" fill="#a8743f"/></g>`;
- if(RL.night)s+='<rect width="400" height="260" fill="#0b1433" opacity=".5" pointer-events="none"/><circle cx="98" cy="52" r="9" fill="#fff8c4" pointer-events="none"/>';
- if(!got)s+=`<text x="200" y="40" text-anchor="middle" font-size="15" fill="#5b6796">별 7개를 모으면 첫 물건이 와요!</text>`;
+ if(bookCover&&!mine)s+=`<g ${edit?'data-frame="1" style="cursor:pointer"':''}><rect x="146" y="30" width="52" height="44" rx="4" fill="#c8925a"/><rect x="151" y="35" width="42" height="34" fill="#fff"/><image href="${bookCover}" x="152" y="36" width="40" height="32" preserveAspectRatio="xMidYMid slice"/><path d="M172 30 L172 22" stroke="#a8743f" stroke-width="2"/><circle cx="172" cy="21" r="2.5" fill="#a8743f"/></g>`;
+ if(RL.night)s+='<rect width="400" height="260" fill="#0b1433" opacity=".5" pointer-events="none"/><circle cx="${mine?342:98}" cy="52" r="9" fill="#fff8c4" pointer-events="none"/>';
+ if(!got&&!mine)s+=`<text x="200" y="40" text-anchor="middle" font-size="15" fill="#5b6796">별 7개를 모으면 첫 물건이 와요!</text>`;
  return s}
 function actRoom(){
  const vbtn=ACTS.map(a=>`<button class="abtn" data-la="${a[0]}"><span class="ic">${a[4]}</span><span class="en">${a[0]}</span><span class="k">${a[1]}</span></button>`).join('');
  const tbtn=TOG.map(t=>`<button class="abtn" data-tog="${t[0]}"><span class="ic">${t[2]}</span><span class="k" style="font-size:15px;color:var(--ink)">${t[1]}</span></button>`).join('');
  const opt=(k,o,lab,cur)=>Object.keys(o).map(c=>`<button class="chipw${c===cur?' on':''}" data-${k}="${c}">${lab(c)}</button>`).join('');
  const ML=()=>state.me||{};
- openStage('루루의 방',`<div class="rsub"><div class="en" id="rsE">Welcome to my room!</div><div id="rsK">친구를 끌어서 옮기고, 물건이나 몸을 눌러 봐요!</div></div>
+ openStage(RL.room==='me'?'내 방':'루루의 방',`<div class="row" id="roomTabs" style="gap:8px"><span class="subk" style="margin:0">🚪 방 이동</span><button class="chipw" data-room="lulu">🐰 루루의 방</button><button class="chipw" data-room="me">🏠 내 방</button></div><div class="rsub"><div class="en" id="rsE">Welcome to my room!</div><div id="rsK">친구를 끌어서 옮기고, 물건이나 몸을 눌러 봐요!</div></div>
  <div class="row" id="selRow" style="gap:8px"><span class="subk" style="margin:0">움직일 친구</span><button class="chipw on" data-sel="lulu">루루</button><button class="chipw" data-sel="me">${KID.me}</button></div>
  <div class="roomEd"><svg id="rs" viewBox="0 0 400 260"></svg></div>
  <div class="rgame" id="rsay" hidden></div>
- <div class="row" style="gap:10px;align-items:center"><button class="btn" id="waterBtn">💧 화분에 물 주기</button><span class="subk" id="plantInfo" style="margin:0"></span></div>
+ <div class="row" id="waterRow" style="gap:10px;align-items:center"><button class="btn" id="waterBtn">💧 화분에 물 주기</button><span class="subk" id="plantInfo" style="margin:0"></span></div>
  <div class="subk" style="margin:0">혼자 하는 행동 <span id="selName">(루루)</span></div><div class="abar" id="abar">${vbtn}</div>
  <div class="subk" style="margin:0">루루랑 같이 놀기</div><div class="abar" id="tbar">${tbtn}</div>
  <div class="rgame" id="rg"><button class="btn" id="rgGo">루루 명령 게임</button><div class="subk" style="margin:0">영어 명령을 듣고 루루를 움직여 봐요</div></div>
- <details class="rgame" style="display:block;text-align:left"><summary style="font-size:18px;cursor:pointer">👗 루루 옷 입히기</summary>
+ <details class="rgame" id="dressLulu" style="display:block;text-align:left"><summary style="font-size:18px;cursor:pointer">👗 루루 옷 입히기</summary>
   <div class="swr" style="margin-top:8px"><span>옷</span><span id="optLO">${Object.keys(LOUT).map(c=>`<button class="chipw${c===(luluLook().out||'none')?' on':''}" data-lo="${c}"><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${LOUT[c][2]};border:2px solid #0002;vertical-align:-2px"></span> ${LOUT[c][1]}</button>`).join('')}</span></div>
   <div class="swr"><span>모자</span><span id="optLH">${Object.keys(LHAT).map(c=>`<button class="chipw${c===(luluLook().hat||'bow')?' on':''}" data-lh="${c}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${LHAT[c][2]};vertical-align:-2px"></span> ${LHAT[c][1]}</button>`).join('')}</span></div>
   <div class="subk" id="lhNote" style="margin:0"></div></details>
- <details class="rgame" style="display:block;text-align:left"><summary style="font-size:18px;cursor:pointer">${KID.me} 꾸미기</summary>
+ <details class="rgame" id="dressMe" style="display:block;text-align:left"><summary style="font-size:18px;cursor:pointer">${KID.me} 꾸미기</summary>
   <div class="swr" style="margin-top:8px"><span>안경</span><span id="optG">${opt('gl',MEGL,c=>`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid ${MEGL[c]};vertical-align:-2px"></span> ${c}`,ML().glasses||'pink')}</span></div>
   <div class="swr"><span>머리</span><span id="optH">${opt('hr',MEHAIR,c=>MEHAIR[c],ML().hair||'long')}</span></div>
   <div class="swr"><span>옷</span><span id="optO">${opt('ot',MEOUT,c=>`<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${MEOUT[c][0]};border:2px solid ${MEOUT[c][1]};vertical-align:-2px"></span> ${c}`,ML().outfit||'white')}</span></div></details>
  <div class="subk">물건을 길게 끌면 자리를 옮길 수 있어요</div><div class="swr" id="wallSel"><span>벽지</span>${Object.keys(WALLS).map(c=>`<button class="sw" data-wall="${c}" style="background:${WALLS[c]}" aria-label="${c}"></button>`).join('')}</div><div class="swr" id="floorSel"><span>바닥</span>${Object.keys(FLOORS).map(c=>`<button class="sw" data-floor="${c}" style="background:${FLOORS[c]}" aria-label="${c}"></button>`).join('')}</div><div class="coll" id="coll"></div>`);
+ const curDeco=k=>RL.room==='me'?(myRoom()[k]||(k==='wall'?'blue':'orange')):(state[k]||(k==='wall'?'pink':'brown'));
+ const setDeco=(k,v)=>{if(RL.room==='me')state.myroom=Object.assign({},myRoom(),{[k]:v});else state[k]=v};
  const rs=$('rs');const sub=(en,ko)=>{$('rsE').textContent=en;$('rsK').textContent=ko||''};
  const P=w=>w==='me'?(state.mepos||[262,240]):(state.lulu||[150,238]);
  const setP=(w,p)=>{if(w==='me')state.mepos=p;else state.lulu=p};
  const VO=w=>w==='me'?'me':'lulu';
  const draw=()=>{rs.innerHTML=roomScene(true);const got=roomGot();
-  $('coll').innerHTML=`<button class="it" data-pick="plant">${itemSvg('plant')}<div class="w en">plant</div><div class="k">물 주며 키워요</div></button>`+ROOM.map((r,i)=>{const lk=i>=got;return `<button class="it${lk?' lock':''}" data-pick="${lk?'':r[0]}" ${lk?'disabled':''}>${itemSvg(r[0],lk)}<div class="w en">${lk?'?':r[0]}</div><div class="k">${lk?`별 ${(i+1)*RS}개`:r[1]}</div></button>`}).join('')+VROOM.map(v=>{const lk=voiceTotal()<v[2];return `<button class="it${lk?' lock':''}" data-pick="${lk?'':v[0]}" ${lk?'disabled':''}>${itemSvg(v[0],lk)}<div class="w en">${lk?'?':v[0]}</div><div class="k">${lk?`목소리 별 ${v[2]}개`:v[1]}</div></button>`}).join('');
+  const mine=RL.room==='me';$('stTitle').textContent=mine?'내 방':'루루의 방';sb.querySelectorAll('[data-room]').forEach(b=>b.classList.toggle('on',b.dataset.room===RL.room));$('waterRow').style.display=mine?'none':'';
+  if(mine)$('coll').innerHTML=MROOM.map(r=>{const j=MUN.indexOf(r),lk=!r[3]&&j>=mroomGot();return `<button class="it${lk?' lock':''}" data-pick="${lk?'':r[0]}" ${lk?'disabled':''}>${itemSvg(r[0],lk)}<div class="w en">${lk?'?':r[1]}</div><div class="k">${lk?`별 ${(j+1)*RS}개`:r[2]}</div></button>`}).join('');
+  else $('coll').innerHTML=`<button class="it" data-pick="plant">${itemSvg('plant')}<div class="w en">plant</div><div class="k">물 주며 키워요</div></button>`+ROOM.map((r,i)=>{const lk=i>=got;return `<button class="it${lk?' lock':''}" data-pick="${lk?'':r[0]}" ${lk?'disabled':''}>${itemSvg(r[0],lk)}<div class="w en">${lk?'?':r[0]}</div><div class="k">${lk?`별 ${(i+1)*RS}개`:r[1]}</div></button>`}).join('')+VROOM.map(v=>{const lk=voiceTotal()<v[2];return `<button class="it${lk?' lock':''}" data-pick="${lk?'':v[0]}" ${lk?'disabled':''}>${itemSvg(v[0],lk)}<div class="w en">${lk?'?':v[0]}</div><div class="k">${lk?`목소리 별 ${v[2]}개`:v[1]}</div></button>`}).join('');
   const pn=plantN(),wt=state.plant&&state.plant.d===key(new Date());$('plantInfo').textContent=wt?`오늘 물 줬어요 ✓ · 물 준 날 ${pn}일`:(pn?`물 준 날 ${pn}일 · 오늘도 물을 주세요!`:'하루에 한 번 물을 주면 쑥쑥 자라요');
   $('lhNote').textContent=worn('lulu').head?'게임에서 산 모자를 쓰고 있어서 방 모자는 안 보여요':'';
-  sb.querySelectorAll('[data-wall]').forEach(b=>b.classList.toggle('on',b.dataset.wall===(state.wall||'pink')));sb.querySelectorAll('[data-floor]').forEach(b=>b.classList.toggle('on',b.dataset.floor===(state.floor||'brown')))};
+  sb.querySelectorAll('[data-wall]').forEach(b=>b.classList.toggle('on',b.dataset.wall===curDeco('wall')));sb.querySelectorAll('[data-floor]').forEach(b=>b.classList.toggle('on',b.dataset.floor===curDeco('floor')))};
  draw();
  const gEl=w=>rs.querySelector(`[data-ch="${w}"]`);
  const anim=(w,cls)=>{const e=gEl(w);const g=e&&e.querySelector('.lg');if(!g)return;g.className.baseVal='lg';void g.getBBox();if(cls)g.className.baseVal='lg '+cls};
@@ -588,7 +596,8 @@ function actRoom(){
  const talk=async(seq,my)=>{for(const [who,en,ko] of seq){if(my!==runId)return;sub(en,ko);await say(en,who,RATE[0]);if(my!==runId)return;await wait(150)}};
  const narr=(w,en,ko)=>w==='me'?[en.replace(/^Lulu /,'She '),ko.replace(/^루루가 /,KID.subj+' ')]:[en,ko];
  const select=w=>{RL.sel=w;sb.querySelectorAll('[data-sel]').forEach(b=>b.classList.toggle('on',b.dataset.sel===w));$('selName').textContent=w==='me'?`(${KID.me})`:'(루루)';draw()};
- const itemPos=k=>(state.room&&state.room[k])||DEFPOS[k];
+ const itemPos=k=>RL.room==='me'?((myRoom().items||{})[k]||MDEFPOS[k]):((state.room&&state.room[k])||DEFPOS[k]);
+ const setItemPos=(k,p)=>{if(RL.room==='me'){const m=myRoom();state.myroom=Object.assign({},m,{items:Object.assign({},m.items,{[k]:p})})}else state.room=Object.assign({},state.room,{[k]:p})};
  const doItem=async(k,w)=>{w=w||RL.sel;hush();const my=runId;const A=ITACT[k];if(!A)return;const [ix,iy]=itemPos(k);
   let tx=ix,ty=iy;if(iy<175){ty=236}else if(k==='bed'){ty=iy-14}else if(k==='rug'||k==='stage'){ty=iy-4}else{tx=ix+(ix>200?-46:46);ty=Math.max(190,Math.min(252,iy))}
   sub(w==='me'?'Hi! I am here!':"Hop, hop! I'm walking.",'깡충깡충!');await walkTo(w,tx,ty);if(my!==runId)return;
@@ -607,9 +616,11 @@ function actRoom(){
   else if(f==='read')fx('📖',x+16,y-40,true);else if(f==='hug'){anim(w,'a-sit');burst('❤️',x,y-top,3)}
   else if(f==='piano'){tunes();burst('🎵',ix,iy-60,4)}else if(f==='look')fx('❓',x,y-top-10,true);
   else if(f==='sparkle')burst('✨',ix,iy-50,3);else if(f==='sing'){anim(w,'a-wave');burst('🎵',x+10,y-top,3)}
+  else if(f==='gen'||f==='closet'){if(A.an)anim(w,A.an);burst(A.e||'✨',ix,iy-50,3)}
   else if(f==='crown'){RL[w].crown=true;draw();burst('✨',x,y-top-10,2)}
   else if(f==='rocket'){const g=rs.querySelector('[data-it="rocket"] .itg');if(g){g.classList.remove('blast');void g.getBBox();g.classList.add('blast')}setTimeout(()=>burst('🔥',ix,iy+4,2),300)}
-  const [n,nko]=narr(w,A.n,A.nko);await talk(A.l.map(t=>[V,t,A.ko]).concat([['bobo',n,nko]]),my);if(my!==runId)return;if(f==='sleep'){await wait(600);if(my===runId)setMood(w,'happy')}};
+  const [n,nko]=narr(w,A.n,A.nko);await talk(A.l.map(t=>[V,t,A.ko]).concat([['bobo',n,nko]]),my);if(my!==runId)return;if(f==='sleep'){await wait(600);if(my===runId)setMood(w,'happy')}
+  if(f==='closet'){const dd=$(w==='me'?'dressMe':'dressLulu');if(dd){dd.open=true;dd.scrollIntoView({behavior:'smooth',block:'center'})}}};
  const doAct=async(a,short,w)=>{w=w||RL.sel;const A=ACTS.find(x=>x[0]===a);if(!A)return;hush();const my=runId;setMood(w,a==='cry'?'sad':'happy');anim(w,A[5]);const [x,y]=P(w);const top=w==='me'?70:90;
   if(a==='wave')fx('👋',x+26,y-top+20);if(a==='eat')fx('🍎',x+18,y-44,true);if(a==='laugh')burst('😆',x,y-top-10,2);if(a==='cry')burst('💧',x-10,y-top+30,2);
   const seq=[[VO(w),`I'm ${A[2]}!`,`나 ${A[3]}!`]];if(!short){const [n,nko]=narr(w,`Lulu is ${A[2]}.`,`루루가 ${A[3]}요.`);seq.push(['bobo',n,nko])}
@@ -658,7 +669,7 @@ function actRoom(){
   if(d.ch){anim(d.ch,'');if(RL.sel!==d.ch)select(d.ch);if(!d.moved){bodyTap(d.p0,d.ch);return}setP(d.ch,d.pos);save();
    const near=[...rs.querySelectorAll('[data-it]')].map(g=>{const k=g.dataset.it,q=itemPos(k);return {k,dist:Math.hypot(q[0]-d.pos[0],(q[1]-20)-(d.pos[1]-30))}}).sort((a,b)=>a.dist-b.dist)[0];
    if(near&&near.dist<55)doItem(near.k,d.ch);else{hush();const my=runId;anim(d.ch,'a-jump');talk(d.ch==='me'?[['me','Hi! I am here!','안녕! 나 여기 있어!']]:[['lulu','Whee! Here I am!','슝! 나 여기 있어!']],my)}return}
-  if(d.moved){state.room=Object.assign({},state.room,{[d.k]:d.pos});save();draw();render()}else if(RL.hide)findAt(d.k);else doItem(d.k)};
+  if(d.moved){setItemPos(d.k,d.pos);save();draw();render()}else if(RL.hide)findAt(d.k);else doItem(d.k)};
  rs.addEventListener('pointerup',end);rs.addEventListener('pointercancel',()=>{if(drag&&drag.ch)anim(drag.ch,'');drag=null});
  $('selRow').onclick=e=>{const b=e.target.closest('[data-sel]');if(b)select(b.dataset.sel)};
  /* 행동 버튼 + 같이 놀기 + 명령 게임 */
@@ -686,11 +697,21 @@ function actRoom(){
  $('optG').onclick=e=>{const b=e.target.closest('[data-gl]');if(!b)return;$('optG').querySelectorAll('[data-gl]').forEach(x=>x.classList.toggle('on',x===b));setMe('glasses',b.dataset.gl,b.dataset.gl+'!')};
  $('optH').onclick=e=>{const b=e.target.closest('[data-hr]');if(!b)return;$('optH').querySelectorAll('[data-hr]').forEach(x=>x.classList.toggle('on',x===b));setMe('hair',b.dataset.hr,'I like my hair!')};
  $('optO').onclick=e=>{const b=e.target.closest('[data-ot]');if(!b)return;$('optO').querySelectorAll('[data-ot]').forEach(x=>x.classList.toggle('on',x===b));setMe('outfit',b.dataset.ot,b.dataset.ot+'!')};
- $('coll').onclick=e=>{const b=e.target.closest('[data-pick]');if(b&&b.dataset.pick){pop(b);hush();const k=b.dataset.pick;sub(`${k}! ${ITSAY[k]}`,(ROOM.concat(VROOM).find(r=>r[0]===k)||[0,'화분'])[1]);sayMany([[k+'!','pip'],[ITSAY[k],'lulu']],RATE[0])}};
- $('wallSel').onclick=e=>{const b=e.target.closest('[data-wall]');if(!b)return;state.wall=b.dataset.wall;save();draw();render();hush();sub(b.dataset.wall+'!','벽지 색을 바꿨어요');say(b.dataset.wall+'!','lulu',.9)};
- $('floorSel').onclick=e=>{const b=e.target.closest('[data-floor]');if(!b)return;state.floor=b.dataset.floor;save();draw();render();hush();sub(b.dataset.floor+'!','바닥 색을 바꿨어요');say(b.dataset.floor+'!','lulu',.9)};
+ $('coll').onclick=e=>{const b=e.target.closest('[data-pick]');if(b&&b.dataset.pick){pop(b);hush();const k=b.dataset.pick;if(RL.room==='me'){const r=MROOM.find(x=>x[0]===k);sub(`${r[1]}! ${MSAY[k]}`,r[2]);sayMany([[r[1]+'!','pip'],[MSAY[k],'me']],RATE[0]);return}sub(`${k}! ${ITSAY[k]}`,(ROOM.concat(VROOM).find(r=>r[0]===k)||[0,'화분'])[1]);sayMany([[k+'!','pip'],[ITSAY[k],'lulu']],RATE[0])}};
+ $('wallSel').onclick=e=>{const b=e.target.closest('[data-wall]');if(!b)return;setDeco('wall',b.dataset.wall);save();draw();render();hush();sub(b.dataset.wall+'!','벽지 색을 바꿨어요');say(b.dataset.wall+'!','lulu',.9)};
+ $('floorSel').onclick=e=>{const b=e.target.closest('[data-floor]');if(!b)return;setDeco('floor',b.dataset.floor);save();draw();render();hush();sub(b.dataset.floor+'!','바닥 색을 바꿨어요');say(b.dataset.floor+'!','lulu',.9)};
+ /* 방 이동: 둘이 오른쪽 문으로 걸어 나가고, 다음 방 왼쪽에서 걸어 들어와요 */
+ let moving=false;
+ const goRoom=async id=>{if(id===RL.room||moving||game||!ROOMGO[id])return;hush();const my=runId;moving=true;RL.hide=false;hideAt=null;RL.night=false;sayPrompt(null);
+  try{const G=ROOMGO[id];sub(G.go[1],G.go[2]);const pr=say(G.go[1],G.go[0],RATE[0]);
+   await Promise.all([walkTo('lulu',372,234),walkTo('me',376,250)]);await pr;
+   rs.style.transition='opacity .35s';rs.style.opacity='0';await wait(380);
+   RL.room=id;setP('lulu',[30,234]);setP('me',[26,250]);save();draw();rs.style.opacity='1';
+   await Promise.all([walkTo('lulu',id==='me'?190:140,id==='me'?240:236),walkTo('me',id==='me'?240:220,id==='me'?248:242)]);if(my!==runId)return;await talk(G.hi,my)}
+  finally{moving=false}};
+ $('roomTabs').onclick=e=>{const b=e.target.closest('[data-room]');if(b){pop(b);goRoom(b.dataset.room)}};
  select(RL.sel||'lulu');
- const got=roomGot();const my=runId;setTimeout(()=>{if(my===runId)say(got?'Welcome to my room!':'Let\'s get some stars!','lulu')},250)}
+ const got=roomGot();const my=runId;setTimeout(()=>{if(my!==runId)return;if(RL.room==='me')say('This is my room!','me');else say(got?'Welcome to my room!':'Let\'s get some stars!','lulu')},250)}
 function pop(c){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
 function openDay(k){const L=lessonForDay(dayNum(k));if(!L)return;const dd=new Date(k+'T00:00'),done=state.days[k]||[];
  openStage(`${dd.getMonth()+1}월 ${dd.getDate()}일 ${KO_DAYS[dd.getDay()]}요일`,`<div class="sub">${k===TODAY?'오늘':'이날'} 미션 ${done.length}/${MISSIONS.length}${done.length===MISSIONS.length?' · <span class="en">Perfect Day!</span>':''}</div><div class="subk"><span class="en">${L.title}</span> · ${L.ko} · Lv.${L.lv+1}</div><div class="subk en">${L.words.join(', ')}</div><div class="missions" id="dm" style="width:100%">${MISSIONS.map(m=>`<button class="m${done.includes(m.id)?' done':''}" data-act="${m.id}"><span class="ic"><svg viewBox="0 0 24 24">${m.ic}</svg></span><span class="t">${m.t}</span><span class="s">${done.includes(m.id)?'이날 완료 · 다시 하기':'다시 하기'}</span></button>`).join('')}</div>`);
@@ -769,7 +790,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');window.save=save;
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261207-234547';
+const APP_VERSION='20261209-114444';
 let swReg=null;
 /* 서비스 워커 사용 안 함: 남아 있는 등록은 해제 */
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{if(rs.length){bootLog('SW 해제',String(rs.length));rs.forEach(r=>r.unregister())}}).catch(()=>{})}

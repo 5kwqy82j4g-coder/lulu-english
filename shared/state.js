@@ -23,6 +23,7 @@ function clean(o){const out={days:{}};if(o&&o.days&&typeof o.days==='object'){fo
  if(o&&Array.isArray(o.lulu)&&o.lulu.length===2&&o.lulu.every(n=>typeof n==='number'&&isFinite(n)))out.lulu=[Math.max(24,Math.min(376,o.lulu[0])),Math.max(178,Math.min(256,o.lulu[1]))];
  if(o&&o.plant&&typeof o.plant==='object'&&Number.isInteger(o.plant.n)&&o.plant.n>=0&&o.plant.n<10000&&typeof o.plant.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.plant.d))out.plant={n:o.plant.n,d:o.plant.d};
  if(o&&o.luluLook&&typeof o.luluLook==='object'){const m={};if(has(LOUT,o.luluLook.out))m.out=o.luluLook.out;if(has(LHAT,o.luluLook.hat))m.hat=o.luluLook.hat;out.luluLook=m}
+ if(o&&o.myroom&&typeof o.myroom==='object'){const m={},it=o.myroom.items;if(it&&typeof it==='object'){m.items={};for(const k of Object.keys(it)){const v=it[k];if(MROOMKEYS.has(k)&&Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&isFinite(n)))m.items[k]=[Math.max(20,Math.min(380,v[0])),Math.max(30,Math.min(258,v[1]))]}}if(has(WALLS,o.myroom.wall))m.wall=o.myroom.wall;if(has(FLOORS,o.myroom.floor))m.floor=o.myroom.floor;out.myroom=m}
  if(o&&has(WALLS,o.wall))out.wall=o.wall;if(o&&has(FLOORS,o.floor))out.floor=o.floor;
  if(o&&o.photo&&typeof o.photo==='object'){const P=o.photo,p={};
   if(P.firstByDay&&typeof P.firstByDay==='object'){p.firstByDay={};for(const k of Object.keys(P.firstByDay))if(/^\d{4}-\d\d-\d\d$/.test(k)&&P.firstByDay[k]===true)p.firstByDay[k]=true}
@@ -63,6 +64,7 @@ function merge(o){const r=clean(o);for(const k of Object.keys(r.days)){state.day
  if(r.voice){state.voice=state.voice||{};for(const k of Object.keys(r.voice))state.voice[k]=Math.max(state.voice[k]||0,r.voice[k])}if(r.fam)state.fam=Object.assign({},state.fam||{},r.fam);
  if(r.lulu&&!state.lulu)state.lulu=r.lulu;if(r.mepos&&!state.mepos)state.mepos=r.mepos;if(r.me&&!state.me)state.me=r.me;
  if(r.plant&&(!state.plant||r.plant.n>state.plant.n))state.plant=r.plant;if(r.luluLook&&!state.luluLook)state.luluLook=r.luluLook;
+ if(r.myroom){const m=state.myroom||{};state.myroom={items:Object.assign({},r.myroom.items||{},m.items||{})};const w=m.wall||r.myroom.wall,f=m.floor||r.myroom.floor;if(w)state.myroom.wall=w;if(f)state.myroom.floor=f}
  if(r.room)state.room=Object.assign({},r.room,state.room||{});if(r.wall&&!state.wall)state.wall=r.wall;if(r.floor&&!state.floor)state.floor=r.floor;
  if(r.photo){const P=state.photo=state.photo||{};if(r.photo.firstByDay)P.firstByDay=Object.assign({},P.firstByDay||{},r.photo.firstByDay);if(r.photo.voiced)P.voiced=Object.assign({},P.voiced||{},r.photo.voiced);if(r.photo.books!=null)P.books=Math.max(P.books||0,r.photo.books)
   if(r.photo.diary)P.diary=Object.assign({},P.diary||{},r.photo.diary);
@@ -87,7 +89,7 @@ function addVoiceRaw(n){state.voice=state.voice||{};state.voice[TODAY]=(state.vo
 function dayNum(k){return Math.round((Date.parse(k)-Date.parse(state.start))/864e5)}
 function save(){if(TEST)return;const j=JSON.stringify(state);try{localStorage.setItem('lulu-progress',j)}catch(e){}idbSet(JSON.parse(j));
  if(!ref)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>{Promise.resolve(ref.set(state)).catch(()=>{})},600)}
-const code=()=>'LULU1.'+btoa(JSON.stringify({days:state.days,start:state.start,room:state.room,wall:state.wall,floor:state.floor,voice:state.voice,fam:state.fam,me:state.me,photo:state.photo,game:state.game,plant:state.plant,luluLook:state.luluLook}));
+const code=()=>'LULU1.'+btoa(JSON.stringify({days:state.days,start:state.start,room:state.room,wall:state.wall,floor:state.floor,voice:state.voice,fam:state.fam,me:state.me,photo:state.photo,game:state.game,plant:state.plant,luluLook:state.luluLook,myroom:state.myroom}));
 /* 이중 저장(IndexedDB) 에서 되살리기: 화면은 stateReady.then(바뀜=>…) 으로 다시 그림 */
 const stateReady=(async()=>{try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
  const v=await idbGet();let ch=false;if(v){merge(v);ch=true}save();return ch})();
