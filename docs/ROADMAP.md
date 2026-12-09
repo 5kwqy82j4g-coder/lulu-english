@@ -42,6 +42,13 @@
 - 꾸미기 화면은 `openEditor(사진, 새것?, 돌아갈 화면)` — 저장·나가기 후 돌아갈 화면을 정할 수 있다.
 - `lulu-photo` DB 는 버전 2(`diary` 저장소 추가). 저장소를 더 만들면 버전을 올리고 `onupgradeneeded` 에 없을 때만 만든다.
 
+## 집 넓히기 (나중에: 화장실·부엌 등)
+
+루루의 방(`ROOM`)과 내 방(`MROOM`)은 방 이동 버튼으로 오간다. 새 방을 더할 때는 내 방과 같은 방식으로:
+- `shared/content.js` 의 `/*ROOMFUN*/` 안에 물건 목록·그림·기본 위치·`ITACT` 대사, `ROOMGO` 에 떠날 때·도착할 때 대사를 넣는다.
+- 기록은 새 키(예: `bathroom`)로 `clean`·`merge`·`code()` 에 추가. `index.html` 의 `roomScene`·`actRoom` 에서 `RL.room` 으로 나눈다.
+- `tools/audio/extract.js` 에 새 대사를 넣고 음성을 다시 만든다.
+
 ## 공통 규칙 (세 작업 모두)
 
 - 기록 형식은 하위 호환: 새 데이터는 `state` 에 새 키로만 추가하고 `clean`(검증)·`merge`(합치기)·백업 코드(`code()`)에 반영한다.
