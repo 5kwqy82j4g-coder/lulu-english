@@ -561,3 +561,20 @@ const DIARYT=[
 function diaryLine(tpl,slot){const tp=DIARYT.find(d=>d.id===tpl);if(!tp)return null;const s=tp.slots.find(x=>x[0]===slot);if(!s)return null;return {t:tp.t.replace('___',slot),ko:tp.ko.replace('___',s[1])}}
 /* 미션·일기에서 루루가 하는 말 */
 const PHOTOLINES2=[["Let's go on a photo hunt!",'사진 보물찾기 하자!'],['Mission complete!','오늘 미션 다 했어!'],['One more?','하나 더 해 볼까?'],['My picture diary!','나의 그림일기!'],['How do you feel today?','오늘 기분이 어때?'],['What did you do today?','오늘 뭐 했어?'],['Pick a picture!','사진을 골라 봐!']];
+
+/* ---------- 루루의 놀이터 (playground.html) ----------
+   [영어, 한글]. 놀이기구를 탄 친구(루루 또는 나)의 목소리로 말하고, 보보가 'Lulu is …' / 'She is …' 로 설명 */
+const PGSAY={
+ slide:{climb:["I climb up the ladder.",'사다리를 올라가요.'],top:["Ready, set, go!",'준비, 시작!'],down:["Wheee!",'슝~!'],end:["That was fun!",'재미있었어!'],n:["Lulu is going down the slide.",'루루가 미끄럼틀을 타요.']},
+ swing:{sit:["I sit on the swing.",'그네에 앉아요.'],push:["Push me, please!",'밀어 줘!'],pusher:["Okay! One, two, three!",'좋아! 하나, 둘, 셋!'],high:["Higher! Higher!",'더 높이! 더 높이!'],fly:["I'm flying!",'나 하늘을 나는 것 같아!'],slow:["Slow down, please.",'이제 천천히 해 줘.'],thanks:["Thank you!",'고마워!'],n:["Lulu is on the swing.",'루루가 그네를 타요.']},
+ seesaw:{start:["Let's ride the seesaw!",'시소 타자!'],come:["I'm coming!",'갈게!'],up:["I'm up!",'나 올라갔어!'],down:["I'm down!",'나 내려왔어!'],end:["Up and down! Up and down!",'올라가고, 내려가고!'],n:["They are on the seesaw.",'둘이 시소를 타요.']},
+ sandbox:{play:["I play in the sand.",'모래에서 놀아요.'],make:["I make a sandcastle!",'모래성을 만들었어!'],n:["Lulu is making a sandcastle.",'루루가 모래성을 만들어요.']},
+ turns:{a:["My turn!",'내 차례야!'],b:["Your turn!",'네 차례야!'],go:["Go, go!",'가자, 가자!'],again:["Let's do it again!",'또 하자!']},
+ twoswing:{start:["Let's swing together!",'같이 그네 타자!'],bf:["Back and forth!",'앞으로, 뒤로!'],n:["They are on the swings.",'둘이 그네를 타요.']},
+ run:{l:["I can run fast!",'나 빨리 달릴 수 있어!'],n:["Lulu is running.",'루루가 달려요.']},
+ jump:{l:["I can jump high!",'나 높이 뛸 수 있어!'],n:["Lulu is jumping.",'루루가 점프해요.']},
+ hi:["Let's go to the playground!",'놀이터에 가자!'],busy:["Wait, please!",'잠깐만 기다려 줘!']};
+/* 단어 보기: [키, 영어, 한글, x, y] — 그림 위에 이름표, 누르면 핍이 말해요 */
+const PGWORDS=[['slide','slide','미끄럼틀',150,236],['ladder','ladder','사다리',52,206],['swing','swing','그네',515,322],['seesaw','seesaw','시소',330,322],['sandbox','sandbox','모래놀이터',72,322],['tree','tree','나무',570,152],['bird','bird','새',250,40],['sun','sun','해',62,40],['cloud','cloud','구름',412,46],['flower','flower','꽃',226,312]];
+/* 명령 놀이: 핍이 말하면 맞는 곳을 눌러요. [영어, 한글, 정답(놀이기구 또는 run/jump)] */
+const PGCMD=[["Go down the slide!",'미끄럼틀을 타!','slide'],["Swing on the swing!",'그네를 타!','swing'],["Ride the seesaw!",'시소를 타!','seesaw'],["Play in the sand!",'모래에서 놀아!','sandbox'],["Run!",'달려!','run'],["Jump!",'점프!','jump']];

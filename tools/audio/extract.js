@@ -31,6 +31,9 @@ DECO.concat(FRAMES).forEach(d=>add('lulu',d[1]));PHOTOLINES.forEach(l=>add('lulu
 MISSIONIDS.forEach(id=>{const m=missionOf(id);add('lulu',m.t);add('lulu',m.done)});
 DIARYT.forEach(tp=>tp.slots.forEach(s=>add('lulu',diaryLine(tp.id,s[0]).t)));PHOTOLINES2.forEach(l=>add('lulu',l[0]));
 /* 무한 계단: 루루 안내·보스, 의상 이름, 스티커팩 이름 (단어는 위의 pip|w!, lulu|w, pip|Yes! w! 재사용, 보스 문장은 이야기 음성 재사용) */
+/* 루루의 놀이터: 놀이기구 대사는 루루·나 둘 다, 설명은 보보(Lulu→She), 단어·명령은 핍 */
+for(const [k,o] of Object.entries(PGSAY)){if(Array.isArray(o)){add('lulu',o[0]);add('me',o[0]);continue}for(const [kk,v] of Object.entries(o)){if(kk==='n'){add('bobo',v[0]);add('bobo',v[0].replace(/^Lulu /,'She '))}else{add('lulu',v[0]);add('me',v[0])}}if(o.l){add('lulu',o.l[0]);add('me',o.l[0])}}
+PGWORDS.forEach(w=>add('pip',w[1]+'!'));PGCMD.forEach(c=>add('pip',c[0]));["Great job!","Good job!"].forEach(t=>add('pip',t));add('bobo','Try again!');
 GAMESAY.forEach(l=>add('lulu',l[0]));OUTFIT.forEach(o=>add('lulu',o[2]));Object.values(STKSAY).forEach(t=>add('lulu',t));
 return L;`)();
 const seen=new Set();const uniq=out.filter(([w,t])=>{const k=w+'|'+t;if(seen.has(k))return false;seen.add(k);return true});

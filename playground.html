@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>루루의 놀이터</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#cfeeff">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* 루루의 놀이터: 미끄럼틀·그네·시소·모래놀이터를 루루와 내가 타면서 영어 문장 익히기, 단어 보기, 핍의 명령 놀이
+   색·글꼴은 index.html 과 같게: 하늘색 바탕, 코랄 핑크, 햇살 노랑 / Jua + Baloo 2. 기록은 저장하지 않음 */
+:root{color-scheme:light dark;
+--bg:light-dark(#cfeeff,#141d45);--bg2:light-dark(#e9f7ff,#1c2757);--card:light-dark(#ffffff,#24306a);
+--ink:light-dark(#1f2a5a,#f3f5ff);--soft:light-dark(#5b6796,#aeb8e8);
+--pink:#ff6f9f;--pinkL:light-dark(#ffe1ec,#5a2a4a);--sun:#ffc23a;--sunL:light-dark(#fff2c8,#4d4220);
+--mint:#3cc9a0;--line:light-dark(#d5e6f5,#34407e)}
+*{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Jua","Baloo 2",system-ui,sans-serif;overflow-x:clip}
+.en{font-family:"Baloo 2","Jua",sans-serif;font-weight:800}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto;padding:12px max(4vw,14px) 90px;display:grid;gap:12px}
+.top{display:flex;align-items:center;gap:12px}
+.top h1{font-size:clamp(24px,5vw,34px);font-weight:400;margin:0;flex:1;line-height:1.1}
+.x{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--card);font:inherit;font-size:24px;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line);display:grid;place-items:center;text-decoration:none;padding:0}
+.btn{font:inherit;font-size:20px;border:0;border-radius:20px;background:var(--pink);color:#fff;padding:12px 22px;min-height:52px;cursor:pointer;box-shadow:0 5px 0 #d94d7d;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;touch-action:manipulation}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn:active{transform:translateY(3px)}
+button:focus-visible,a:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.hint{color:var(--soft);font-size:15px;text-align:center;margin:0}
+.say{background:var(--card);border-radius:22px;padding:10px 16px;text-align:center;box-shadow:0 4px 0 var(--line);min-height:76px;display:grid;align-content:center}
+.say .en{font-size:clamp(22px,4.4vw,30px);line-height:1.2}
+.say #sK{color:var(--soft);font-size:17px}
+.chipw{font:inherit;font-size:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 16px;cursor:pointer;min-height:44px}
+.chipw.on{border-color:var(--pink);background:var(--pinkL)}
+.scene{border-radius:26px;overflow:hidden;box-shadow:0 5px 0 var(--line);background:#bfe8ff;touch-action:manipulation}
+.scene svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+[data-eq],[data-ch],[data-word]{cursor:pointer}
+.lbl rect{fill:#fff;stroke:var(--pink);stroke-width:2.5}
+.lbl text{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:17px;fill:#1f2a5a}
+.lbl .k{font-family:"Jua",sans-serif;font-weight:400;font-size:12px;fill:#5b6796}
+.abar{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.abtn{font:inherit;border:0;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);padding:10px 6px;cursor:pointer;display:grid;justify-items:center;gap:2px;min-height:96px;touch-action:manipulation}
+.abtn .ic{font-size:30px;line-height:1.1}.abtn .e{font-family:"Baloo 2";font-weight:800;font-size:19px;line-height:1.1}.abtn .k{font-size:14px;color:var(--soft);line-height:1.2}
+.abtn.on{background:var(--sunL);box-shadow:0 4px 0 var(--sun)}
+.abtn:active{transform:translateY(3px)}
+.sec{font-size:15px;color:var(--soft);margin:2px 0 -4px}
+.cmd{background:var(--sunL);border-radius:22px;padding:12px 16px;display:grid;gap:8px;justify-items:center;text-align:center}
+.cmd .big{font-size:22px}
+.dots{display:flex;gap:6px}.dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}.dots i.ok{background:var(--mint)}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.cloud{animation:drift 26s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(40px)}}
+.flap{animation:flap .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes flap{to{transform:scaleY(.55)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(.88)}75%{transform:scale(1.1)}100%{transform:scale(1)}}
+.pop{animation:pop .45s}
+@media(prefers-reduced-motion:reduce){.cloud,.flap,.pop,.shake{animation:none}}
+#toast{z-index:20;position:fixed;left:50%;bottom:24px;transform:translate(-50%,180%);background:var(--ink);color:var(--bg2);padding:14px 22px;border-radius:18px;font-size:18px;transition:transform .3s;max-width:92vw;text-align:center}
+#toast:not(.on){visibility:hidden;transition:transform .3s,visibility 0s .3s}
+#toast.on{transform:translate(-50%,0)}
+#testBar{position:sticky;top:0;z-index:6;background:#1f2a5a;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+#mus{position:fixed;right:12px;top:max(10px,env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;border:0;background:var(--card);box-shadow:0 3px 0 var(--line);z-index:15;cursor:pointer;display:grid;place-items:center;padding:0}
+#mus svg{width:24px;height:24px}
+.cf{position:fixed;top:-12px;width:10px;height:14px;border-radius:3px;z-index:30;animation:fall 2.4s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(max-width:600px){.abtn{min-height:84px}.abtn .ic{font-size:26px}.abtn .e{font-size:17px}}
+</style>
+</head>
+<body>
+<div id="testBar" hidden><b>체험 모드</b><span>놀이터는 기록을 저장하지 않아요</span></div>
+<div class="wrap">
+<header class="top"><a class="x" href="./" aria-label="메인 화면으로">‹</a><h1>루루의 놀이터</h1><span style="width:52px"></span></header>
+<div class="say" aria-live="polite"><div class="en" id="sE">Let's go to the playground!</div><div id="sK">놀이기구를 누르면 탈 수 있어요. 땅을 누르면 걸어가요.</div></div>
+<div class="row" id="selRow"><span class="hint">움직일 친구</span><button class="chipw on" data-sel="lulu">루루</button><button class="chipw" data-sel="me" id="selMe">나</button></div>
+<div class="scene" id="scene"><svg id="pg" viewBox="0 0 600 350" role="img" aria-label="놀이터: 미끄럼틀, 시소, 그네, 모래놀이터"></svg></div>
+<p class="hint">친구를 누르면 그 친구를 움직여요 · 놀이기구를 누르면 걸어가서 타요</p>
+<div class="sec">혼자 하기 · 같이 놀기</div>
+<div class="abar" id="abar">
+ <button class="abtn" data-do="run"><span class="ic">🏃</span><span class="e">run</span><span class="k">달리기</span></button>
+ <button class="abtn" data-do="jump"><span class="ic">🦘</span><span class="e">jump</span><span class="k">점프</span></button>
+ <button class="abtn" data-do="turns"><span class="ic">🛝</span><span class="e">My turn!</span><span class="k">차례대로 미끄럼틀</span></button>
+ <button class="abtn" data-do="twoswing"><span class="ic">🎠</span><span class="e">Together!</span><span class="k">둘이 같이 그네</span></button>
+</div>
+<div class="sec">영어 놀이</div>
+<div class="abar">
+ <button class="abtn" id="wordsB"><span class="ic">🏷️</span><span class="e">words</span><span class="k">단어 보기</span></button>
+ <button class="abtn" id="cmdB"><span class="ic">🎯</span><span class="e">Listen &amp; do</span><span class="k">핍의 명령 놀이</span></button>
+</div>
+<div class="cmd" id="cmdBox" hidden>
+ <div class="big">🎯 핍의 명령을 듣고 <b>놀이기구</b>나 <b>run · jump</b> 버튼을 눌러요</div>
+ <div class="dots" id="dots"></div>
+ <div class="row"><button class="btn alt" id="cmdAgain">🔊 다시 듣기</button><button class="btn alt" id="cmdStop">그만하기</button></div>
+</div>
+</div>
+<button id="mus" aria-label="배경 음악 켜기/끄기"></button>
+<div id="toast" role="status"></div>
+
+<script src="shared/content.js?v=20261210-223318"></script>
+<script src="shared/chars.js?v=20261210-223318"></script>
+<script src="shared/voice.js?v=20261210-223318"></script>
+<script src="shared/music.js?v=20261210-223318"></script>
+<script src="shared/state.js?v=20261210-223318"></script>
+<script>
+{
+let tt=null;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2400)}
+const pop=el=>{if(!el)return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')};
+function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#ff6f9f','#ffc23a','#3cc9a0','#5aa8ff','#a68cff'];for(let i=0;i<n;i++){const c=document.createElement('div');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%5];c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
+if(TEST)$('testBar').hidden=false;
+$('selMe').textContent=KID.me;
+duckHook=on=>duck(on);musIcon();
+$('mus').addEventListener('click',()=>{if(mus.on&&(!mus.timer||!AC||AC.state!=='running')){mStart();if(AC)AC.resume().then(musIcon).catch(()=>{})}else if(mus.on){mus.on=false;mStop()}else{mus.on=true;mStart()}try{localStorage.setItem('lulu-music',mus.on?'1':'0')}catch(e){}musIcon()});
+/* 터치 한 번(pointerup)이 있어야 소리가 나므로 그때 음악 시작 */
+let musGo=false;const startMus=()=>{if(musGo)return;musGo=true;if(mus.on){musSong('home');mStart()}musIcon()};['pointerup','keydown'].forEach(ev=>addEventListener(ev,startMus,{once:false,passive:true}));
+
+/* ---------- 장면 ---------- */
+const S={lulu:.58,me:.64};               // 캐릭터 크기
+const SWX=[492,548],SWY=142,SWL=108;     // 그네 2개: 매다는 점, 줄 길이
+const SSX=330,SSY=284,SSH=76;            // 시소: 가운데, 자리까지 거리
+const CHUTE=[[108,150],[150,160],[170,282],[236,292]]; // 미끄럼틀 곡선
+const P={lulu:{x:250,y:330,r:0,dy:0,sy:1,on:null},me:{x:410,y:332,r:0,dy:0,sy:1,on:null}};
+let SW=[0,0],SS=0,castle=0,sel='lulu',busy=false,words=false;
+const other=w=>w==='lulu'?'me':'lulu';
+function bg(){
+ const grass='#9be07f';
+ return `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9dcff"/><stop offset="1" stop-color="#e6f7ff"/></linearGradient></defs>
+ <rect width="600" height="350" fill="url(#sky)"/>
+ <g transform="translate(62 52)">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M0 -36 V-30" stroke="#ffc23a" stroke-width="5" stroke-linecap="round" transform="rotate(${a})"/>`).join('')}<circle r="24" fill="#ffc23a"/><circle cx="-8" cy="-4" r="3" fill="#1f2a5a"/><circle cx="8" cy="-4" r="3" fill="#1f2a5a"/><path d="M-8 6 q8 7 16 0" stroke="#1f2a5a" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+ <g class="cloud"><g transform="translate(412 56)" fill="#fff"><ellipse cx="0" cy="0" rx="34" ry="16"/><circle cx="-14" cy="-10" r="14"/><circle cx="10" cy="-14" r="17"/></g><g transform="translate(205 92)" fill="#fff" opacity=".85"><ellipse rx="26" ry="11"/><circle cx="-8" cy="-8" r="11"/><circle cx="9" cy="-9" r="12"/></g></g>
+ <g transform="translate(250 50)" fill="none" stroke="#1f2a5a" stroke-width="3" stroke-linecap="round"><path class="flap" d="M-12 0 q6 -8 12 0 q6 -8 12 0"/></g><g transform="translate(282 66) scale(.7)" fill="none" stroke="#1f2a5a" stroke-width="3" stroke-linecap="round"><path class="flap" d="M-12 0 q6 -8 12 0 q6 -8 12 0"/></g>
+ <ellipse cx="160" cy="226" rx="260" ry="40" fill="#b8ec9c"/><ellipse cx="520" cy="222" rx="200" ry="34" fill="#b8ec9c"/>
+ <rect y="218" width="600" height="132" fill="${grass}"/>
+ ${[[40,236],[300,244],[470,330],[580,250],[120,262],[380,262]].map(([x,y])=>`<path d="M${x} ${y} l4 -8 l4 8 M${x+10} ${y} l3 -6 l3 6" stroke="#6cc85a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join('')}
+ <g transform="translate(570 220)"><rect x="-7" y="-44" width="14" height="46" rx="4" fill="#a8743f"/><circle cx="0" cy="-62" r="30" fill="#5fc46f"/><circle cx="-18" cy="-48" r="18" fill="#5fc46f"/><circle cx="16" cy="-46" r="19" fill="#4fb35f"/><circle cx="8" cy="-70" r="5" fill="#ff6b6b"/><circle cx="-10" cy="-58" r="5" fill="#ff6b6b"/></g>
+ ${[[240,340,'#ff8fb3'],[262,334,'#ffc23a'],[226,332,'#b99cff']].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><path d="M0 0 V-12" stroke="#3fa65a" stroke-width="2.5"/>${[0,72,144,216,288].map(d=>`<circle cx="${(4.6*Math.cos(d*Math.PI/180)).toFixed(1)}" cy="${(-14+4.6*Math.sin(d*Math.PI/180)).toFixed(1)}" r="3.8" fill="${c}"/>`).join('')}<circle cy="-14" r="2.6" fill="#fff6b0"/></g>`).join('')}`}
+function slideSvg(){return `<g data-eq="slide">
+ <rect x="30" y="110" width="220" height="196" fill="transparent"/>
+ <path d="M112 154 V298 M182 236 V298" stroke="#5aa8ff" stroke-width="7" stroke-linecap="round"/>
+ <path d="${`M${CHUTE[0]} C${CHUTE[1]} ${CHUTE[2]} ${CHUTE[3]}`}" stroke="#ffb020" stroke-width="20" fill="none" stroke-linecap="round"/>
+ <path d="${`M${CHUTE[0]} C${CHUTE[1]} ${CHUTE[2]} ${CHUTE[3]}`}" stroke="#ffd25a" stroke-width="9" fill="none" stroke-linecap="round"/>
+ <path d="M46 300 V122 M68 300 V122" stroke="#ff6f9f" stroke-width="6" stroke-linecap="round"/>
+ ${[282,262,242,222,202,182,162].map(y=>`<path d="M46 ${y} H68" stroke="#ff6f9f" stroke-width="4"/>`).join('')}
+ <rect x="40" y="146" width="74" height="9" rx="3" fill="#ff6f9f"/>
+ <path d="M44 146 q0 -26 30 -26 q32 0 32 26" stroke="#5aa8ff" stroke-width="5" fill="none"/></g>`}
+function swingSvg(){return `<g data-eq="swing"><rect x="440" y="128" width="156" height="186" fill="transparent"/>
+ <path d="M450 302 L470 138 L490 302 M562 302 L582 138 L602 302" stroke="#ff8a3d" stroke-width="7" stroke-linecap="round" fill="none"/>
+ <path d="M462 140 H590" stroke="#ff6f9f" stroke-width="9" stroke-linecap="round"/>
+ ${[0,1].map(i=>`<g id="sw${i}"><path d="M${SWX[i]-12} ${SWY} V${SWY+SWL} M${SWX[i]+12} ${SWY} V${SWY+SWL}" stroke="#8a95b8" stroke-width="2.5"/><rect x="${SWX[i]-17}" y="${SWY+SWL-2}" width="34" height="8" rx="3" fill="${i?'#5aa8ff':'#ffc23a'}"/></g>`).join('')}</g>`}
+function seesawSvg(){return `<g data-eq="seesaw"><rect x="246" y="250" width="168" height="62" fill="transparent"/>
+ <path d="M${SSX-16} 304 L${SSX} ${SSY} L${SSX+16} 304Z" fill="#a68cff"/>
+ <g id="ss"><rect x="-86" y="-5" width="172" height="9" rx="4" fill="#3cc9a0"/><path d="M-66 -5 V-18 M66 -5 V-18" stroke="#2fae84" stroke-width="5" stroke-linecap="round"/><circle r="5" fill="#fff"/></g></g>`}
+function sandSvg(){return `<g data-eq="sandbox"><rect x="104" y="294" width="104" height="44" fill="transparent"/>
+ <rect x="108" y="300" width="96" height="34" rx="8" fill="#c8925a"/><rect x="114" y="305" width="84" height="24" rx="5" fill="#f5d58a"/>
+ <path d="M124 322 h10 l-2 -10 h-6z" fill="#ff6b6b"/><path d="M134 312 q4 -6 8 -2" stroke="#ff6b6b" stroke-width="2" fill="none"/>
+ <g id="castle" transform="translate(178 324)"><g id="castleI" transform="scale(0)"><rect x="-12" y="-14" width="24" height="14" fill="#e8bf6a"/><rect x="-14" y="-22" width="8" height="10" fill="#e8bf6a"/><rect x="6" y="-22" width="8" height="10" fill="#e8bf6a"/><rect x="-4" y="-26" width="8" height="14" fill="#e8bf6a"/><path d="M0 -26 v-9 l8 3 -8 3" stroke="#a8743f" stroke-width="1.5" fill="#ff6f9f"/><rect x="-3" y="-8" width="6" height="8" rx="3" fill="#c8925a"/></g></g></g>`}
+function labels(){return `<g id="labels" ${words?'':'style="display:none"'}>${PGWORDS.map(([k,en,ko,x,y])=>{const w=Math.max(en.length*10+18,ko.length*12+16);return `<g class="lbl" data-word="${k}" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-15" width="${w}" height="34" rx="12"/><text text-anchor="middle" y="3">${en}</text><text class="k" text-anchor="middle" y="15">${ko}</text></g>`}).join('')}</g>`}
+function charSvg(w){return `<g id="ch-${w}" data-ch="${w}"><g class="sc"><rect x="-44" y="-160" width="88" height="164" fill="transparent"/>${chr(w,'happy')}</g><path class="mk" d="M-7 ${-Math.round(S[w]*(w==='me'?150:168)+6)} h14 l-7 9z" fill="#ff6f9f"/></g>`}
+const svg=$('pg');
+svg.innerHTML=bg()+slideSvg()+seesawSvg()+swingSvg()+sandSvg()+`<g id="chars">${charSvg('lulu')}${charSvg('me')}</g>`+labels();
+const R=d=>d*Math.PI/180;
+function cub(t){const [a,b,c,d]=CHUTE,u=1-t;return [0,1].map(i=>u*u*u*a[i]+3*u*u*t*b[i]+3*u*t*t*c[i]+t*t*t*d[i])}
+function place(w){const c=P[w];let x=c.x,y=c.y,r=c.r;
+ if(c.on==='sw0'||c.on==='sw1'){const i=+c.on[2],a=R(SW[i]);x=SWX[i]-SWL*Math.sin(a);y=SWY+SWL*Math.cos(a)+4;r=SW[i]}
+ else if(c.on==='ssL'||c.on==='ssR'){const k=c.on==='ssL'?-1:1,a=R(SS);x=SSX+k*(SSH-8)*Math.cos(a)+6*Math.sin(a);y=SSY+k*(SSH-8)*Math.sin(a)-6*Math.cos(a);r=SS*.6}
+ return [x,y+c.dy,r]}
+function render(){
+ for(const i of [0,1])$('sw'+i).setAttribute('transform',`rotate(${SW[i].toFixed(2)} ${SWX[i]} ${SWY})`);
+ $('ss').setAttribute('transform',`translate(${SSX} ${SSY}) rotate(${SS.toFixed(2)})`);
+ $('castleI').setAttribute('transform',`scale(${castle})`);
+ const ys={};
+ for(const w of ['lulu','me']){const [x,y,r]=place(w);ys[w]=y;const g=$('ch-'+w);g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)})`);
+  g.querySelector('.sc').setAttribute('transform',`scale(${S[w]} ${(S[w]*P[w].sy).toFixed(3)})`);g.querySelector('.mk').style.display=w===sel?'':'none'}
+ const box=$('chars'),front=ys.lulu>ys.me?'lulu':'me';if(box.lastElementChild.id!=='ch-'+front)box.appendChild($('ch-'+front))}
+render();
+
+/* ---------- 움직임 ---------- */
+const raf=()=>new Promise(r=>requestAnimationFrame(r));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+async function tween(ms,fn){const t0=performance.now();for(;;){const t=Math.min(1,(performance.now()-t0)/ms);fn(t);render();if(t>=1)return;await Promise.race([raf(),wait(50)])}}
+async function walkTo(w,x,y,sp=150){const c=P[w];c.on=null;c.r=0;const x0=c.x,y0=c.y,d=Math.hypot(x-x0,y-y0);if(d<2)return;const n=Math.max(1,Math.round(d/26));
+ await tween(d/sp*1000,t=>{c.x=x0+(x-x0)*t;c.y=y0+(y-y0)*t;c.dy=-Math.abs(Math.sin(t*n*Math.PI))*6});c.dy=0;render()}
+async function hop(w,fn){const c=P[w];const [x0,y0]=place(w);await tween(380,t=>{c.on=null;c.x=x0;c.y=y0;c.dy=-Math.sin(t*Math.PI)*22});c.dy=0;fn();render()}
+async function jumps(w,n){const c=P[w];for(let i=0;i<n;i++)await tween(420,t=>{c.dy=-Math.sin(t*Math.PI)*34;c.sy=t<.15||t>.85?.88:1});c.dy=0;c.sy=1;render()}
+async function line(w,o){sub(o[0],o[1]);await say(o[0],w,RATE[1])}
+async function narr(w,o){const me=w==='me';const en=me?o[0].replace(/^Lulu /,'She '):o[0],ko=me?o[1].replace(/^루루가 /,KID.subj+' '):o[1];sub(en,ko);await say(en,'bobo',RATE[1])}
+function sub(e,k){$('sE').textContent=e;$('sK').textContent=k||''}
+const clampG=(x,y)=>[Math.max(24,Math.min(576,x)),Math.max(262,Math.min(338,y))];
+
+/* ---------- 놀이기구 ---------- */
+const DO={
+ async slide(w,quiet){const L=PGSAY.slide,c=P[w];
+  await walkTo(w,57,302);const sp=line(w,L.climb);
+  await tween(1700,t=>{c.y=302-152*t;c.r=Math.sin(t*14)*4});c.r=0;await sp;
+  await walkTo(w,96,146,90);await line(w,L.top);
+  const dp=line(w,L.down);
+  await tween(1100,t=>{const e=t*t;const [x,y]=cub(e);const [x2,y2]=cub(Math.min(1,e+.02));c.x=x;c.y=y-6;c.r=Math.atan2(y2-y,x2-x)*180/Math.PI*.45});c.r=0;
+  await walkTo(w,262,312,120);await dp;
+  if(!quiet){await line(w,L.end);await narr(w,L.n)}},
+ async swing(w){const L=PGSAY.swing,o=other(w),i=0;
+  await walkTo(w,SWX[i],320);await hop(w,()=>{P[w].on='sw'+i});await line(w,L.sit);
+  await walkTo(o,SWX[i]-52,276);await line(w,L.push);await line(o,L.pusher);
+  const T=1700,ms=9000;let lines=[[2600,()=>line(w,L.high)],[5200,()=>line(w,L.fly)],[7000,()=>line(w,L.slow)]];
+  const t0=performance.now();const sw=tween(ms,t=>{const s=t*ms,A=s<4800?34*s/4800:34*(1-(s-4800)/4200);SW[i]=A*Math.sin(2*Math.PI*s/T);P[o].x=SWX[i]-52+Math.max(0,-Math.sin(2*Math.PI*s/T))*(s<4800?9:0)});
+  for(const [at,f] of lines){const d=at-(performance.now()-t0);if(d>0)await wait(d);await f()}
+  await sw;SW[i]=0;render();await hop(w,()=>{P[w].on=null;P[w].x=SWX[i];P[w].y=318;P[w].r=0});
+  await line(w,L.thanks);await narr(w,L.n)},
+ async seesaw(w){const L=PGSAY.seesaw,o=other(w);
+  await line(w,L.start);const cp=line(o,L.come);
+  await Promise.all([walkTo(w,SSX-SSH,312),walkTo(o,SSX+SSH,314)]);await cp;
+  await tween(400,t=>{SS=-14*t});
+  await Promise.all([hop(w,()=>{P[w].on='ssL'}),hop(o,()=>{P[o].on='ssR'})]);
+  for(let k=0;k<4;k++){const from=SS,to=k%2?-14:14;await tween(900,t=>{SS=from+(to-from)*ease(t)});
+   const up=to>0?w:o,dn=to>0?o:w;await line(up,L.up);if(k<2)await line(dn,L.down)}
+  const from=SS;const ep=line(w,L.end);await tween(1600,t=>{SS=from*Math.cos(t*Math.PI*3)*(1-t)});SS=0;await ep;
+  await Promise.all([hop(w,()=>{P[w].on=null;P[w].x=SSX-SSH-14;P[w].y=318;P[w].r=0}),hop(o,()=>{P[o].on=null;P[o].x=SSX+SSH+14;P[o].y=320;P[o].r=0})]);
+  await narr('lulu',L.n)},
+ async sandbox(w){const L=PGSAY.sandbox,c=P[w];
+  await walkTo(w,150,330);c.sy=.84;render();await line(w,L.play);
+  await tween(1200,t=>{c.r=Math.sin(t*Math.PI*6)*6;castle=t});c.r=0;await line(w,L.make);c.sy=1;await jumps(w,1);await narr(w,L.n)},
+ async run(w){const L=PGSAY.run,c=P[w];const lp=line(w,L.l);
+  const far=c.x<300?[540,322]:[60,322];await walkTo(w,...far,420);await walkTo(w,300,330,420);await lp;await narr(w,L.n)},
+ async jump(w){const L=PGSAY.jump;const lp=line(w,L.l);await jumps(w,3);await lp;await narr(w,L.n)},
+ async turns(w){const L=PGSAY.turns,o=other(w);
+  await line(w,L.a);await DO.slide(w,true);
+  await line(w,L.b);await line(o,L.a);
+  const gp=(async()=>{await wait(3600);await line(w,L.go)})();await DO.slide(o,true);await gp;
+  await walkTo(o,300,322);await line(o,L.again);await narr(w,PGSAY.slide.n)},
+ async twoswing(w){const L=PGSAY.twoswing,o=other(w);
+  await line(w,L.start);
+  await Promise.all([walkTo(w,SWX[0],320),walkTo(o,SWX[1],322)]);
+  await Promise.all([hop(w,()=>{P[w].on='sw0'}),hop(o,()=>{P[o].on='sw1'})]);
+  const ms=7500,T=1700;const sw=tween(ms,t=>{const s=t*ms,A=s<3000?26*s/3000:s>5500?26*(ms-s)/2000:26;SW[0]=A*Math.sin(2*Math.PI*s/T);SW[1]=A*Math.sin(2*Math.PI*s/T+.6)});
+  await wait(1800);await line(w,L.bf);await line(o,L.bf);await sw;SW=[0,0];render();
+  await Promise.all([hop(w,()=>{P[w].on=null;P[w].x=SWX[0];P[w].y=318;P[w].r=0}),hop(o,()=>{P[o].on=null;P[o].x=SWX[1];P[o].y=320;P[o].r=0})]);
+  await narr('lulu',L.n)}};
+const ORDER=['slide','swing','seesaw','sandbox','run','jump','turns','twoswing'];
+function setBusy(b){busy=b;document.querySelectorAll('.abtn[data-do]').forEach(x=>x.style.opacity=b?.55:1)}
+async function play(k,w){if(busy){toast('지금 노는 중이에요. 끝나면 다시 눌러요!');return}hush();setBusy(true);try{await DO[k](w||sel)}catch(e){console.error(e)}finally{setBusy(false);for(const x of ['lulu','me'])if(P[x].on){P[x].on=null}render()}}
+
+/* ---------- 핍의 명령 놀이 ---------- */
+let cmd=null;
+function showDots(){$('dots').innerHTML=cmd.list.map((_,i)=>`<i class="${i<cmd.i?'ok':''}"></i>`).join('')}
+async function cmdSay(){if(!cmd)return;const c=cmd.list[cmd.i];sub(c[0],'잘 듣고 맞는 곳을 눌러 봐요!');await say(c[0],'pip',RATE[0])}
+function cmdStart(){hush();cmd={list:shuffle(PGCMD),i:0};$('cmdBox').hidden=false;$('cmdB').classList.add('on');showDots();$('cmdBox').scrollIntoView({behavior:'smooth',block:'nearest'});cmdSay()}
+function cmdEnd(){cmd=null;$('cmdBox').hidden=true;$('cmdB').classList.remove('on')}
+async function answer(k,el){if(busy){toast('지금 노는 중이에요. 끝나면 다시 눌러요!');return}const c=cmd.list[cmd.i];
+ if(k!==c[2]){hush();if(el){el.classList.remove('shake');void el.getBBox?.();el.classList.add('shake')}sub('Try again!','다시 해 봐요! 🔊 다시 듣기로 들을 수 있어요');await say('Try again!','bobo',RATE[1]);return}
+ hush();chime();sub(c[0],c[1]+' — 맞아요!');await say(cmd.i%2?'Good job!':'Great job!','pip',RATE[1]);
+ await play(k);if(!cmd)return;cmd.i++;showDots();
+ if(cmd.i>=cmd.list.length){chime(true);confetti(40);sub('Great job! You did it!','명령을 모두 해냈어요!');await say('Great job! You did it!','lulu',RATE[1]);cmdEnd();return}
+ await wait(500);cmdSay()}
+$('cmdB').onclick=e=>{pop(e.currentTarget);if(cmd){cmdEnd();return}if(busy){toast('지금 노는 중이에요. 끝나면 다시 눌러요!');return}cmdStart()};
+$('cmdAgain').onclick=()=>{hush();cmdSay()};$('cmdStop').onclick=()=>{hush();cmdEnd();sub("Let's play!",'자유롭게 놀아요!')};
+
+/* ---------- 누르기 ---------- */
+function setSel(w){sel=w;document.querySelectorAll('[data-sel]').forEach(b=>b.classList.toggle('on',b.dataset.sel===w));render()}
+$('selRow').onclick=e=>{const b=e.target.closest('[data-sel]');if(b){pop(b);setSel(b.dataset.sel)}};
+$('abar').onclick=e=>{const b=e.target.closest('[data-do]');if(!b)return;pop(b);const k=b.dataset.do;if(cmd&&(k==='run'||k==='jump'))answer(k,b);else play(k)};
+$('wordsB').onclick=e=>{pop(e.currentTarget);words=!words;$('labels').style.display=words?'':'none';e.currentTarget.classList.toggle('on',words);sub(words?'Look at the words!':"Let's play!",words?'이름표를 누르면 핍이 읽어 줘요':'놀이기구를 눌러 타 봐요')};
+const toSvg=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
+svg.addEventListener('click',e=>{
+ const L=e.target.closest('[data-word]');if(L){const W=PGWORDS.find(x=>x[0]===L.dataset.word);hush();sub(W[1]+'!',W[2]);say(W[1]+'!','pip',RATE[0]);pop(L);return}
+ const C=e.target.closest('[data-ch]');if(C&&!busy){setSel(C.dataset.ch);hush();const w=C.dataset.ch;jumps(w,1);const o=PGSAY.hi;line(w,o);return}
+ const Q=e.target.closest('[data-eq]');if(Q){if(cmd)answer(Q.dataset.eq,Q);else play(Q.dataset.eq);return}
+ if(busy||cmd)return;const p=toSvg(e);if(p.y<230)return;const [x,y]=clampG(p.x,p.y);hush();walkTo(sel,x,y)});
+}
+</script>
+</body>
+</html>

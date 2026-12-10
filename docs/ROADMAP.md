@@ -49,6 +49,12 @@
 - 기록은 새 키(예: `bathroom`)로 `clean`·`merge`·`code()` 에 추가. `index.html` 의 `roomScene`·`actRoom` 에서 `RL.room` 으로 나눈다.
 - `tools/audio/extract.js` 에 새 대사를 넣고 음성을 다시 만든다.
 
+## 루루의 놀이터 (`playground.html`, 완료)
+
+미끄럼틀·그네(2개)·시소·모래놀이터. 놀이기구를 누르면 고른 친구가 걸어가서 타고 영어로 말하고, 보보가 설명한다. 둘이 같이 하는 것: 시소, 차례대로 미끄럼틀(My turn! / Your turn!), 같이 그네. 단어 보기(이름표 → 핍), 핍의 명령 놀이(6문제).
+- 대사·단어·명령은 `shared/content.js` 의 `PGSAY`·`PGWORDS`·`PGCMD`. 놀이기구 동작은 `playground.html` 의 `DO` 에 하나씩 async 함수로.
+- 기록은 저장하지 않는다(별·티켓 없음). 새 놀이기구를 더하면 그림 함수 + `DO` 항목 + 대사 + 음성.
+
 ## 공통 규칙 (세 작업 모두)
 
 - 기록 형식은 하위 호환: 새 데이터는 `state` 에 새 키로만 추가하고 `clean`(검증)·`merge`(합치기)·백업 코드(`code()`)에 반영한다.
