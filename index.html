@@ -321,12 +321,12 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
   <button class="yay en" id="yay">Yay!</button>
 </div></div>
 
-<script src="shared/content.js?v=20261210-223318"></script>
-<script src="shared/chars.js?v=20261210-223318"></script>
-<script src="shared/voice.js?v=20261210-223318"></script>
-<script src="shared/music.js?v=20261210-223318"></script>
-<script src="shared/state.js?v=20261210-223318"></script>
-<script src="shared/photodb.js?v=20261210-223318"></script>
+<script src="shared/content.js?v=20261211-221232"></script>
+<script src="shared/chars.js?v=20261211-221232"></script>
+<script src="shared/voice.js?v=20261211-221232"></script>
+<script src="shared/music.js?v=20261211-221232"></script>
+<script src="shared/state.js?v=20261211-221232"></script>
+<script src="shared/photodb.js?v=20261211-221232"></script>
 <script>
 {
 const LEVELS=[[0,'아기 토끼'],[20,'새싹 탐험가'],[60,'단어 모험가'],[120,'파닉스 마법사'],[210,'영어 공주'],[400,'영어 여왕']];const RS=7;
@@ -403,7 +403,9 @@ function actCards(){const w=W(),lv=w.lv,N=[10,10,12,12][lv]+(w.second?2:0),nOpt=
 function roomGot(){return TEST?ROOM.length:Math.min(ROOM.length,Math.floor(total()/RS))}
 function voiceTotal(){if(TEST)return 999;return Object.values(state.voice||{}).reduce((a,b)=>a+b,0)}
 function vBadge(v){let n=VBADGE[0][1];VBADGE.forEach(b=>{if(v>=b[0])n=b[1]});return n}
-function phraseOf(L){const src=L.review?L.lessons[0]:L;const sp=src.speak[src.speak.length-1];return sp?sp[1]:''}
+function phraseOf(L){const sp=L.review?L.speak[0]:L.speak[L.speak.length-1];return sp?sp[1]:''}
+/* 어제 복습의 표현: 어제가 주간 복습·도전이면 그 주 표현 중에서, 그 전날 복습과 겹치지 않게 고름 */
+function warmPhrase(n){const Y=lessonForDay(n-1);if(!Y)return null;if(!Y.review)return Y.speak[Y.speak.length-1];const prev=n>1?warmPhrase(n-1):null;const c=Y.speak.filter(s=>!prev||s[1]!==prev[1]);return seeded(c.length?c:Y.speak,n)[0]}
 function addVoice(n,quiet){const before=voiceTotal();state.voice=state.voice||{};state.voice[TODAY]=(state.voice[TODAY]||0)+n;save();render();const after=voiceTotal();
  const nv=VROOM.find(v=>before<v[2]&&after>=v[2]);const nb=VBADGE.find(b=>before<b[0]&&after>=b[0]);
  if(nv)toast(`목소리 별 ${after}개! 루루 방에 ${nv[0]}(${nv[1]})가 왔어요!`);else if(nb)toast(`새 배지: ${nb[1]}! 목소리 별 ${after}개`);else if(!quiet)toast(`목소리 별 +${n} (모두 ${after}개)`)}
@@ -422,7 +424,7 @@ function actSpeak(){const w=W(),lv=w.lv,rate=RATE[lv];const words=shuffle(w.word
   did.onclick=async()=>{did.disabled=true;quiet();chime(false);addVoice(1);const my2=runId;
    $('bq').textContent=right?"Yay! I'm right!":`Oh! ${x}!`;$('tip').classList.remove('pulse');$('tip').textContent=right?'보보가 맞혔대요!':KID.teacher;$('cd').textContent='';
    await (right?say("Yay! I'm right! Thank you!",'bobo',rate):sayMany([[`Oh! ${x}!`,'bobo'],['Thank you, teacher!','bobo']],rate));if(my2!==runId)return;await wait(500);if(my2!==runId)return;i++;teach()}};
- const roleIntro=()=>{const L=w.review?w.lessons[seeded([0,1,2,3,4],w.i)[0]]:w;const lines=L.story.filter(l=>!l.ask);
+ const roleIntro=()=>{const L=w.review?w.lessons[w.role]:w;const lines=L.story.filter(l=>!l.ask);
   $('stTitle').textContent='말하기 놀이 · 역할극';
   sb.innerHTML=`<div class="scene" style="max-width:520px">${scene({who:'lulu'})}</div><div class="sub">이번엔 ${KID.ga} 루루예요!</div><div class="subk">루루 대사가 나오면 ${KID.ga} 크게 말해요. 친구들이 대답해 줄 거예요.</div><div class="subk en">${L.title}</div><div class="row"><button class="btn" id="go">${SPK}역할극 시작</button></div>`;
   $('go').onclick=()=>play(L,lines)};
@@ -471,13 +473,13 @@ function actWords(){const w=W();const list=w.words;let i=0,seen=new Set(),auto=f
  show()}
 function actReview(){const n=curDay(),Y=n>0?lessonForDay(n-1):null;
  if(!Y){openStage('어제 복습',`<svg viewBox="0 0 24 24" width="96" height="96" class="hop"><use href="#starP"/></svg><div class="sub">오늘은 첫날이에요!</div><div class="subk">복습할 내용이 없으니 바로 시작해요</div><div class="row">${finishBtn('review','오늘 공부 시작!')}</div>`);say("Let's start!",'lulu');return}
- const pool=Y.words,N=5;let round=0,ans=null,tries=0,good=0;
+ const N=Math.min(5,Y.words.length),pool=shuffle(Y.words).slice(0,N);let round=0,ans=null,tries=0,good=0;
  openStage('어제 복습 · '+Y.ko,`<div class="dots" id="rd">${'<i></i>'.repeat(N)}</div><div class="sub">어제 배운 단어, 기억나요?</div><button class="btn alt" id="ra">${SPK}다시 듣기</button><div class="grid4" id="rg"></div>`);
- const next=()=>{if(round>=N)return phrase();let a;do{a=pool[Math.random()*pool.length|0]}while(a===ans&&pool.length>1);ans=a;tries=0;
-  const opts=shuffle([a,...shuffle(pool.filter(x=>x!==a)).slice(0,3)]);
+ const next=()=>{if(round>=N)return phrase();const a=pool[round];ans=a;tries=0;
+  const opts=shuffle([a,...shuffle(Y.words.filter(x=>x!==a)).slice(0,3)]);
   $('rg').innerHTML=opts.map(x=>`<button class="wc" data-w="${x}">${icon(x)}<span class="w en">${x}</span></button>`).join('');
   const my=runId;setTimeout(()=>{if(my===runId)say(ans,'lulu',RATE[Y.lv])},300)};
- const phrase=()=>{const sp=Y.speak[Y.speak.length-1];
+ const phrase=()=>{const sp=warmPhrase(n);
   sb.innerHTML=`<div class="sub">${good}/${N} 맞혔어요! 이제 어제의 표현!</div><div class="scene" style="max-width:420px">${scene({who:sp[0],m:{}})}</div><div class="sub en">${sp[1]}</div><div class="subk" id="rt">잘 듣고 따라 말해요</div><div class="row"><button class="btn alt" id="rl">${SPK}다시 듣기</button><button class="btn" id="rdn">말했어요!</button></div>`;
   const go=async()=>{const my=runId;await say(sp[1],sp[0],RATE[Y.lv]);if(my===runId){$('rt').textContent='이제 네 차례!';$('rt').classList.add('pulse')}};
   $('rl').onclick=()=>{hush();go()};
@@ -791,7 +793,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');window.save=save;
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261210-223318';
+const APP_VERSION='20261211-221232';
 let swReg=null;
 /* 서비스 워커 사용 안 함: 남아 있는 등록은 해제 */
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{if(rs.length){bootLog('SW 해제',String(rs.length));rs.forEach(r=>r.unregister())}}).catch(()=>{})}

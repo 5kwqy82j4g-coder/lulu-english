@@ -472,7 +472,9 @@ function mkLesson(i){const [title,ko,focus,words,st]=LS[i];const lv=Math.min(3,M
  return {i,title,ko,letter:focus,phon:words,words:all,lv,story,speak:pickSpeak(story,lv),rime:Object.fromEntries(all.map(x=>[x,WD[x][0]]))}}
 function seeded(arr,seed){let x=seed*7919+13;const r=()=>(x=(x*9301+49297)%233280)/233280;return arr.map(v=>[r(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1])}
 function mkReview(wk,second){const ls=[0,1,2,3,4].map(d=>mkLesson(wk*5+d));const lv=ls[4].lv;const all=[...new Set(ls.flatMap(l=>l.words))];
- return {review:true,second,i:ls[4].i,title:second?'Weekly Challenge':'Weekly Review',ko:second?'주간 도전':'주간 복습',letter:[...new Set(ls.flatMap(l=>l.letter.split(' · ')))].join(' · '),phon:[...new Set(ls.flatMap(l=>l.phon))],all,words:seeded(all,wk*2+(second?1:0)).slice(0,12),lv:second?Math.min(3,lv+1):lv,lessons:ls,story:null,rime:Object.assign({},...ls.map(l=>l.rime)),speak:ls.map(l=>l.speak[l.speak.length-1]).slice(0,second?5:4)}}
+ return {review:true,second,i:ls[4].i,title:second?'Weekly Challenge':'Weekly Review',ko:second?'주간 도전':'주간 복습',letter:[...new Set(ls.flatMap(l=>l.letter.split(' · ')))].join(' · '),phon:[...new Set(ls.flatMap(l=>l.phon))],all,words:seeded(all,wk*2+(second?1:0)).slice(0,12),lv:second?Math.min(3,lv+1):lv,lessons:ls,story:null,rime:Object.assign({},...ls.map(l=>l.rime)),speak:second?ls.map(l=>l.speak[0]):seeded(ls.slice(0,4).map(l=>l.speak[l.speak.length-1]),wk),
+ /* 역할극 이야기: 금요일(레슨 5) 이야기는 빼고, 주간 복습과 주간 도전이 서로 다른 레슨을 쓰도록 */
+ role:(seeded([0,1,2,3],wk)[0]+(second?2:0))%4}}
 const _lc={};function lessonForDay(n){if(n<0)return null;if(_lc[n])return _lc[n];const c=Math.floor(n/7)%8,d=n%7;return _lc[n]=d<5?mkLesson(c*5+d):mkReview(c,d===6)}
 function learned(w){return [...new Set(LS.slice(0,w.i+1).flatMap(x=>x[3]))]}
 const icon=(w,cls='')=>ICON[w]?`<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true">${ICON[w]}</svg>`:`<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true"><text x="50" y="56" font-size="64" text-anchor="middle" dominant-baseline="middle">${WD[w]?WD[w][1]:''}</text></svg>`;
