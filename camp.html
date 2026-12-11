@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>루루 캠프: 10밤 버티기</title>
+<meta name="theme-color" content="#8fd16f">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* 루루 캠프: 10밤 버티기 (docs/CAMP.md) — 두 태블릿 협동 영어 생존 게임. Lulu와 영어 놀이와는 별개 게임 */
+:root{--ink:#1f2a5a;--soft:#5b6796;--pink:#ff6f9f;--sun:#ffc23a;--mint:#3cc9a0;--card:#fff;--line:#d5e6f5;--grass:#8fd16f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{background:linear-gradient(#cfeeff,#e9f7ff 60%,#c9ecb6);color:var(--ink);font:18px/1.5 "Jua","Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+body.playing{overflow:hidden;touch-action:none;background:#5c9c48}
+.en{font-family:"Baloo 2","Jua",sans-serif;font-weight:800}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+.scr{max-width:980px;margin:0 auto;padding:16px max(3vw,14px) 40px}
+h1{font-size:clamp(28px,5vw,42px);font-weight:400;margin:4px 0 0;text-align:center;line-height:1.15}
+.sub{text-align:center;color:var(--soft);margin:2px 0 14px}
+h2{font-size:21px;font-weight:400;margin:14px 0 8px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.btn{border:0;border-radius:22px;background:var(--pink);color:#fff;padding:12px 26px;min-height:64px;font-size:24px;box-shadow:0 5px 0 #d94d7d}
+.btn.sun{background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #d9a020}
+.btn.mint{background:var(--mint);box-shadow:0 5px 0 #2a9e7c}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.chars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ch{background:var(--card);border:4px solid transparent;border-radius:22px;padding:6px 4px 8px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;align-items:center}
+.ch svg{width:100%;max-width:120px;height:auto;aspect-ratio:160/190}
+.ch.on{border-color:var(--pink);background:#ffe1ec}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lv{background:var(--card);border:4px solid transparent;border-radius:20px;padding:12px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;gap:2px}
+.lv b{font-weight:400;font-size:22px}.lv small{color:var(--soft);font-size:15px}
+.lv.on{border-color:var(--pink);background:#ffe1ec}
+.go{margin-top:22px}
+.note{text-align:center;color:var(--soft);font-size:16px;min-height:1.5em;margin-top:10px}
+.code{font-size:min(22vw,150px);letter-spacing:.12em;text-align:center;line-height:1.1;margin:10px 0;color:var(--pink)}
+.msg{text-align:center;font-size:20px;min-height:3em}
+.jcode{display:flex;gap:12px;justify-content:center;margin:12px 0}
+.jcode span{width:74px;height:90px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--line);display:grid;place-items:center;font-size:56px;color:var(--pink)}
+.keys{display:grid;grid-template-columns:repeat(3,96px);gap:10px;justify-content:center}
+.k{height:72px;border:0;border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--line);font-size:32px}
+.k:active{transform:translateY(3px)}
+.back{position:fixed;left:12px;top:12px;width:52px;height:52px;border-radius:50%;border:0;background:var(--card);box-shadow:0 3px 0 var(--line);font-size:26px;z-index:5}
+
+/* 게임 화면 */
+#game{position:fixed;inset:0}
+#cv{position:absolute;inset:0;display:block}
+.top{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:8px 10px;flex-wrap:wrap;pointer-events:none}
+.pill{background:rgba(255,255,255,.88);border-radius:999px;padding:3px 12px;box-shadow:0 3px 0 rgba(31,42,90,.18);display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:18px}
+.tbox{flex:1 1 180px;max-width:320px;display:flex;flex-direction:column;gap:2px}
+.bar{height:10px;border-radius:6px;transition:width .2s linear}
+.bar.day{background:var(--sun)}.bar.night{background:#8b9cff}.bar.boss{background:#a68cff}
+.bwrap{height:10px;border-radius:6px;background:rgba(31,42,90,.2);overflow:hidden}
+#fireBar{background:linear-gradient(90deg,#ff4f7b,#ffc23a)}
+.inv{display:flex;gap:6px;flex-wrap:wrap}
+.iv{background:rgba(255,255,255,.88);border-radius:12px;padding:2px 8px;box-shadow:0 3px 0 rgba(31,42,90,.18);font-size:18px}
+.iv b{font-weight:400;margin-left:3px}
+#skipB{pointer-events:auto;border:0;border-radius:999px;background:#6f7fe0;color:#fff;padding:4px 14px;font-size:16px;box-shadow:0 3px 0 #4a58b8}
+#pad{position:absolute;left:0;top:70px;bottom:0;width:55%;touch-action:none}
+#jbase{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.6);opacity:0;pointer-events:none;transition:opacity .15s}
+#jbase.on{opacity:1}
+#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.85);transform:translate(-50%,-50%)}
+.hint{position:absolute;left:18px;bottom:18px;color:rgba(255,255,255,.85);font-size:16px;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.acts{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:14px}
+#actB{width:150px;height:150px;border-radius:50%;border:0;background:var(--pink);color:#fff;font-size:26px;box-shadow:0 7px 0 #d94d7d;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;touch-action:none}
+#actB .ai{font-size:46px;line-height:1.1}
+#actB.dim{background:#c9a3b3;box-shadow:0 7px 0 #a08090}
+#actB:active{transform:translateY(4px);box-shadow:0 3px 0 #d94d7d}
+#craftB{width:96px;height:96px;border-radius:50%;border:0;background:var(--sun);color:var(--ink);font-size:18px;box-shadow:0 6px 0 #d9a020;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+#craftB span{font-size:36px}
+.panel{position:fixed;inset:0;background:rgba(20,29,69,.55);display:grid;place-items:center;z-index:10;padding:12px}
+.pbox{background:var(--card);border-radius:28px;padding:16px 18px 20px;width:min(760px,96vw);max-height:94vh;overflow:auto;box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.pbox h2{margin:0 0 10px;text-align:center}
+.rcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.rc{border:0;background:#fff7dd;border-radius:20px;padding:10px;box-shadow:0 4px 0 #ecd9a0;display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto auto;column-gap:8px;text-align:left}
+.rc .re{grid-row:1/4;font-size:44px;line-height:52px}
+.rc b{font-weight:400;font-size:21px}.rc small{color:var(--soft);font-size:14px;line-height:1.3}
+.rc .need{display:flex;gap:8px;font-size:17px}.rc .need .lack{color:#e0435e}
+.rc.no{opacity:.55}
+.x{border:0;background:#eef3fb;border-radius:999px;padding:8px 22px;font-size:20px;margin:14px auto 0;display:block}
+/* 문제 */
+.quiz{position:fixed;inset:0;z-index:12;background:rgba(20,29,69,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
+.quiz>*{max-width:760px}
+.qt{background:var(--sun);border-radius:999px;padding:4px 20px;font-size:20px}
+.qq{color:#fff;font-size:26px;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.qq .ko{font-size:20px;opacity:.9}.hintc{color:var(--sun)}
+.qbig{font-size:110px;line-height:1.1;background:#fff;border-radius:28px;padding:4px 28px}
+.qbig.sm{font-size:78px}
+.qsay{border:0;border-radius:999px;background:#fff;color:var(--ink);padding:8px 22px;font-size:20px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.qopts{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.qo{border:5px solid transparent;background:#fff;border-radius:26px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.qo.pic{width:min(26vw,190px);height:min(26vw,190px)}
+.qo .emo{font-size:min(15vw,110px);line-height:1}
+.qo.word{min-width:170px;font-size:38px;padding:10px 24px}
+.qo.right{border-color:var(--mint);background:#d9fbef}.qo.wrong{border-color:#ff4f7b;background:#ffe1ec}
+.slots{display:flex;gap:8px}
+.sl{width:58px;height:70px;border-radius:14px;background:rgba(255,255,255,.3);border:3px dashed #fff;display:grid;place-items:center;font:800 40px "Baloo 2",sans-serif;color:var(--ink)}
+.sl.on{background:#fff;border-style:solid}.sl.right{background:#d9fbef;border-color:var(--mint)}.sl.wrong{background:#ffe1ec;border-color:#ff4f7b}
+.tiles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tile{width:68px;height:72px;border:0;border-radius:16px;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2);font-size:40px}
+.tile:disabled{opacity:.3}
+.qtools .qb{border:0;border-radius:999px;background:rgba(255,255,255,.9);padding:6px 18px;font-size:18px}
+.qtools .qb:disabled{opacity:.4}
+.qres{min-height:44px;font-size:30px;text-align:center}
+.qres .good{color:#a8ffd9}.qres .bad{color:#fff}
+/* 알림 */
+#banner{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;z-index:9;background:rgba(255,255,255,.95);border-radius:28px;padding:14px 30px;text-align:center;transition:all .3s;box-shadow:0 8px 0 rgba(31,42,90,.2);width:max-content;max-width:90vw}
+#banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner b{display:block;font-weight:400;font-size:clamp(26px,4.5vw,40px)}#banner small{display:block;font-size:19px;color:var(--soft)}
+#toast{z-index:20;position:fixed;left:50%;bottom:24px;transform:translate(-50%,180%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:18px;font-size:18px;transition:transform .3s,opacity .3s;max-width:92vw;text-align:center;opacity:0;pointer-events:none}
+#toast.on{transform:translate(-50%,0);opacity:1}
+/* 엔딩 */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:14px 0}
+.card{border:0;background:#fff;border-radius:18px;padding:8px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;align-items:center}
+.card .emo{font-size:52px;line-height:1.15}.card b{font-size:24px}.card small{color:var(--soft)}
+@media (max-height:520px){#actB{width:120px;height:120px;font-size:22px}#actB .ai{font-size:36px}#craftB{width:80px;height:80px}.qbig{font-size:70px}.qo.pic{width:130px;height:130px}.qo .emo{font-size:76px}}
+@media (orientation:portrait){.rot{display:block!important}}
+.rot{display:none;position:absolute;left:50%;top:76px;transform:translateX(-50%);background:rgba(255,255,255,.9);border-radius:14px;padding:4px 12px;font-size:15px;pointer-events:none}
+</style>
+</head>
+<body>
+<!-- 처음 화면 -->
+<section id="lobby" class="scr" hidden>
+ <h1>🏕️ 루루 캠프: 10밤 버티기</h1>
+ <p class="sub">태블릿 두 대로 같이! 재료를 모으고, 영어 문제를 풀고, 밤을 버텨요</p>
+ <h2>내 캐릭터</h2><div class="chars" id="chars"></div>
+ <h2>이 태블릿의 영어 문제</h2><div class="levels" id="levels"></div>
+ <div class="row go"><button type="button" class="btn" id="mkB">🏠 방 만들기</button><button type="button" class="btn sun" id="jnB">🚪 방 들어가기</button><button type="button" class="btn alt" id="soloB">혼자 해 보기</button></div>
+ <p class="note" id="saveNote"></p>
+</section>
+<!-- 방 번호 기다리기 -->
+<section id="wait" class="scr" hidden>
+ <button type="button" class="back" aria-label="처음으로">←</button>
+ <h1>방 번호</h1><div class="code en" id="code">····</div>
+ <p class="msg" id="waitMsg"></p>
+ <div class="row"><button type="button" class="btn mint" id="resumeB" hidden></button><button type="button" class="btn" id="startB" hidden>시작!</button></div>
+</section>
+<!-- 방 들어가기 -->
+<section id="joinS" class="scr" hidden>
+ <button type="button" class="back" aria-label="처음으로">←</button>
+ <h1>방 들어가기</h1>
+ <div class="jcode en" id="jcode"></div>
+ <p class="msg" id="joinMsg"></p>
+ <div class="keys en" id="keys"></div>
+</section>
+<!-- 게임 -->
+<section id="game" hidden>
+ <canvas id="cv"></canvas>
+ <div id="pad"><div id="jbase"><div id="knob"></div></div></div>
+ <div class="top">
+  <span class="pill">🌙 <span class="en" id="nightN">1/10</span></span>
+  <div class="tbox"><span class="pill" id="phase">☀️ 낮</span><div class="bwrap"><div class="bar day" id="tbar"></div></div></div>
+  <div class="tbox" style="flex-basis:120px;max-width:180px"><span class="pill">🔥 모닥불 <span id="fireV">100</span></span><div class="bwrap"><div class="bar" id="fireBar"></div></div></div>
+  <div class="inv" id="inv"></div>
+  <span class="pill" id="mate"></span>
+  <button type="button" id="skipB" hidden>바로 밤으로 🌙</button>
+ </div>
+ <div class="rot">태블릿을 가로로 돌리면 더 넓게 보여요</div>
+ <div class="hint">왼쪽을 눌러 움직여요</div>
+ <div class="acts"><button type="button" id="craftB"><span>🔨</span>만들기</button><button type="button" id="actB"><span class="ai">✋</span>행동</button></div>
+ <div class="panel" id="craft" hidden><div class="pbox"><h2>🔨 무엇을 만들까요? <small style="color:var(--soft)">(영어 문제 1개)</small></h2><div class="rcs" id="craftList"></div><button type="button" class="x" id="craftX">닫기</button></div></div>
+ <div class="panel" id="lost" hidden><div class="pbox" style="text-align:center"><h2>연결이 끊겼어요</h2><p>방을 만든 태블릿이 켜져 있는지 확인해요</p><button type="button" class="btn" id="reB">다시 연결</button></div></div>
+</section>
+<!-- 엔딩 -->
+<section id="end" class="scr" hidden>
+ <h1>🎉 10밤을 모두 버텼어요!</h1>
+ <p class="sub">왕 슬라임을 물리쳤어요. 같이 모은 단어 카드 <b id="endN">0</b>장 — 눌러서 들어 봐요</p>
+ <div class="cards" id="cards"></div>
+ <div class="row"><button type="button" class="btn" id="againB">처음 화면으로</button></div>
+</section>
+<div class="quiz" id="quiz" hidden></div>
+<div id="banner"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="shared/content.js?v=20261212-001044"></script>
+<script src="shared/chars.js?v=20261212-001044"></script>
+<script src="shared/voice.js?v=20261212-001044"></script>
+<script>/* 꾸민 모습만 읽기 전용으로(앱 기록 lulu-progress 에는 쓰지 않음) */
+let state={};try{const s=JSON.parse(localStorage.getItem('lulu-progress')||'{}');if(s&&typeof s==='object')state={me:s.me,luluLook:s.luluLook,game:s.game&&{equip:s.game.equip}}}catch(e){}</script>
+<script src="camp/net.js?v=20261212-001044"></script>
+<script src="camp/words.js?v=20261212-001044"></script>
+<script src="camp/game.js?v=20261212-001044"></script>
+<script>document.title='루루 캠프: 10밤 버티기'</script>
+</body>
+</html>
