@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>루루의 교실</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#cfeeff">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* 루루의 교실: 부엉이 선생님(Ms. Owl)이 칠판에 영어 퀴즈를 내고, 반 친구들(보보·핍·코코·모모·루루)과 함께 풀어요.
+   수업 = 아침 인사 → 출석 부르기 → 퀴즈 6문제 → 칭찬 도장(하루 3개까지, state.school)
+   색·글꼴은 index.html 과 같게: 하늘색 바탕, 코랄 핑크, 햇살 노랑 / Jua + Baloo 2 */
+:root{color-scheme:light dark;
+--bg:light-dark(#cfeeff,#141d45);--bg2:light-dark(#e9f7ff,#1c2757);--card:light-dark(#ffffff,#24306a);
+--ink:light-dark(#1f2a5a,#f3f5ff);--soft:light-dark(#5b6796,#aeb8e8);
+--pink:#ff6f9f;--pinkL:light-dark(#ffe1ec,#5a2a4a);--sun:#ffc23a;--sunL:light-dark(#fff2c8,#4d4220);
+--mint:#3cc9a0;--line:light-dark(#d5e6f5,#34407e)}
+*{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Jua","Baloo 2",system-ui,sans-serif;overflow-x:clip}
+.en{font-family:"Baloo 2","Jua",sans-serif;font-weight:800}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto;padding:12px max(4vw,14px) 90px;display:grid;gap:12px}
+.top{display:flex;align-items:center;gap:12px}
+.top h1{font-size:clamp(24px,5vw,34px);font-weight:400;margin:0;flex:1;line-height:1.1}
+.x{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:var(--card);font:inherit;font-size:24px;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line);display:grid;place-items:center;text-decoration:none;padding:0}
+.btn{font:inherit;font-size:20px;border:0;border-radius:20px;background:var(--pink);color:#fff;padding:12px 22px;min-height:52px;cursor:pointer;box-shadow:0 5px 0 #d94d7d;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;touch-action:manipulation}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn.sun{background:var(--sun);color:#1f2a5a;box-shadow:0 5px 0 #d9a020}
+.btn.big{font-size:24px;min-height:70px;padding:10px 26px;border-radius:24px}
+.btn:active{transform:translateY(3px)}
+button:focus-visible,a:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.hint{color:var(--soft);font-size:15px;text-align:center;margin:0}
+.say{background:var(--card);border-radius:22px;padding:10px 16px;text-align:center;box-shadow:0 4px 0 var(--line);min-height:76px;display:grid;align-content:center}
+.say .en{font-size:clamp(22px,4.4vw,30px);line-height:1.2}
+.say #sK{color:var(--soft);font-size:17px}
+.scene{border-radius:26px;overflow:hidden;box-shadow:0 5px 0 var(--line);background:#fff3d6;touch-action:manipulation}
+.scene svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+[data-who],[data-stuff]{cursor:pointer}
+.hopG{animation:hopG .5s;transform-box:fill-box;transform-origin:bottom}
+@keyframes hopG{40%{transform:translateY(-10px)}}
+.chalk{font-family:"Baloo 2",sans-serif;font-weight:800;fill:#fff}
+.chalkK{font-family:"Jua",sans-serif;fill:#d8f0e2}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:18px;height:18px;border-radius:50%;background:var(--line)}.dots i.ok{background:var(--mint)}.dots i.miss{background:var(--sun)}
+.ch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ch.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ch button{font:inherit;border:0;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line);padding:10px;cursor:pointer;min-height:96px;display:grid;place-items:center;gap:2px;touch-action:manipulation}
+.ch button svg{width:min(110px,24vw);height:auto}
+.ch .w{font-family:"Baloo 2";font-weight:800;font-size:clamp(26px,6vw,36px);line-height:1}
+.ch .k{font-size:15px;color:var(--soft)}
+.ch .big{font-size:44px;line-height:1}
+.ch button.right{background:#d6f7ea;box-shadow:0 5px 0 var(--mint)}
+.ch button.wrong{animation:shake .4s}
+.ch button:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.panel{background:var(--sunL);border-radius:22px;padding:12px 16px;display:grid;gap:10px}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(.88)}75%{transform:scale(1.1)}100%{transform:scale(1)}}
+.pop{animation:pop .45s}
+.stampIn{animation:stampIn .6s;transform-box:fill-box;transform-origin:center}
+@keyframes stampIn{0%{transform:scale(2.4);opacity:0}70%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.hopG,.pop,.stampIn,.ch button.wrong{animation:none}}
+#toast{z-index:20;position:fixed;left:50%;bottom:24px;transform:translate(-50%,180%);background:var(--ink);color:var(--bg2);padding:14px 22px;border-radius:18px;font-size:18px;transition:transform .3s;max-width:92vw;text-align:center}
+#toast:not(.on){visibility:hidden;transition:transform .3s,visibility 0s .3s}
+#toast.on{transform:translate(-50%,0)}
+#testBar{position:sticky;top:0;z-index:6;background:#1f2a5a;color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+#mus{position:fixed;right:12px;top:max(10px,env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;border:0;background:var(--card);box-shadow:0 3px 0 var(--line);z-index:15;cursor:pointer;display:grid;place-items:center;padding:0}
+#mus svg{width:24px;height:24px}
+.cf{position:fixed;top:-12px;width:10px;height:14px;border-radius:3px;z-index:30;animation:fall 2.4s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(max-width:600px){.ch{gap:8px}.ch button{min-height:84px}.btn.big{font-size:20px;min-height:60px}}
+</style>
+</head>
+<body>
+<div id="testBar" hidden><b>체험 모드</b><span>칭찬 도장이 저장되지 않아요</span></div>
+<div class="wrap">
+<header class="top"><a class="x" href="./" aria-label="메인 화면으로">‹</a><h1>루루의 교실</h1><span style="width:52px"></span></header>
+<div class="say" aria-live="polite"><div class="en" id="sE">Welcome to our class!</div><div id="sK">친구들과 선생님을 눌러 인사해요. 수업을 시작하면 선생님이 퀴즈를 내요!</div></div>
+<div class="scene"><svg id="cls" viewBox="0 0 600 380" role="img" aria-label="교실: 칠판, 부엉이 선생님, 반 친구들"></svg></div>
+<div class="row" id="startRow"><button class="btn big" id="goClass">🔔 수업 시작</button><button class="btn sun big" id="goQuiz">📝 바로 퀴즈</button></div>
+<div class="panel" id="qPanel" hidden>
+ <div class="dots" id="dots"></div>
+ <div class="ch" id="ch"></div>
+ <div class="row"><button class="btn alt" id="again">🔊 다시 듣기</button><button class="btn alt" id="stop">수업 그만하기</button></div>
+</div>
+<p class="hint" id="stampHint"></p>
+</div>
+<button id="mus" aria-label="배경 음악 켜기/끄기"></button>
+<div id="toast" role="status"></div>
+
+<script src="shared/content.js?v=20261211-223544"></script>
+<script src="shared/chars.js?v=20261211-223544"></script>
+<script src="shared/voice.js?v=20261211-223544"></script>
+<script src="shared/music.js?v=20261211-223544"></script>
+<script src="shared/state.js?v=20261211-223544"></script>
+<script>
+{
+let tt=null;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
+const pop=el=>{if(!el)return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')};
+function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cs=['#ff6f9f','#ffc23a','#3cc9a0','#5aa8ff','#a68cff'];for(let i=0;i<n;i++){const c=document.createElement('div');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%5];c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
+if(TEST)$('testBar').hidden=false;
+duckHook=on=>duck(on);musIcon();
+$('mus').addEventListener('click',()=>{if(mus.on&&(!mus.timer||!AC||AC.state!=='running')){mStart();if(AC)AC.resume().then(musIcon).catch(()=>{})}else if(mus.on){mus.on=false;mStop()}else{mus.on=true;mStart()}try{localStorage.setItem('lulu-music',mus.on?'1':'0')}catch(e){}musIcon()});
+let musGo=false;const startMus=()=>{if(musGo)return;musGo=true;if(mus.on){musSong('home');mStart()}musIcon()};['pointerup','keydown'].forEach(ev=>addEventListener(ev,startMus,{passive:true}));
+
+/* ---------- 오늘까지 배운 단어 (게임과 같은 방식) ---------- */
+const curLesson=()=>{if(TEST)return LS.length-1;const L=lessonForDay(Math.max(0,dayNum(TODAY)));return L?Math.min(LS.length-1,L.i):0};
+const ABSTRACT=new Set(['thank you','sorry','please','good','hooray']);
+let POOL=[],LETTER=[];
+function setPool(){POOL=wordsUpTo(curLesson()).filter(w=>WD[w]&&!ABSTRACT.has(w));LETTER=POOL.filter(w=>/^[a-z]{3,7}$/.test(w))}
+setPool();
+const others=(ans,n,list=POOL)=>shuffle(list.filter(w=>w!==ans&&WD[w][1]!==WD[ans][1])).slice(0,n);
+const pic=(w,x,y,s)=>icon(w,'').replace('<svg ',`<svg x="${x}" y="${y}" width="${s}" height="${s}" `);
+
+/* ---------- 교실 그림 ---------- */
+const BACK=[['bobo',200],['pip',285],['coco',370],['momo',455]],FRONT=[['lulu',258],['me',398]];
+const SC={owl:.8,bobo:.42,pip:.42,coco:.42,momo:.42,lulu:.52,me:.58};
+const desk=(x,y,h,id)=>`<g ${id?`data-stuff="${id}"`:''}><rect x="${x-40}" y="${y}" width="80" height="9" rx="3" fill="#e0b27a"/><rect x="${x-35}" y="${y+9}" width="70" height="${h}" rx="3" fill="#c8925a"/><rect x="${x-14}" y="${y+16}" width="28" height="6" rx="3" fill="#b98149"/></g>`;
+const kid=(w,x,y)=>`<g transform="translate(${x} ${y})"><g id="k-${w}" data-who="${w}"><rect x="-44" y="-170" width="88" height="170" fill="transparent" transform="scale(${SC[w]})"/><g transform="scale(${SC[w]})">${chr(w,'happy')}</g><text id="h-${w}" x="${w==='owl'?34:20}" y="${-Math.round(SC[w]*150)}" font-size="${w==='lulu'||w==='me'?26:22}" opacity="0">✋</text></g></g>`;
+function stamps(){const n=(state.school&&state.school.n)||0,show=n%10||(n?10:0);let s='';for(let i=0;i<10;i++){const x=486+(i%5)*20,y=150+Math.floor(i/5)*24;s+=`<circle cx="${x}" cy="${y}" r="8" fill="${i<show?'#ff6f9f':'#fff'}" stroke="#f3c9d8" stroke-width="2" ${i===show-1?'id="lastSt"':''}/>${i<show?`<text x="${x}" y="${y+4}" font-size="10" text-anchor="middle" fill="#fff">★</text>`:''}`}return `<g data-stuff="stamp"><rect x="470" y="122" width="112" height="70" rx="10" fill="#fff" stroke="#ffc23a" stroke-width="3"/><text x="526" y="138" font-size="12" text-anchor="middle" fill="#5b6796" font-family="Jua">칭찬 도장 ${n}개</text>${s}</g>`}
+function scene(){return `<rect width="600" height="380" fill="#fff3d6"/><rect y="0" width="600" height="14" fill="#ffd27a"/>
+ ${'ABCDEFGHIJ'.split('').map((c,i)=>`<g transform="translate(${170+i*28} 7)"><path d="M-11 0 H11 L0 14Z" fill="${['#ff8fb3','#5aa8ff','#ffc23a','#3cc9a0','#b99cff'][i%5]}"/><text y="10" font-size="9" text-anchor="middle" fill="#fff" font-family="Baloo 2" font-weight="800">${c}</text></g>`).join('')}
+ <rect y="292" width="600" height="88" fill="#e8c9a0"/><path d="M0 292 H600" stroke="#d6b07f" stroke-width="4"/>
+ <g data-stuff="window"><rect x="476" y="24" width="104" height="90" rx="8" fill="#fff"/><rect x="482" y="30" width="92" height="78" rx="4" fill="#9fd8ff"/><path d="M528 30 V108 M482 69 H574" stroke="#fff" stroke-width="4"/><circle cx="555" cy="48" r="8" fill="#fff8c4"/><path d="M486 104 q14 -22 30 0 z M510 104 q18 -30 36 0z" fill="#8fd1a8"/></g>
+ <g data-stuff="clock" transform="translate(84 62)"><circle r="26" fill="#fff" stroke="#5aa8ff" stroke-width="6"/><path d="M0 0 V-15 M0 0 L11 6" stroke="#1f2a5a" stroke-width="3.5" stroke-linecap="round"/><circle r="3" fill="#ff6f9f"/></g>
+ ${stamps()}
+ <g data-stuff="board"><rect x="146" y="26" width="308" height="160" rx="10" fill="#b07a46"/><rect x="156" y="36" width="288" height="140" rx="6" fill="#2f6b4f"/><rect x="250" y="176" width="100" height="7" rx="3" fill="#8f6a44"/><rect x="262" y="171" width="18" height="5" rx="2" fill="#fff"/><rect x="290" y="171" width="12" height="5" rx="2" fill="#ffd27a"/></g>
+ <g id="bd" pointer-events="none"></g>
+ ${BACK.map(([w,x])=>kid(w,x,268)).join('')}${BACK.map(([w,x])=>desk(x,250,30)).join('')}
+ ${kid('owl',84,330)}<g><rect x="14" y="292" width="140" height="10" rx="3" fill="#a68cff"/><rect x="20" y="302" width="128" height="46" rx="4" fill="#8f72e6"/><g data-stuff="globe" transform="translate(126 292)"><path d="M-9 0 h18 l-3 -5 h-12z" fill="#c9a043"/><path d="M0 -5 V-14" stroke="#c9a043" stroke-width="3"/><circle cy="-26" r="14" fill="#5aa8ff"/><path d="M-8 -34 q6 1 5 7 q-6 3 -9 -2z M2 -24 q8 -3 9 3 q-3 6 -9 3z" fill="#3cc9a0"/></g><g data-stuff="book" transform="translate(44 292)"><rect x="-16" y="-10" width="32" height="10" rx="2" fill="#ff6b6b"/><rect x="-14" y="-18" width="28" height="8" rx="2" fill="#ffc23a"/><rect x="-12" y="-17" width="24" height="2" fill="#fff"/></g></g>
+ ${FRONT.map(([w,x])=>kid(w,x,346)).join('')}${FRONT.map(([w,x])=>desk(x,330,50,w==='lulu'?'desk':'')).join('')}`}
+const svg=$('cls');svg.innerHTML=scene();
+const BD=$('bd');
+function board(h){BD.innerHTML=h}
+function boardIdle(){const d=new Date(),day=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()];board(`<text class="chalk" x="300" y="92" font-size="34" text-anchor="middle">Hello, class!</text><text class="chalk" x="300" y="130" font-size="22" text-anchor="middle" opacity=".85">Today is ${day}.</text><text class="chalkK" x="300" y="160" font-size="15" text-anchor="middle">오늘은 ${['일','월','화','수','목','금','토'][d.getDay()]}요일</text>`)}
+boardIdle();
+
+/* ---------- 말하기 ---------- */
+function sub(e,k){$('sE').textContent=e;$('sK').textContent=k||''}
+function bump(w){const ws=w==='all'?['bobo','pip','coco','momo','lulu','me']:[w];for(const x of ws){const g=$('k-'+x);if(!g)continue;g.classList.remove('hopG');void g.getBBox();g.classList.add('hopG')}}
+function hand(w,on){const t=$('h-'+w);if(t)t.setAttribute('opacity',on?1:0)}
+async function line(w,en,ko){sub(en,ko);bump(w);await say(en,w==='all'?'lulu':w,RATE[1])}
+const TL=k=>CLS.t[k];
+const alive=m=>m===runId&&cls;
+
+/* ---------- 수업 ---------- */
+let cls=null; // {list,i,ok,first}
+function showDots(){$('dots').innerHTML=cls.list.map((q,i)=>`<i class="${q.res||''}"></i>`).join('')}
+function choices(html,two){const c=$('ch');c.className='ch'+(two?' two':'');c.innerHTML=html}
+function makeList(){setPool();const types=shuffle(['what','find','letter','bobo','what','find']);if(LETTER.length<3)types.forEach((t,i)=>{if(t==='letter')types[i]='what'});
+ const used=new Set();return types.map(t=>{const src=t==='letter'?LETTER:POOL;let w;let n=0;do{w=src[Math.random()*src.length|0]}while(used.has(w)&&n++<30);used.add(w);return {t,w}})}
+function setPlaying(on){$('startRow').hidden=on;$('qPanel').hidden=!on}
+async function begin(withMorning){hush();const m=runId;cls={list:makeList(),i:0};setPlaying(true);showDots();choices('');$('again').hidden=true;
+ if(withMorning){
+  for(const [w,en,ko] of CLS.morning){await line(w,en,ko);if(!alive(m))return}
+  for(const [w,en] of CLS.roll){const nm=CLS.names[en.replace('?','').toLowerCase()];await line(w,en,w==='owl'&&nm?`${nm[1]}?`:(en==='Here!'?'네!':'그리고 너는?'));if(!alive(m))return}
+  choices(`<button id="here"><span class="big">🙋</span><span class="w">Here!</span><span class="k">네! (눌러서 대답해요)</span></button>`,false);$('ch').style.gridTemplateColumns='1fr';
+  await new Promise(res=>{$('here').onclick=async()=>{$('here').disabled=true;await line('me','Here!','네!');res()}});$('ch').style.gridTemplateColumns='';if(!alive(m))return;
+  await line('owl',TL('here')[0],TL('here')[1]);if(!alive(m))return}
+ else{await line('owl',TL('start')[0],TL('start')[1]);if(!alive(m))return}
+ ask()}
+const PRAISE=['right','good','great'];
+async function praise(m){const k=PRAISE[cls.i%3];await line('owl',TL(k)[0],TL(k)[1])}
+/* 듣기·첫 글자 문제에서는 답이 보이지 않게 말풍선에 단어를 쓰지 않음 */
+async function sayWord(w){sub('🔊 . . .','선생님 말을 잘 들어요');bump('owl');await say(w,'owl',RATE[0])}
+function mark(ok){const q=cls.list[cls.i];if(!q.res)q.res=ok?'ok':'miss';showDots()}
+async function ask(){const m=runId;const q=cls.list[cls.i],w=q.w;$('again').hidden=true;choices('');
+ const kids=['coco','momo','pip'];
+ if(q.t==='what'){board(pic(w,240,44,120));await line('owl',TL('what')[0],TL('what')[1]);if(!alive(m))return;
+  const hk=CLS.hands[Math.random()*CLS.hands.length|0];hand(hk[0],1);await line(hk[0],hk[1],hk[2]);hand(hk[0],0);if(!alive(m))return;
+  const opts=shuffle([w,...others(w,2)]);choices(opts.map(x=>`<button data-a="${x}"><span class="w">${x}</span></button>`).join(''));
+  bindPick(x=>x===w,async b=>{await say('Yes! '+w+'!','pip',RATE[1]);board(pic(w,180,44,120)+`<text class="chalk" x="370" y="118" font-size="40" text-anchor="middle">${w}</text>`)})}
+ else if(q.t==='find'){board(`<text class="chalk" x="300" y="100" font-size="44" text-anchor="middle">👂 Listen!</text><text class="chalkK" x="300" y="140" font-size="18" text-anchor="middle">잘 듣고 그림을 찾아요</text>`);
+  await line('owl',TL('find')[0],TL('find')[1]);if(!alive(m))return;await sayWord(w);if(!alive(m))return;$('sK').textContent='어떤 그림일까요?';
+  const opts=shuffle([w,...others(w,2)]);choices(opts.map(x=>`<button data-a="${x}">${icon(x,'')}</button>`).join(''));$('again').hidden=false;$('again').onclick=()=>{hush();sayWord(w)};
+  bindPick(x=>x===w,async()=>{board(pic(w,180,44,120)+`<text class="chalk" x="370" y="118" font-size="40" text-anchor="middle">${w}</text>`);await say('Yes! '+w+'!','pip',RATE[1])})}
+ else if(q.t==='letter'){const f=w[0],rest=w.slice(1);board(pic(w,176,48,110)+`<text class="chalk" x="380" y="118" font-size="44" text-anchor="middle"><tspan fill="#ffd27a">_</tspan>${rest}</text>`);
+  await line('owl',TL('letter')[0],TL('letter')[1]);if(!alive(m))return;await sayWord(w);if(!alive(m))return;$('sK').textContent='첫 글자를 골라요';
+  const ab='abcdefghijklmnopqrstuvwxyz'.split('').filter(c=>c!==f),opts=shuffle([f,...shuffle(ab).slice(0,2)]);
+  choices(opts.map(x=>`<button data-a="${x}"><span class="w" style="font-size:48px">${x}</span></button>`).join(''));$('again').hidden=false;$('again').onclick=()=>{hush();sayWord(w)};
+  bindPick(x=>x===f,async()=>{board(pic(w,176,48,110)+`<text class="chalk" x="380" y="118" font-size="44" text-anchor="middle"><tspan fill="#ffd27a">${f}</tspan>${rest}</text>`);await say('Yes! '+w+'!','pip',RATE[1])})}
+ else{/* bobo: 보보가 손을 들고 말한 답이 맞는지 판단 */
+  const bw=Math.random()<.5?w:others(w,1)[0]||w;q.bw=bw;board(pic(w,240,44,120));
+  await line('owl',TL('who')[0],TL('who')[1]);if(!alive(m))return;hand('bobo',1);await line('bobo',bw+'?','보보: '+bw+'?');hand('bobo',0);if(!alive(m))return;
+  await line('owl',TL('bobo')[0],TL('bobo')[1]);if(!alive(m))return;
+  choices(`<button data-a="yes"><span class="big">⭕</span><span class="k">맞아요</span></button><button data-a="no"><span class="big">❌</span><span class="k">아니에요</span></button>`,true);
+  bindPick(x=>(x==='yes')===(bw===w),async()=>{
+   if(bw===w){await line('bobo',CLS.bobo.yay[0],CLS.bobo.yay[1]);return}
+   await line('owl',TL('help')[0],TL('help')[1]);if(!alive(m))return;
+   const opts=shuffle([w,bw,...others(w,1).filter(x=>x!==bw)]).slice(0,3);if(!opts.includes(w))opts[0]=w;
+   choices(shuffle(opts).map(x=>`<button data-a="${x}"><span class="w">${x}</span></button>`).join(''));
+   await new Promise(res=>bindPick(x=>x===w,async()=>{await line('bobo','Oh! '+w+'!','보보: 아하! '+w+'!');if(!alive(m))return;await line('bobo',CLS.bobo.thanks[0],CLS.bobo.thanks[1]);res()},true))
+  },false)}}
+/* 고르기: 맞으면 onRight 후 칭찬하고 다음 문제. inner=true 면 칭찬·다음 없이 onRight 만 */
+function bindPick(ok,onRight,inner){const m=runId;let tries=0;
+ $('ch').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
+  if(ok(b.dataset.a)){$('ch').querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('right');hush();const m2=runId;chime(false);if(!inner)mark(!tries);
+   await onRight(b);if(m2!==runId)return;if(inner)return;await praise(m2);if(m2!==runId||!cls)return;bump('all');await wait(300);next()}
+  else{tries++;if(!inner&&tries===1)mark(false);b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');hush();line('owl',TL('again')[0],TL('again')[1])}}}
+async function next(){cls.i++;if(cls.i<cls.list.length)return ask();
+ const m=runId;const ok=cls.list.filter(q=>q.res==='ok').length;choices('');$('again').hidden=true;
+ board(`<text class="chalk" x="300" y="96" font-size="40" text-anchor="middle">⭐ ${ok} / ${cls.list.length}</text><text class="chalk" x="300" y="140" font-size="26" text-anchor="middle">Well done!</text>`);
+ chime(true);confetti(40);bump('all');await line('owl',TL('end')[0],TL('end')[1]);if(m!==runId)return;
+ const st=state.school||{n:0};const today=st.d===TODAY?(st.c||0):0;
+ if(today<3){state.school={n:(st.n||0)+1,d:TODAY,c:today+1};save();svg.querySelector('[data-stuff="stamp"]').outerHTML=stamps();const l=$('lastSt');if(l)l.classList.add('stampIn');await line('owl',TL('stamp')[0],TL('stamp')[1])}
+ else sub('Well done, class!','오늘 칭찬 도장은 3개까지예요. 퀴즈는 계속 풀 수 있어요!');
+ cls=null;setPlaying(false);stampHint()}
+function stop(){hush();cls=null;setPlaying(false);boardIdle();['bobo','pip','coco','momo'].forEach(w=>hand(w,0));sub('Welcome to our class!','친구들과 선생님을 눌러 인사해요')}
+function stampHint(){const st=state.school||{n:0};const c=st.d===TODAY?(st.c||0):0;$('stampHint').textContent=`칭찬 도장 ${st.n||0}개 · 오늘 ${c}/3 · 수업을 끝까지 하면 도장을 받아요${TEST?' (체험 모드는 저장 안 함)':''}`}
+stampHint();
+$('goClass').onclick=e=>{pop(e.currentTarget);begin(true)};
+$('goQuiz').onclick=e=>{pop(e.currentTarget);begin(false)};
+$('stop').onclick=stop;
+
+/* ---------- 자유롭게 누르기 ---------- */
+svg.addEventListener('click',e=>{if(cls)return;
+ const K=e.target.closest('[data-who]');if(K){const w=K.dataset.who;hush();const h=CLS.hello[w];line(w,h[0],h[1]);return}
+ const S=e.target.closest('[data-stuff]');if(S){const k=S.dataset.stuff;if(k==='stamp'){const n=(state.school&&state.school.n)||0;hush();sub(`${n} stamps!`,`칭찬 도장 ${n}개! 도장 10개마다 판이 새로 채워져요`);return}const x=CLS.stuff.find(s=>s[0]===k);if(x){hush();sub(x[1]+'!',x[2]);say(x[1]+'!','pip',RATE[0]);pop(S)}}});
+}
+</script>
+</body>
+</html>

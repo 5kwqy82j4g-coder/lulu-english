@@ -580,3 +580,17 @@ const PGSAY={
 const PGWORDS=[['slide','slide','미끄럼틀',150,236],['ladder','ladder','사다리',52,206],['swing','swing','그네',515,322],['seesaw','seesaw','시소',330,322],['sandbox','sandbox','모래놀이터',72,322],['tree','tree','나무',570,152],['bird','bird','새',250,40],['sun','sun','해',62,40],['cloud','cloud','구름',412,46],['flower','flower','꽃',226,312]];
 /* 명령 놀이: 핍이 말하면 맞는 곳을 눌러요. [영어, 한글, 정답(놀이기구 또는 run/jump)] */
 const PGCMD=[["Go down the slide!",'미끄럼틀을 타!','slide'],["Swing on the swing!",'그네를 타!','swing'],["Ride the seesaw!",'시소를 타!','seesaw'],["Play in the sand!",'모래에서 놀아!','sandbox'],["Run!",'달려!','run'],["Jump!",'점프!','jump']];
+
+/* ---------- 루루의 교실 (classroom.html) ----------
+   부엉이 선생님(owl)과 반 친구들(보보·핍·코코·모모·루루·나). 선생님이 영어 퀴즈를 내요. [영어, 한글] */
+const CLS={
+ names:{owl:['Ms. Owl','부엉이 선생님'],bobo:['Bobo','보보'],pip:['Pip','핍'],coco:['Coco','코코'],momo:['Momo','모모'],lulu:['Lulu','루루']},
+ hello:{owl:["Good morning, class!",'안녕하세요, 여러분!'],bobo:["Hi! I'm Bobo! I like honey!",'안녕! 나는 보보야. 나는 꿀을 좋아해!'],pip:["Hi! I'm Pip! I can sing!",'안녕! 나는 핍이야. 나는 노래할 수 있어!'],coco:["Hi! I'm Coco! I like balls!",'안녕! 나는 코코야. 나는 공을 좋아해!'],momo:["Hi! I'm Momo! I like books!",'안녕! 나는 모모야. 나는 책을 좋아해!'],lulu:["We are in the same class!",'우리는 같은 반이야!'],me:["I love my class!",'나는 우리 반이 정말 좋아!']},
+ morning:[['owl',"Good morning, class!",'안녕하세요, 여러분!'],['all',"Good morning, Ms. Owl!",'안녕하세요, 부엉이 선생님!']],
+ roll:[['owl','Bobo?'],['bobo','Here!'],['owl','Pip?'],['pip','Here!'],['owl','Coco?'],['coco','Here!'],['owl','Momo?'],['momo','Here!'],['owl','Lulu?'],['lulu','Here!'],['owl','And you?']],
+ t:{start:["Let's start the quiz!",'퀴즈를 시작해요!'],what:["What is this?",'이게 뭐예요?'],find:["Listen and find it!",'잘 듣고 그림을 찾아요!'],letter:["What is the first letter?",'첫 글자는 뭘까요?'],who:["Who knows?",'아는 사람?'],bobo:["Is Bobo right?",'보보 말이 맞을까요?'],help:["Let's help Bobo!",'보보를 도와줘요! 맞는 단어를 골라요'],right:["That's right!",'맞았어요!'],good:["Good job!",'잘했어요!'],great:["Great!",'훌륭해요!'],again:["Try again!",'다시 해 봐요!'],end:["Well done, class! See you tomorrow!",'모두 잘했어요! 내일 또 만나요!'],stamp:["Here is a stamp for you!",'칭찬 도장을 줄게요!'],here:["Thank you! Now, let's start!",'고마워요! 이제 시작해요!']},
+ hands:[['coco',"I know!",'저요!'],['momo',"Me! Me!",'저요, 저요!'],['pip',"I know!",'저요!']],
+ bobo:{yay:["Yay! I'm right! Thank you!",'야호! 내가 맞았어! 고마워!'],oops:["Oops!",'앗!'],thanks:["Thank you!",'고마워!']},
+ /* 교실 물건: 누르면 핍이 단어를 말해요 [키, 영어, 한글] */
+ stuff:[['board','board','칠판'],['clock','clock','시계'],['window','window','창문'],['desk','desk','책상'],['globe','globe','지구본'],['book','book','책']]};
+

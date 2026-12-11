@@ -4,7 +4,7 @@ let duckHook=null;
 /* 목소리: Claude 음성 → 기기 영어 음성 순서로 */
 let T=null;const VOICE={lulu:'airy',bobo:'rounded',pip:'glassy',all:'buttery',nar:'buttery'};let runId=0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function web(text,who,rate){return new Promise(res=>{const fb=setTimeout(res,4000+text.length*140);try{const ss=window.speechSynthesis;if(!ss){clearTimeout(fb);setTimeout(res,900+text.length*60);return}const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate*.95;u.pitch={lulu:1.5,bobo:.8,pip:1.8,me:1.35}[who]||1.1;const vs=ss.getVoices();const v=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>{clearTimeout(fb);res()};window.__u=u;ss.speak(u)}catch(e){}})}
+function web(text,who,rate){return new Promise(res=>{const fb=setTimeout(res,4000+text.length*140);try{const ss=window.speechSynthesis;if(!ss){clearTimeout(fb);setTimeout(res,900+text.length*60);return}const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate*.95;u.pitch={lulu:1.5,bobo:.8,pip:1.8,me:1.35,owl:1.05,coco:1.4,momo:1.6}[who]||1.1;const vs=ss.getVoices();const v=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>{clearTimeout(fb);res()};window.__u=u;ss.speak(u)}catch(e){}})}
 /* 미리 녹음한 자연스러운 음성(audio/) 우선, 없으면 기기 음성 */
 let CLIPS=null;fetch('audio/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{CLIPS=j}).catch(()=>{});
 let curAudio=null,curResolve=null;
