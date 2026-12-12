@@ -74,6 +74,8 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 .iv{background:rgba(255,255,255,.88);border-radius:12px;padding:2px 8px;box-shadow:0 3px 0 rgba(31,42,90,.18);font-size:18px}
 .iv b{font-weight:400;margin-left:3px}
 #mus{pointer-events:auto;border:0;border-radius:999px;background:rgba(255,255,255,.88);width:40px;height:34px;padding:5px 8px;box-shadow:0 3px 0 rgba(31,42,90,.18);margin-left:auto}#mus svg{width:22px;height:22px;display:block}
+#pauseB{pointer-events:auto;border:0;border-radius:999px;background:rgba(255,255,255,.88);width:44px;height:34px;padding:0;font-size:20px;line-height:34px;box-shadow:0 3px 0 rgba(31,42,90,.18)}
+#pzQt{font-size:18px;line-height:1.5}
 #skipB{pointer-events:auto;border:0;border-radius:999px;background:#6f7fe0;color:#fff;padding:4px 14px;font-size:16px;box-shadow:0 3px 0 #4a58b8}
 #pad{position:absolute;left:0;top:70px;bottom:0;width:55%;touch-action:none}
 #jbase{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.6);opacity:0;pointer-events:none;transition:opacity .15s}
@@ -212,12 +214,18 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
   <button type="button" class="pill" id="hintP" hidden></button>
   <button type="button" id="skipB" hidden>바로 밤으로 🌙</button>
   <button type="button" id="mus" aria-label="배경 음악 켜고 끄기"></button>
+  <button type="button" id="pauseB" aria-label="잠깐 멈추기">⏸</button>
  </div>
  <div class="rot">태블릿을 가로로 돌리면 더 넓게 보여요</div>
  <div class="hint">왼쪽을 눌러 움직여요</div>
  <div class="acts"><button type="button" id="craftB"><span>🔨</span>만들기</button><button type="button" id="actB"><span class="ai">✋</span>행동</button></div>
  <div class="panel" id="craft" hidden><div class="pbox"><h2>🔨 무엇을 만들까요? <small style="color:var(--soft)">(영어 문제 1개)</small></h2><div class="rcs" id="craftList"></div><button type="button" class="x" id="craftX">닫기</button></div></div>
  <div id="coach" hidden><span class="ce"></span><div class="cx"><b class="ct" style="font-weight:400"></b><span class="cs"></span></div><div class="cb"><button type="button" id="coachN">다음 ▶</button><button type="button" id="coachX">건너뛰기</button></div></div>
+ <div class="panel" id="pauseP" hidden style="z-index:13"><div class="pbox" style="text-align:center;width:min(480px,94vw)">
+  <h2 id="pzT">⏸ 잠깐 멈췄어요</h2>
+  <div id="pzA"><p id="pzS"></p><div class="row"><button type="button" class="btn mint" id="pzGo">▶ 계속하기</button><button type="button" class="btn alt" id="pzQuit">그만하기</button></div></div>
+  <div id="pzQ" hidden><p>정말 그만할까요?</p><p id="pzQt"></p><div class="row"><button type="button" class="btn" id="pzYes">네, 그만할래요</button><button type="button" class="btn mint" id="pzNo">아니요, 더 할래요</button></div></div>
+ </div></div>
  <div class="panel" id="lost" hidden><div class="pbox" style="text-align:center"><h2>연결이 끊겼어요</h2><p>방을 만든 태블릿이 켜져 있는지 확인해요</p><button type="button" class="btn" id="reB">다시 연결</button></div></div>
 </section>
 <!-- 엔딩 -->
@@ -245,15 +253,15 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 <div class="quiz" id="quiz" hidden></div>
 <div id="banner"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="shared/content.js?v=20261213-002136"></script>
-<script src="shared/chars.js?v=20261213-002136"></script>
-<script src="shared/voice.js?v=20261213-002136"></script>
-<script src="shared/music.js?v=20261213-002136"></script>
+<script src="shared/content.js?v=20261213-050132"></script>
+<script src="shared/chars.js?v=20261213-050132"></script>
+<script src="shared/voice.js?v=20261213-050132"></script>
+<script src="shared/music.js?v=20261213-050132"></script>
 <script>/* 꾸민 모습만 읽기 전용으로(앱 기록 lulu-progress 에는 쓰지 않음) */
 let state={};try{const s=JSON.parse(localStorage.getItem('lulu-progress')||'{}');if(s&&typeof s==='object')state={me:s.me,luluLook:s.luluLook,game:s.game&&{equip:s.game.equip}}}catch(e){}</script>
-<script src="camp/net.js?v=20261213-002136"></script>
-<script src="camp/words.js?v=20261213-002136"></script>
-<script src="camp/game.js?v=20261213-002136"></script>
+<script src="camp/net.js?v=20261213-050132"></script>
+<script src="camp/words.js?v=20261213-050132"></script>
+<script src="camp/game.js?v=20261213-050132"></script>
 <script>document.title='루루 캠프: 10밤 버티기'</script>
 </body>
 </html>

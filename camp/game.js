@@ -342,7 +342,7 @@ function sfxTo(pid,k){if(pid===myId)sfx(k);else send({t:'sfx',k})}
 function msgTo(pid,m){if(pid===myId)toast(m);else send({t:'msg',m})}
 function bannerAll(m,s,ms){banner(m,s,ms);send({t:'ban',m,s,ms})}
 const r1=v=>Math.round(v*10)/10;
-function snap(){return {t:'s',ph:G.ph,n:G.night,tm:r1(G.t),fire:Math.round(G.fire),inv:G.inv,wc:G.words.length,wg:G.gold,
+function snap(){return {t:'s',ph:G.ph,pz:G.pz|0,n:G.night,tm:r1(G.t),fire:Math.round(G.fire),inv:G.inv,wc:G.words.length,wg:G.gold,
  fl:[G.fireLv,G.fireXp,G.fireReady?1:0],fd:G.fireDone,we:G.weather,rb:G.rainbow?1:0,sd:G.stoneDone?1:0,sv:G.saved,si:G.sides,
  L:G.lost?[G.lost.k,Math.round(G.lost.x),Math.round(G.lost.y)]:0,
  PT:G.pets.map(p=>[p.id,p.k,p.stage,Math.round(p.x),Math.round(p.y),p.need||0,p.f]),EG:G.eggs.map(e=>[e.id,e.n]),
@@ -357,7 +357,7 @@ let W0={R:[],C:[],D:[]};   // 재료·상자·장식
 const disp={};        // 손님 쪽 부드럽게 보이기
 const local={x:CX,y:CY+90,face:1,tp:0}; // 손님 내 위치
 let FX=[];
-function toView(s){return {ph:s.ph,night:s.n,t:s.tm,fire:s.fire,inv:s.inv,wc:s.wc,gold:s.wg|0,
+function toView(s){return {ph:s.ph,pz:s.pz|0,night:s.n,t:s.tm,fire:s.fire,inv:s.inv,wc:s.wc,gold:s.wg|0,
  fireLv:s.fl?s.fl[0]:1,fireXp:s.fl?s.fl[1]:0,fireReady:!!(s.fl&&s.fl[2]),fireDone:s.fd||[],weather:s.we||'',rainbow:!!s.rb,stoneDone:!!s.sd,saved:s.sv||[],sides:s.si||[0,1],
  lost:s.L?{k:s.L[0],x:s.L[1],y:s.L[2]}:null,pets:(s.PT||[]).map(a=>({id:a[0],k:a[1],stage:a[2],x:a[3],y:a[4],need:a[5]||null,f:a[6]})),eggs:(s.EG||[]).map(a=>({id:a[0],n:a[1]})),
  players:s.P.map(a=>a&&{id:a[0],x:a[1],y:a[2],hp:a[3],down:!!a[4],quiz:!!a[5],face:a[6],char:a[7],on:!!a[8],tp:a[9],anim:!!a[10],hurt:!!a[11],role:a[12],mhp:a[13]||3}),
@@ -373,7 +373,7 @@ function setupInput(){
  pad.addEventListener('pointermove',e=>{if(e.pointerId!==inp.jid)return;let dx=e.clientX-inp.ox,dy=e.clientY-inp.oy;const d=Math.hypot(dx,dy),R=56;if(d>R){dx*=R/d;dy*=R/d}inp.mx=dx/R;inp.my=dy/R;knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`});
  const end=e=>{if(e.pointerId!==inp.jid)return;inp.jid=null;inp.mx=inp.my=0;base.classList.remove('on')};
  pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
- addEventListener('keydown',e=>{if($('game').hidden||!$('quiz').hidden)return;const k=e.key.toLowerCase();inp.keys.add(k);if(k===' '||k==='enter'){e.preventDefault();doAct()}if(k==='c')openCraft()});
+ addEventListener('keydown',e=>{if($('game').hidden)return;if(e.key==='Escape'&&$('lost').hidden){e.preventDefault();pzToggle();return}if(!$('quiz').hidden||paused())return;const k=e.key.toLowerCase();inp.keys.add(k);if(k===' '||k==='enter'){e.preventDefault();doAct()}if(k==='c')openCraft()});
  addEventListener('keyup',e=>inp.keys.delete(e.key.toLowerCase()));
  $('actB').addEventListener('pointerdown',e=>{e.preventDefault();try{ac()}catch(_){}doAct();clearInterval(holdT);holdT=setInterval(()=>{const c=curCtx;if(c&&(c.k==='gather'||c.k==='hit'||c.k==='shoot'||c.k==='feed'))doAct()},300)});
  const stopHold=()=>{clearInterval(holdT)};$('actB').addEventListener('pointerup',stopHold);$('actB').addEventListener('pointerleave',stopHold);$('actB').addEventListener('pointercancel',stopHold);
@@ -381,15 +381,17 @@ function setupInput(){
  if($('mus')){$('mus').addEventListener('click',musToggle);try{musIcon()}catch(e){}}
  $('hintP').addEventListener('click',()=>{if(hintLine)CAMPW.speak(hintLine)});
  /* 소리는 손을 댄 뒤에만 나므로, 게임 화면을 처음 누를 때 음악을 켬 */
- addEventListener('pointerdown',()=>{if(HAS_MUS&&mus.on&&!mus.timer&&!$('game').hidden)musGo()});
- document.addEventListener('visibilitychange',()=>{if(!HAS_MUS)return;if(document.hidden)mStop();else if(!$('game').hidden)musGo()});
- $('skipB').addEventListener('click',()=>{if(ROLE==='guest')link&&link.send({t:'skip'});else if(G&&G.ph==='day')G.t=Math.min(G.t,3)});
+ addEventListener('pointerdown',()=>{if(HAS_MUS&&mus.on&&!mus.timer&&!$('game').hidden&&!paused())musGo()});
+ document.addEventListener('visibilitychange',()=>{if(!HAS_MUS)return;if(document.hidden)mStop();else if(!$('game').hidden&&!paused())musGo()});
+ $('skipB').addEventListener('click',()=>{if(paused())return;if(ROLE==='guest')link&&link.send({t:'skip'});else if(G&&G.ph==='day')G.t=Math.min(G.t,3)});
+ $('pauseB').addEventListener('click',pzToggle);$('pzGo').addEventListener('click',()=>pzAsk(false));$('pzQuit').addEventListener('click',pzQuitAsk);
+ $('pzNo').addEventListener('click',()=>pzView(false));$('pzYes').addEventListener('click',quitGame);
  $('coachN').addEventListener('click',()=>tutNext(true));$('coachX').addEventListener('click',tutSkip);
 }
 let holdT=null,curCtx=null;
 function moveVec(){let mx=inp.mx,my=inp.my;const k=inp.keys;if(k.has('arrowleft')||k.has('a'))mx-=1;if(k.has('arrowright')||k.has('d'))mx+=1;if(k.has('arrowup')||k.has('w'))my-=1;if(k.has('arrowdown')||k.has('s'))my+=1;const d=Math.hypot(mx,my);if(d>1){mx/=d;my/=d}return [mx,my]}
-function doAct(){if(!$('quiz').hidden)return;if(ROLE==='guest'){link&&link.send({t:'act'})}else if(G)act(myId)}
-function openCraft(){if(!$('quiz').hidden||!V)return;const inv=V.inv,me=V.players[myId];
+function doAct(){if(!$('quiz').hidden||paused())return;if(ROLE==='guest'){link&&link.send({t:'act'})}else if(G)act(myId)}
+function openCraft(){if(!$('quiz').hidden||!V||paused())return;const inv=V.inv,me=V.players[myId];
  $('craftList').innerHTML=RECIPES.map(r=>{const locked=r.lv&&V.fireLv<r.lv;const need=needFor(r,me);const ok=!locked&&Object.keys(need).every(k=>inv[k]>=need[k]);return `<button type="button" class="rc${ok?'':' no'}" data-r="${r.id}"><span class="re">${locked?'🔒':r.e}</span><b>${r.n}</b><small>${locked?`모닥불 ${r.lv}단계에 열려요`:r.d}</small><span class="need">${Object.keys(need).map(k=>{const it=INV.find(i=>i[0]===k);return `<i class="${inv[k]>=need[k]?'':'lack'}">${it[1]} ${need[k]}</i>`}).join('')}</span></button>`}).join('');
  $('craftList').querySelectorAll('.rc').forEach(b=>b.onclick=()=>{$('craft').hidden=true;if(ROLE==='guest')link&&link.send({t:'craft',r:b.dataset.r});else craft(myId,b.dataset.r)});
  $('craft').hidden=false}
@@ -595,7 +597,7 @@ function tutShow(e,t,s,tip){const c=$('coach');c.hidden=false;c.querySelector('.
 function tutNext(btn){if(tut.tip){tut.tip=null;$('coach').hidden=true;return}
  if(!tut.on)return;tut.i++;tut.st=null;if(!btn)try{chime(false)}catch(e){}if(tut.i>=TSTEPS.length)tutSkip()}
 function tutSkip(){tut.on=false;tut.tip=null;TUT.main=1;tutSave();$('coach').hidden=true}
-function tutTick(p){if(!V||$('game').hidden)return;
+function tutTick(p){if(!V||$('game').hidden||V.pz)return;
  if(V.ph==='win'){$('coach').hidden=true;return}
  if(tut.on){const st=TSTEPS[tut.i];if(!st){tutSkip();return}
   if(!tut.st)tut.st={moved:0,lx:p?p.x:0,ly:p?p.y:0,wood0:V.inv.wood,fx0:V.fireXp,fl0:V.fireLv,wc0:V.wc,b0:V.torches.length+V.fences.length,t:0};
@@ -612,29 +614,66 @@ function tutTick(p){if(!V||$('game').hidden)return;
 let last=0,frameDt=0,sendT=0,inT=0;
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.1,(ts-last)/1000||0);last=ts;frameDt=dt;if($('game').hidden)return;campSong();
  const [mx,my]=moveVec();
- if(ROLE!=='guest'&&G){const p=G.players[myId];if(p&&!p.down&&!p.quiz&&G.ph!=='fail')moveBody(p,mx,my,dt);else if(p){p.vx=p.vy=0}
-  if(G.ph!=='win')step(dt);
+ if(ROLE!=='guest'&&G){const p=G.players[myId];if(p&&!p.down&&!p.quiz&&G.ph!=='fail'&&!G.pz)moveBody(p,mx,my,dt);else if(p){p.vx=p.vy=0}
+  if(G.ph!=='win'&&!G.pz)step(dt);
   if(G.resDirty){G.resDirty=false;setWorld(world());send(world())}
   const s=snap();V=toView(s);sendT-=dt;if(sendT<=0){sendT=1/12;send(s)}}
  else if(ROLE==='guest'&&V){const me=V.players[myId];
   if(me&&me.tp!==local.tp){local.tp=me.tp;local.x=me.x;local.y=me.y;local.vx=local.vy=0}
   if(me&&(me.down||me.quiz)){local.x=me.x;local.y=me.y;local.vx=local.vy=0}
-  else if(V.ph!=='fail')moveBody(local,mx,my,dt);
+  else if(V.ph!=='fail'&&!V.pz)moveBody(local,mx,my,dt);else{local.vx=local.vy=0}
   inT-=dt;if(inT<=0){inT=1/15;link&&link.send({t:'in',x:Math.round(local.x),y:Math.round(local.y),f:local.face})}}
- render(dt);hud(dt)}
+ render(dt);hud(dt);pzSync()}
+
+
+/* ================= 잠깐 멈춤 · 그만하기 =================
+   세상은 방을 만든 쪽(혼자 하기 포함)만 움직이므로 멈춤도 그쪽이 정한다.
+   G.pz: 0=움직임, 1=방 만든 쪽이 멈춤, 2=손님이 멈춤. 둘 중 누구나 다시 움직일 수 있다. */
+let guestBye=false,byeGot=false,pzHold=0,pzReq=false,pzOpen=false;
+const paused=()=>!!(V&&V.pz)||pzOpen;
+function pzSet(on,by){if(!G||G.ph==='win')return;G.pz=on?by+1:0;
+ if(on)G.players.forEach(p=>{if(p){p.vx=p.vy=0}});
+ const s=snap();V=toView(s);send(s)}
+function pzAsk(on){pzHold=performance.now()+1500;pzReq=on;if(ROLE==='guest'){if(!link)return;link.send({t:'pz',on:on?1:0});if(V)V.pz=on?2:0}else pzSet(on,0);pzSync()}
+function pzToggle(){if($('game').hidden||!V||V.ph==='win')return;pzAsk(!(V.pz||pzOpen))}
+function pzView(q){$('pzA').hidden=q;$('pzQ').hidden=!q}
+function pzQuitAsk(){
+ $('pzQt').innerHTML=ROLE==='guest'?'친구는 계속 놀 수 있어요.<br>다시 하려면 같은 방 번호를 넣어요.'
+  :`지금까지 한 것은 저장돼요.<br>다음에 <b>${V.night>LAST?LAST:V.night}번째 밤부터 이어하기</b>를 누르면 돼요.`+(ROLE==='host'&&link?'<br>친구 게임도 같이 끝나요.':'');
+ pzView(true)}
+/* 화면을 멈춤 상태에 맞춤(매 프레임, 바뀔 때만 DOM을 건드림) */
+function pzSync(){/* 손님은 방금 누른 것을 잠깐 믿음(호스트 답이 오기 전 옛 화면이 와도 깜빡이지 않게) */
+ const want=(ROLE==='guest'&&performance.now()<pzHold?pzReq:!!(V&&V.pz))&&$('end').hidden&&$('lost').hidden;
+ if(want===pzOpen){if(want)pzWho();return}
+ pzOpen=want;$('pauseP').hidden=!want;
+ if(want){pzView(false);pzWho();$('craft').hidden=true;inp.keys.clear();inp.mx=inp.my=0;clearInterval(holdT);if(HAS_MUS)try{mStop()}catch(e){}}
+ else{pzView(false);musGo()}}
+let pzLast=-1;
+function pzWho(){const pv=ROLE==='guest'&&performance.now()<pzHold?(pzReq?(V.pz||2):0):V.pz,mine=pv===myId+1,k=(mine?1:2)+(ROLE==='solo'?10:0);if(k===pzLast)return;pzLast=k;
+ $('pzT').textContent=mine?'⏸ 잠깐 멈췄어요':'⏸ 친구가 잠깐 멈췄어요';
+ $('pzS').textContent=ROLE==='solo'?'쉬고 나서 계속하기를 눌러요':mine?'친구 화면도 같이 멈춰요':'둘 중 누구나 계속하기를 누를 수 있어요'}
+function quitGame(){$('pzYes').disabled=true;
+ if(ROLE==='guest'){byeGot=true;const l=link;link=null;try{l&&l.send({t:'bye'})}catch(e){}setTimeout(()=>{try{l&&l.close()}catch(e){}location.reload()},250);return}
+ if(G&&G.ph!=='win'){try{writeSave();writePets()}catch(e){}}
+ send({t:'bye'});setTimeout(()=>{link=null;try{room&&room.close()}catch(e){}location.reload()},300)}
+function hostBye(){byeGot=true;$('pauseP').hidden=true;pzOpen=false;
+ const b=$('lost');b.querySelector('h2').textContent='친구가 게임을 그만했어요';b.querySelector('p').textContent='다음에 또 같이 해요!';$('reB').textContent='처음 화면으로';$('reB').onclick=()=>location.reload();b.hidden=false}
 
 /* ================= 연결 ================= */
 function hostMsg(m){if(fsMsg(m))return;if(!G&&m.t!=='hello')return;const p=G&&G.players[1];
  if(m.t==='hello'){guestInfo={char:CHARS.some(c=>c[0]===m.char)?m.char:'bobo',level:m.level==='hard'?'hard':'easy',role:ROLES.some(r=>r[0]===m.role)?m.role:'wood'};
   if(G){if(!G.players[1]){G.players[1]=newPlayer(1,guestInfo);G.players[1].mhp=G.players[1].hp=has('rabbit')?4:3}else{G.players[1].on=true;G.players[1].char=guestInfo.char;G.players[1].level=guestInfo.level;G.players[1].role=guestInfo.role;G.players[1].tp++}link.send({t:'hi',you:1,started:true});link.send(world());toast('친구가 들어왔어요!')}
   else{link.send({t:'hi',you:1,started:false});waitUI()}return}
+ if(m.t==='bye'){guestBye=true;return}
+ if(m.t==='pz'){pzSet(!!m.on,1);return}
  if(!p)return;
+ if(G.pz&&m.t!=='qr')return;
  if(m.t==='in'){if(!p.down&&!p.quiz){p.x=Math.max(30,Math.min(W-30,+m.x||0));p.y=Math.max(60,Math.min(H-20,+m.y||0));p.face=m.f<0?-1:1}}
  else if(m.t==='act')act(1);
  else if(m.t==='craft')craft(1,m.r);
  else if(m.t==='qr')quizDone(m.qid,!!m.ok,m.w);
  else if(m.t==='skip'){if(G.ph==='day')G.t=Math.min(G.t,3)}}
-function onGuestLeave(){link=null;if(G&&G.players[1]){const p=G.players[1];p.on=false;p.quiz=false;Object.keys(G.quizzes).forEach(k=>{if(G.quizzes[k].pid===1)delete G.quizzes[k]});toast('친구 연결이 끊겼어요. 같은 방 번호로 다시 들어올 수 있어요')}else waitUI()}
+function onGuestLeave(){link=null;const bye=guestBye;guestBye=false;if(G&&G.players[1]){const p=G.players[1];p.on=false;p.quiz=false;Object.keys(G.quizzes).forEach(k=>{if(G.quizzes[k].pid===1)delete G.quizzes[k]});if(G.pz===2)G.pz=1;toast(bye?'친구가 그만했어요. 같은 방 번호로 다시 들어올 수 있어요':'친구 연결이 끊겼어요. 같은 방 번호로 다시 들어올 수 있어요')}else waitUI()}
 async function makeRoom(){ROLE='host';myId=0;show('wait');$('code').textContent='····';$('waitMsg').textContent='방을 만드는 중…';$('startB').hidden=true;$('resumeB').hidden=true;
  try{room=await NET.host(c=>{link=c;c.onmsg=hostMsg},onGuestLeave,hostSig)}catch(e){$('waitMsg').textContent='방을 만들지 못했어요. 인터넷 연결을 확인하고 다시 해 봐요.';return}
  $('code').textContent=room.code;waitUI()}
@@ -656,7 +695,7 @@ async function joinRoom(){ROLE='guest';myId=1;$('joinMsg').textContent='연결�
  const slow=setTimeout(()=>{$('joinMsg').textContent='조금 더 걸려요. 다른 길로 찾는 중이에요…'},8000);
  try{link=await NET.join(joinCode,lostHost);clearTimeout(slow)}catch(e){clearTimeout(slow);const c=e&&e.code||e;$('joinMsg').innerHTML=esc(JOINERR[c]||JOINERR.nohost)+(e&&e.diag?`<br><small class="diag">${esc(c+' · '+e.diag)}</small>`:'');joinCode='';drawCode();return}
  link.onmsg=guestMsg;link.send({t:'hello',char:ME.char,level:ME.level,role:ME.role});$('joinMsg').textContent='연결됐어요! 방을 만든 쪽에서 시작을 누르면 시작해요'}
-function lostHost(){link=null;if(ROLE!=='guest')return;$('lost').hidden=false}
+function lostHost(){link=null;if(ROLE!=='guest'||byeGot)return;$('pauseP').hidden=true;$('lost').hidden=false}
 function guestMsg(m){
  if(fsMsg(m))return;
  if(m.t==='hi'){if(m.started){show('game');resize()}}
@@ -668,7 +707,8 @@ function guestMsg(m){
  else if(m.t==='msg')toast(m.m);
  else if(m.t==='ban')banner(m.m,m.s,m.ms);
  else if(m.t==='quiz'){$('craft').hidden=true;CAMPW.ask(ME.level,m.title,m.opt&&typeof m.opt==='object'?m.opt:{}).then(r=>link&&link.send({t:'qr',qid:m.qid,ok:r.ok,w:r.word}))}
- else if(m.t==='end')showEnd(m)}
+ else if(m.t==='end')showEnd(m)
+ else if(m.t==='bye')hostBye()}
 
 /* ================= 엔딩: 루루 패션쇼 → 캠프 꾸미기 → 단어 카드 ================= */
 let END=null;
