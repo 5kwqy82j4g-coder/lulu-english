@@ -51,6 +51,7 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 .go{margin-top:22px}
 .note{text-align:center;color:var(--soft);font-size:16px;min-height:1.5em;margin-top:10px}
 .code{font-size:min(22vw,150px);letter-spacing:.12em;text-align:center;line-height:1.1;margin:10px 0;color:var(--pink)}
+.diag{display:block;margin-top:6px;font-size:12px;opacity:.55;font-weight:400}
 .msg{text-align:center;font-size:20px;min-height:3em}
 .jcode{display:flex;gap:12px;justify-content:center;margin:12px 0}
 .jcode span{width:74px;height:90px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--line);display:grid;place-items:center;font-size:56px;color:var(--pink)}
@@ -244,15 +245,15 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 <div class="quiz" id="quiz" hidden></div>
 <div id="banner"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="shared/content.js?v=20261212-235952"></script>
-<script src="shared/chars.js?v=20261212-235952"></script>
-<script src="shared/voice.js?v=20261212-235952"></script>
-<script src="shared/music.js?v=20261212-235952"></script>
+<script src="shared/content.js?v=20261213-000757"></script>
+<script src="shared/chars.js?v=20261213-000757"></script>
+<script src="shared/voice.js?v=20261213-000757"></script>
+<script src="shared/music.js?v=20261213-000757"></script>
 <script>/* 꾸민 모습만 읽기 전용으로(앱 기록 lulu-progress 에는 쓰지 않음) */
 let state={};try{const s=JSON.parse(localStorage.getItem('lulu-progress')||'{}');if(s&&typeof s==='object')state={me:s.me,luluLook:s.luluLook,game:s.game&&{equip:s.game.equip}}}catch(e){}</script>
-<script src="camp/net.js?v=20261212-235952"></script>
-<script src="camp/words.js?v=20261212-235952"></script>
-<script src="camp/game.js?v=20261212-235952"></script>
+<script src="camp/net.js?v=20261213-000757"></script>
+<script src="camp/words.js?v=20261213-000757"></script>
+<script src="camp/game.js?v=20261213-000757"></script>
 <script>document.title='루루 캠프: 10밤 버티기'</script>
 </body>
 </html>
