@@ -40,7 +40,18 @@ function sfx(k){try{const a=ac(),t=a.currentTime;const N={pop:[[660,.06],[990,.0
 
 /* ---------- 화면 전환 ---------- */
 const SCREENS=['lobby','wait','joinS','game','end'];
-function show(id){SCREENS.forEach(s=>$(s).hidden=s!==id);document.body.classList.toggle('playing',id==='game')}
+function show(id){SCREENS.forEach(s=>$(s).hidden=s!==id);document.body.classList.toggle('playing',id==='game');if(id==='game')musGo()}
+/* 배경 음악 (shared/music.js 엔진에 캠프 곡 3개를 더함). 켜고 끄기는 캠프만의 기록 lulu-camp-music 에 저장 */
+const HAS_MUS=typeof mus!=='undefined';
+if(HAS_MUS){Object.assign(SONGS,{
+ campDay:{bpm:96,steps:64,vol:.06,mel:[67,0,72,0,74,0,76,0,74,0,72,0,69,0,67,0,69,0,72,0,74,0,72,0,69,0,67,0,64,0,0,0,67,0,72,0,74,0,76,0,79,0,76,0,74,0,72,0,74,0,76,0,74,0,72,0,69,0,72,0,0,0,0,0],roots:[48,53,45,43,48,53,43,48]},
+ campNight:{bpm:88,steps:64,vol:.055,beat:1,mel:[69,0,0,72,0,0,76,0,74,0,72,0,71,0,0,0,69,0,0,72,0,0,76,0,77,0,76,0,74,0,0,0,72,0,0,76,0,0,79,0,77,0,76,0,74,0,72,0,71,0,72,0,74,0,71,0,69,0,0,0,0,0,0,0],roots:[45,45,41,41,48,43,40,45]},
+ campBoss:{bpm:112,steps:64,vol:.055,beat:2,mel:[69,0,69,72,0,69,0,67,65,0,67,0,69,0,0,0,69,0,69,72,0,74,0,72,70,0,69,0,67,0,0,0,65,0,65,69,0,65,0,64,62,0,64,0,65,0,0,0,67,0,69,0,70,0,72,0,73,0,0,0,69,0,0,0],roots:[50,50,46,48,50,50,46,45]}});
+ try{mus.on=localStorage.getItem('lulu-camp-music')!=='0'}catch(e){}
+ mus.song='campDay';duckHook=on=>{try{duck(on)}catch(e){}}}
+function musGo(){if(!HAS_MUS||!mus.on)return;try{mStart()}catch(e){}}
+function campSong(){if(!HAS_MUS||!V)return;const n=(V.ph==='night'||V.ph==='fail')?(V.night>=LAST?'campBoss':'campNight'):'campDay';if(mus.song!==n)musSong(n)}
+function musToggle(){if(!HAS_MUS)return;mus.on=!mus.on;try{localStorage.setItem('lulu-camp-music',mus.on?'1':'0')}catch(e){}if(mus.on)mStart();else mStop()}
 let tt=null;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
 let bt=null;function banner(m,sub,ms){const el=$('banner');el.innerHTML=`<b>${esc(m)}</b>${sub?`<small>${esc(sub)}</small>`:''}`;el.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>el.classList.remove('on'),ms||2600)}
 
@@ -229,6 +240,10 @@ function setupInput(){
  $('actB').addEventListener('pointerdown',e=>{e.preventDefault();try{ac()}catch(_){}doAct();holdT=setInterval(()=>{const c=curCtx;if(c&&(c.k==='gather'||c.k==='hit'||c.k==='shoot'))doAct()},300)});
  const stopHold=()=>{clearInterval(holdT)};$('actB').addEventListener('pointerup',stopHold);$('actB').addEventListener('pointerleave',stopHold);$('actB').addEventListener('pointercancel',stopHold);
  $('craftB').addEventListener('click',openCraft);$('craftX').addEventListener('click',()=>$('craft').hidden=true);
+ if($('mus')){$('mus').addEventListener('click',musToggle);try{musIcon()}catch(e){}}
+ /* 소리는 손을 댄 뒤에만 나므로, 게임 화면을 처음 누를 때 음악을 켬 */
+ addEventListener('pointerdown',()=>{if(HAS_MUS&&mus.on&&!mus.timer&&!$('game').hidden)musGo()});
+ document.addEventListener('visibilitychange',()=>{if(!HAS_MUS)return;if(document.hidden)mStop();else if(!$('game').hidden)musGo()});
  $('skipB').addEventListener('click',()=>{if(ROLE==='guest')link&&link.send({t:'skip'});else if(G&&G.ph==='day')G.t=Math.min(G.t,3)});
 }
 let holdT=null,curCtx=null;
@@ -358,7 +373,7 @@ function hud(dt){hudT-=dt;if(hudT>0||!V)return;hudT=.2;
 
 /* ================= 반복 ================= */
 let last=0,frameDt=0,sendT=0,inT=0;
-function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.1,(ts-last)/1000||0);last=ts;frameDt=dt;if($('game').hidden)return;
+function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.1,(ts-last)/1000||0);last=ts;frameDt=dt;if($('game').hidden)return;campSong();
  const [mx,my]=moveVec();
  if(ROLE!=='guest'&&G){const p=G.players[myId];if(p&&!p.down&&!p.quiz&&G.ph!=='fail')moveBody(p,mx,my,dt);else if(p){p.vx=p.vy=0}
   if(G.ph!=='win')step(dt);
@@ -410,7 +425,7 @@ function guestMsg(m){
  else if(m.t==='ban')banner(m.m,m.s,m.ms);
  else if(m.t==='quiz'){$('craft').hidden=true;CAMPW.ask(ME.level,m.title).then(r=>link&&link.send({t:'qr',qid:m.qid,ok:r.ok,w:r.word}))}
  else if(m.t==='end')showEnd(m.words)}
-function showEnd(words){show('end');try{chime(true)}catch(e){}
+function showEnd(words){show('end');if(HAS_MUS)try{musSong('campDay')}catch(e){}try{chime(true)}catch(e){}
  $('cards').innerHTML=words.length?words.map(w=>`<button type="button" class="card" data-w="${esc(w)}"><span class="emo">${CAMPW.pic(w)}</span><b class="en">${esc(w)}</b><small>${esc(CAMPW.ko(w))}</small></button>`).join(''):'<p>이번 판에 모은 카드가 없어요</p>';
  $('endN').textContent=words.length;$('cards').querySelectorAll('.card').forEach(b=>b.onclick=()=>CAMPW.speak(b.dataset.w))}
 
