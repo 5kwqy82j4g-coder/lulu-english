@@ -109,7 +109,7 @@ async function host(onJoin,onLeave,onState){
    if(cur&&m.g===curG)cur.got(m)};
   c.sub(base+'/h');c.pub(base+'/h',{k:'probe',id:hid});
   await new Promise(r=>setTimeout(r,900));
-  if(!busy)return {code,via:short(c.url),close:()=>{cur&&cur.close();c.close()}};
+  if(!busy)return {code,via:short(c.url),close:()=>{cur&&cur.close();setTimeout(()=>c.close(),200)}};
   handle=null;
  }
  c.close();throw err('taken')}
@@ -132,7 +132,7 @@ async function join(code,onClose){
   L=link(o=>c.pub(base+'/h',Object.assign({g},o)),true,()=>{c.close();if(!closedByMe)onClose()});
   L.tryDirect();
   const p=pub(L);const close=p.close;
-  return {send:p.send,set onmsg(f){p.onmsg=f},get via(){return L.via},close(){closedByMe=true;close.call(p);c.close()}};
+  return {send:p.send,set onmsg(f){p.onmsg=f},get via(){return L.via},close(){closedByMe=true;close.call(p);setTimeout(()=>c.close(),200)}};  // 'bye'가 먼저 나가도록 잠깐 뒤에 끊음
  }
  throw err(reached.length?'nohost':'nosignal',reached.length?'중계 '+reached.join('·'):'중계 서버 못 찾음')}
 
