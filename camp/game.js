@@ -411,15 +411,13 @@ function startHost(save){if(!link)guestInfo=null;newWorld(save);show('game');res
 function startSolo(){ROLE='solo';myId=0;guestInfo=null;show('wait');$('code').textContent='혼자';$('waitMsg').textContent='혼자 해 보기: 쓰러지면 스스로 문제를 풀고 일어나요';$('startB').hidden=false;$('startB').textContent='처음부터 시작';const s=loadSave();$('resumeB').hidden=!s;if(s)$('resumeB').textContent=`${s.night}번째 밤부터 이어하기`}
 let joinCode='';
 const JOINERR={
- nohost:'그 번호의 방이 없어요. 번호를 다시 확인해요',
- noanswer:'방을 만든 태블릿이 대답하지 않아요. 그 태블릿 화면이 켜져 있고 번호가 맞는지 보고 다시 눌러요',
- nosignal:'인터넷에 연결되지 않았어요. 와이파이를 확인하고 다시 해 봐요',
- ice:'두 태블릿이 서로 이어지지 못했어요. 잠깐 뒤에 다시 눌러 봐요'};
+ nohost:'그 번호의 방을 찾지 못했어요. 번호가 맞는지, 방을 만든 태블릿 화면이 켜져 있는지 보고 다시 눌러요',
+ nosignal:'인터넷에 연결되지 않았어요. 와이파이를 확인하고 다시 해 봐요'};
 function joinUI(){joinCode='';show('joinS');drawCode();$('joinMsg').textContent='방을 만든 태블릿의 번호 4자리를 눌러요'}
 function drawCode(){$('jcode').innerHTML=[0,1,2,3].map(i=>`<span>${joinCode[i]||''}</span>`).join('')}
 async function joinRoom(){ROLE='guest';myId=1;$('joinMsg').textContent='연결하는 중…';
- const slow=setTimeout(()=>{$('joinMsg').textContent='조금 더 걸려요. 다른 길로 잇는 중이에요…'},8000);
- try{link=await NET.join(joinCode,lostHost);clearTimeout(slow)}catch(e){clearTimeout(slow);const c=e&&e.code||e;$('joinMsg').innerHTML=esc(JOINERR[c]||JOINERR.ice)+(e&&e.diag?`<br><small class="diag">${esc(c+' · '+e.diag)}</small>`:'');joinCode='';drawCode();return}
+ const slow=setTimeout(()=>{$('joinMsg').textContent='조금 더 걸려요. 다른 길로 찾는 중이에요…'},8000);
+ try{link=await NET.join(joinCode,lostHost);clearTimeout(slow)}catch(e){clearTimeout(slow);const c=e&&e.code||e;$('joinMsg').innerHTML=esc(JOINERR[c]||JOINERR.nohost)+(e&&e.diag?`<br><small class="diag">${esc(c+' · '+e.diag)}</small>`:'');joinCode='';drawCode();return}
  link.onmsg=guestMsg;link.send({t:'hello',char:ME.char,level:ME.level});$('joinMsg').textContent='연결됐어요! 방을 만든 쪽에서 시작을 누르면 시작해요'}
 function lostHost(){link=null;if(ROLE!=='guest')return;$('lost').hidden=false}
 function guestMsg(m){
