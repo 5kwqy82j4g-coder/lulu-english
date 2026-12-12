@@ -37,7 +37,7 @@ function ask(level,title){
    else{
     box.innerHTML=head+`<div class="qq">이 그림은 영어로?</div><div class="qbig">${pic(w)}</div>
      <div class="qopts">${opts.map(o=>`<button type="button" class="qo word en" data-w="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="qres"></div>`}
-   box.querySelectorAll('.qo').forEach(b=>b.addEventListener('click',()=>{if(done)return;const ok=b.dataset.w===w;b.classList.add(ok?'right':'wrong');if(!ok)box.querySelector(`.qo[data-w="${CSS.escape(w)}"]`)?.classList.add('right');finish(ok)}));
+   box.querySelectorAll('.qo').forEach(b=>b.addEventListener('click',()=>{if(done)return;const ok=b.dataset.w===w;b.classList.add(ok?'right':'wrong');if(!ok){const r=box.querySelector(`.qo[data-w="${CSS.escape(w)}"]`);if(r)r.classList.add('right')};finish(ok)}));
   }else{
    const audioOnly=Math.random()<.4;
    const ab='abcdefghijklmnopqrstuvwxyz'.split('').filter(c=>!w.includes(c));
