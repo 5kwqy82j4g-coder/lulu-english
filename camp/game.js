@@ -399,5 +399,9 @@ function setup(){
  setupInput();resize();makeGround();requestAnimationFrame(loop);
  if(Q.has('test'))window.__camp={get G(){return G},get V(){return V},act:()=>doAct(),craft:r=>ROLE==='guest'?link.send({t:'craft',r}):craft(myId,r),local,inp,startNight:()=>G&&startNight(),setNight:n=>{if(G)G.night=n}};
 }
-Promise.resolve(typeof stateReady!=='undefined'?stateReady:null).catch(()=>{}).then(makeSprites).then(()=>{lobby();setup()});
+/* 처음 화면은 바로 보여 주고(그림 준비를 기다리지 않음), 캐릭터 그림은 뒤에서 만든다 */
+const LOG=(a,b)=>{try{window.campLog&&campLog(a,b)}catch(e){}};
+try{lobby();LOG('처음 화면')}catch(e){LOG('오류','lobby '+e.message);show('lobby')}
+try{setup();LOG('준비 끝')}catch(e){LOG('오류','setup '+e.message)}
+Promise.race([makeSprites(),new Promise(r=>setTimeout(r,4000))]).then(()=>LOG('그림 준비',Object.keys(SPR).length+'개'),e=>LOG('오류','그림 '+e));
 })();
