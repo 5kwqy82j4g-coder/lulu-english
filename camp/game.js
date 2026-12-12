@@ -226,8 +226,8 @@ function openCraft(){if(!$('quiz').hidden||!V)return;const inv=V.inv;
 
 /* ================= 그리기 ================= */
 const cv=$('cv');const cx=cv.getContext('2d');let S=1,DPR=1,VW=0,VH=0;const dark=document.createElement('canvas');const dx=dark.getContext('2d');
-let ground=null;const EC={};
-function resize(){DPR=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR|0;cv.height=VH*DPR|0;cv.style.width=VW+'px';cv.style.height=VH+'px';S=Math.min(VW/900,VH/560);dark.width=Math.ceil(VW/2);dark.height=Math.ceil(VH/2);for(const k in EC)delete EC[k]}
+let ground=null;const EC={};let ECn=0;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR|0;cv.height=VH*DPR|0;cv.style.width=VW+'px';cv.style.height=VH+'px';S=Math.min(VW/900,VH/560);dark.width=Math.ceil(VW/2);dark.height=Math.ceil(VH/2);for(const k in EC)delete EC[k];ECn=0}
 addEventListener('resize',resize);
 function makeGround(){const g=document.createElement('canvas');g.width=W/2;g.height=H/2;const c=g.getContext('2d');c.scale(.5,.5);
  c.fillStyle='#8fd16f';c.fillRect(0,0,W,H);const r=rng(5);
@@ -235,8 +235,10 @@ function makeGround(){const g=document.createElement('canvas');g.width=W/2;g.hei
  for(let i=0;i<160;i++){c.fillStyle=['#fff','#ffd6e4','#fff2a8','#cfe3ff'][r()*4|0];const x=r()*W,y=r()*H;for(let k=0;k<5;k++){c.beginPath();c.arc(x+Math.cos(k*1.26)*4,y+Math.sin(k*1.26)*4,3,0,7);c.fill()}c.fillStyle='#ffc23a';c.beginPath();c.arc(x,y,2.4,0,7);c.fill()}
  c.fillStyle='#e9d29c';c.beginPath();c.ellipse(CX,CY,210,150,0,0,7);c.fill();c.fillStyle='#f2dfae';c.beginPath();c.ellipse(CX,CY,170,118,0,0,7);c.fill();
  c.strokeStyle='#5c9c48';c.lineWidth=10;c.strokeRect(5,5,W-10,H-10);ground=g}
-function emo(e,size){const k=e+size;if(EC[k])return EC[k];const px=Math.ceil(size*S*DPR*1.3)+4;const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');x.font=`${Math.round(size*S*DPR)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(e,px/2,px/2+size*S*DPR*.06);return EC[k]=c}
-function dEmo(e,x,y,size){const c=emo(e,size);const w=c.width/(S*DPR);cx.drawImage(c,x-w/2,y-w/2,w,w)}
+
+function emo(e,size){const k=e+size;if(EC[k])return EC[k];if(++ECn>300){for(const q in EC)delete EC[q];ECn=1}const px=Math.ceil(size*S*DPR*1.3)+4;const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');x.font=`${Math.round(size*S*DPR)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(e,px/2,px/2+size*S*DPR*.06);return EC[k]=c}
+/* 크기가 조금씩 바뀌는 그림(불꽃 깜빡임 등)도 4px 단위로만 새로 만들고 늘려 그린다: 매 프레임 새 캔버스가 쌓여 느려지던 문제 */
+function dEmo(e,x,y,size){const q=Math.max(8,Math.round(size/4)*4);const c=emo(e,q);const w=c.width/(S*DPR)*size/q;cx.drawImage(c,x-w/2,y-w/2,w,w)}
 let camX=CX,camY=CY,clock=0;
 function render(dt){clock+=dt;if(!V)return;
  const me=V.players[myId]||V.players.find(Boolean);const mx=ROLE==='guest'?local.x:me.x,my=ROLE==='guest'?local.y:me.y;
@@ -399,5 +401,9 @@ function setup(){
  setupInput();resize();makeGround();requestAnimationFrame(loop);
  if(Q.has('test'))window.__camp={get G(){return G},get V(){return V},act:()=>doAct(),craft:r=>ROLE==='guest'?link.send({t:'craft',r}):craft(myId,r),local,inp,startNight:()=>G&&startNight(),setNight:n=>{if(G)G.night=n}};
 }
-Promise.resolve(typeof stateReady!=='undefined'?stateReady:null).catch(()=>{}).then(makeSprites).then(()=>{lobby();setup()});
+/* 처음 화면은 바로 보여 주고(그림 준비를 기다리지 않음), 캐릭터 그림은 뒤에서 만든다 */
+const LOG=(a,b)=>{try{window.campLog&&campLog(a,b)}catch(e){}};
+try{lobby();LOG('처음 화면')}catch(e){LOG('오류','lobby '+e.message);show('lobby')}
+try{setup();LOG('준비 끝')}catch(e){LOG('오류','setup '+e.message)}
+Promise.race([makeSprites(),new Promise(r=>setTimeout(r,4000))]).then(()=>LOG('그림 준비',Object.keys(SPR).length+'개'),e=>LOG('오류','그림 '+e));
 })();

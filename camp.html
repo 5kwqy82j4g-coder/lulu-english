@@ -10,7 +10,14 @@
 (function(){var sa=function(){return !!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)};
 var paint=function(){requestAnimationFrame(function(){document.documentElement.style.outline=document.documentElement.style.outline?'':'0 solid transparent'})};
 document.addEventListener('visibilitychange',function(){if(document.hidden){if(sa())setTimeout(function(){if(document.hidden)window.close()},50);return}paint()});
-window.addEventListener('pageshow',paint);window.addEventListener('load',paint)})();</script>
+window.addEventListener('pageshow',paint);window.addEventListener('load',paint)})();
+/* 시작 기록: index.html 과 같은 lulu-boot 에 '캠프' 표시로 남겨 diag.html 에서 볼 수 있게 */
+window.campLog=function(st,x){try{var k='lulu-boot',a=JSON.parse(localStorage.getItem(k)||'[]');a.push({t:Date.now(),s:'캠프 '+st,m:(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)?'앱':'탭',x:x||''});localStorage.setItem(k,JSON.stringify(a.slice(-30)))}catch(e){}};
+campLog('시작');
+window.addEventListener('error',function(e){campLog('오류',(e.message||'')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||''))});
+window.addEventListener('unhandledrejection',function(e){campLog('오류',String(e.reason).slice(0,120))});
+window.addEventListener('load',function(){campLog('load')});
+document.addEventListener('visibilitychange',function(){campLog(document.hidden?'숨김':'보임')});</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -130,7 +137,7 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 </head>
 <body>
 <!-- 처음 화면 -->
-<section id="lobby" class="scr" hidden>
+<section id="lobby" class="scr">
  <h1>🏕️ 루루 캠프: 10밤 버티기</h1>
  <p class="sub">태블릿 두 대로 같이! 재료를 모으고, 영어 문제를 풀고, 밤을 버텨요</p>
  <h2>내 캐릭터</h2><div class="chars" id="chars"></div>
@@ -181,14 +188,14 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 <div class="quiz" id="quiz" hidden></div>
 <div id="banner"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="shared/content.js?v=20261212-122036"></script>
-<script src="shared/chars.js?v=20261212-122036"></script>
-<script src="shared/voice.js?v=20261212-122036"></script>
+<script src="shared/content.js?v=20261212-131549"></script>
+<script src="shared/chars.js?v=20261212-131549"></script>
+<script src="shared/voice.js?v=20261212-131549"></script>
 <script>/* 꾸민 모습만 읽기 전용으로(앱 기록 lulu-progress 에는 쓰지 않음) */
 let state={};try{const s=JSON.parse(localStorage.getItem('lulu-progress')||'{}');if(s&&typeof s==='object')state={me:s.me,luluLook:s.luluLook,game:s.game&&{equip:s.game.equip}}}catch(e){}</script>
-<script src="camp/net.js?v=20261212-122036"></script>
-<script src="camp/words.js?v=20261212-122036"></script>
-<script src="camp/game.js?v=20261212-122036"></script>
+<script src="camp/net.js?v=20261212-131549"></script>
+<script src="camp/words.js?v=20261212-131549"></script>
+<script src="camp/game.js?v=20261212-131549"></script>
 <script>document.title='루루 캠프: 10밤 버티기'</script>
 </body>
 </html>
