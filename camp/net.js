@@ -1,124 +1,149 @@
 /* 루루 캠프 — 두 기기 연결 (docs/CAMP.md 4장)
-   WebRTC 데이터 채널(브라우저 내장). 서로 찾는 신호만 PeerJS 공개 신호 서버를 웹소켓으로 쓴다(라이브러리 없이 같은 규칙으로 메시지 주고받기).
-   같은 와이파이여도 공유기가 기기끼리 바로 못 잇게 막는 일이 많아서(2.4G·5G 묶음, 기기 격리, mDNS 막힘)
-   무료 공개 TURN 중계 서버를 함께 넣는다. 바로 이어지면 바로, 안 되면 중계로 이어진다.
+   1) 무료 공개 MQTT 중계(웹소켓)로 바로 잇는다: 방을 만든 쪽과 들어온 쪽이 같은 "방 번호 주제"로 메시지를 주고받음.
+      공유기·와이파이 설정과 상관없이 인터넷만 되면 이어진다. (라이브러리 없이 MQTT 3.1.1 최소 규칙만 직접 구현)
+   2) 이어진 뒤 뒤에서 WebRTC 직접 연결을 시도한다. 되면 게임 데이터는 기기끼리 바로(빠름), 안 되면 중계로 계속.
    ?local=1 : 같은 브라우저 두 탭을 BroadcastChannel 로 연결(시험용)
-   ?signal=host:port : 다른 PeerJS 서버(시험용, http/ws)
-   ?relay=1 : 중계 서버로만 잇기(시험용) */
+   ?mqtt=ws://주소[,ws://주소2] : 다른 중계 서버(시험용)
+   ?nodirect=1 : 직접 연결 시도 안 함(시험용) */
 const NET=(()=>{
 const Q=new URLSearchParams(location.search);
 const LOCAL=Q.has('local');
-const SIG=Q.get('signal');
-const PREFIX='lulucamp-v1-';
-const ICE={iceServers:[
- {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
- {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'},
- {urls:['turn:freestun.net:3478'],username:'free',credential:'free'}
-],iceCandidatePoolSize:2};
-if(Q.has('relay'))ICE.iceTransportPolicy='relay';
+const BROKERS=Q.get('mqtt')?Q.get('mqtt').split(','):['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const DIRECT=!Q.has('nodirect');
+const ROOT='lulucamp/v2/';
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
 const rnd=n=>Math.random().toString(36).slice(2,2+n);
 const err=(code,diag)=>({code,diag:diag||''});
+const short=u=>String(u).replace(/^wss?:\/\//,'').replace(/[:/].*$/,'');
 
-/* 신호 서버 연결: OPEN 을 받으면 준비 완료.
-   keep:true 면 끊겨도(화면 꺼짐·와이파이 바뀜) 같은 이름으로 다시 붙는다 → 방 번호가 그대로 살아 있음 */
-function signal(id,onMsg,opt){opt=opt||{};
- const url=()=>SIG?`ws://${SIG}/peerjs?key=peerjs&id=${id}&token=${rnd(10)}&version=1.5.4`:`wss://0.peerjs.com:443/peerjs?key=peerjs&id=${id}&token=${rnd(10)}&version=1.5.4`;
- let ws=null,closed=false,retry=0,rt=null;
+/* ---------- MQTT 3.1.1 최소 클라이언트 (QoS 0) ---------- */
+let te=null,td=null;const enc=s=>(te=te||new TextEncoder()).encode(s),dec=b=>(td=td||new TextDecoder()).decode(b);
+const cat=(...a)=>{const n=a.reduce((s,x)=>s+x.length,0),o=new Uint8Array(n);let i=0;a.forEach(x=>{o.set(x,i);i+=x.length});return o};
+const u8=a=>Uint8Array.from(a);
+const mstr=s=>{const b=enc(s);return cat(u8([b.length>>8,b.length&255]),b)};
+const rlen=n=>{const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return u8(o)};
+const pkt=(h,body)=>cat(u8([h]),rlen(body.length),body);
+const CONNECT=id=>pkt(0x10,cat(mstr('MQTT'),u8([4,2,0,30]),mstr(id)));
+const SUB=(id,t)=>pkt(0x82,cat(u8([id>>8,id&255]),mstr(t),u8([0])));
+const PUB=(t,s)=>pkt(0x30,cat(mstr(t),enc(s)));
+
+/* mq: 한 중계 서버 연결. keep 이면 끊겨도 다시 붙고 구독도 다시 한다 */
+function mq(url,onMsg,opt){opt=opt||{};
+ let ws=null,up=false,closed=false,buf=new Uint8Array(0),subs=[],pid=1,ping=null,rt=null,retry=0,onAck=null;
  const state=s=>{try{opt.onState&&opt.onState(s)}catch(e){}};
+ const parse=()=>{for(;;){if(buf.length<2)return;let m=1,n=0,i=1,d;do{if(i>=buf.length)return;d=buf[i++];n+=(d&127)*m;m*=128}while(d&128);
+  if(buf.length<i+n)return;const h=buf[0],b=buf.subarray(i,i+n);buf=buf.slice(i+n);const t=h>>4;
+  if(t===2){onAck&&onAck(b[1])}
+  else if(t===3){const tl=b[0]<<8|b[1];const topic=dec(b.subarray(2,2+tl));const off=2+tl+((h>>1)&3?2:0);let o;try{o=JSON.parse(dec(b.subarray(off)))}catch(e){continue}try{onMsg(topic,o)}catch(e){}}}};
  const connect=()=>new Promise((res,rej)=>{
-  let s;try{s=new WebSocket(url())}catch(e){rej('nosignal');return}
-  ws=s;let opened=false;
-  const to=setTimeout(()=>{if(!opened){rej('nosignal');try{s.close()}catch(e){}}},12000);
-  s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
-   if(m.type==='OPEN'){opened=true;clearTimeout(to);retry=0;res();return}
-   if(m.type==='ID-TAKEN'){clearTimeout(to);rej('taken');try{s.close()}catch(_){}return}
-   if(m.type==='ERROR'){clearTimeout(to);rej('error');return}
-   if(m.type==='HEARTBEAT')return;
-   onMsg(m)};
-  s.onerror=()=>{if(!opened){clearTimeout(to);rej('nosignal')}};
-  s.onclose=()=>{if(ws!==s||closed)return;if(opened){state('down');if(opt.keep)later()}};
+  let s;try{s=new WebSocket(url,['mqtt'])}catch(e){rej('nosignal');return}
+  s.binaryType='arraybuffer';ws=s;up=false;buf=new Uint8Array(0);let ok=false;
+  const to=setTimeout(()=>{if(!ok){rej('nosignal');try{s.close()}catch(e){}}},8000);
+  onAck=rc=>{clearTimeout(to);if(rc!==0){rej('nosignal');try{s.close()}catch(e){}return}ok=true;up=true;retry=0;
+   subs.forEach(t=>s.send(SUB(pid++&0xffff||1,t)));clearInterval(ping);ping=setInterval(()=>{try{s.readyState===1&&s.send(u8([0xC0,0]))}catch(e){}},15000);res()};
+  s.onopen=()=>{try{s.send(CONNECT('lc'+rnd(10)))}catch(e){}};
+  s.onmessage=e=>{if(ws!==s)return;buf=cat(buf,new Uint8Array(e.data));parse()};
+  s.onerror=()=>{if(!ok){clearTimeout(to);rej('nosignal')}};
+  s.onclose=()=>{if(ws!==s)return;up=false;clearInterval(ping);if(!ok){clearTimeout(to);rej('nosignal');return}if(!closed){state('down');if(opt.keep)later()}};
  });
  const again=()=>connect().then(()=>state('up'),()=>later());
  function later(){if(closed||rt)return;rt=setTimeout(()=>{rt=null;if(!closed)again()},Math.min(8000,1000*(1+retry++)))}
- const vis=()=>{if(document.visibilityState==='visible'&&!closed&&!(ws&&ws.readyState<=1)){clearTimeout(rt);rt=null;again()}};
+ const vis=()=>{if(document.visibilityState==='visible'&&!closed&&opt.keep&&!(ws&&ws.readyState<=1)){clearTimeout(rt);rt=null;again()}};
  if(opt.keep&&typeof document!=='undefined')document.addEventListener('visibilitychange',vis);
- const hb=setInterval(()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'HEARTBEAT'}))},5000);
- return {ready:connect(),
-  send(type,dst,payload){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type,dst,payload}))},
-  close(){closed=true;clearInterval(hb);clearTimeout(rt);if(opt.keep&&typeof document!=='undefined')document.removeEventListener('visibilitychange',vis);try{ws&&ws.close()}catch(e){}}}}
+ return {url,ready:connect(),
+  get up(){return up},
+  sub(t){if(!subs.includes(t))subs.push(t);if(up)ws.send(SUB(pid++&0xffff||1,t))},
+  pub(t,o){if(up&&ws.readyState===1)ws.send(PUB(t,JSON.stringify(o)))},
+  close(){closed=true;clearInterval(ping);clearTimeout(rt);if(typeof document!=='undefined')document.removeEventListener('visibilitychange',vis);try{up&&ws.send(u8([0xE0,0]))}catch(e){}try{ws&&ws.close()}catch(e){}}}}
 
-/* 한 쪽 WebRTC 연결. st: 어떤 길(h 집 안·s 공유기 밖·r 중계)을 찾았는지 세어 둔다(오류 때 보여 줌) */
-const ctype=c=>{const m=/ typ (\w+)/.exec(c&&c.candidate||'');return m?m[1][0]:'?'};
-function peer(sig,remote,offerer,cb){
- const pc=new RTCPeerConnection(ICE);let dc=null,pend=[],haveRemote=false;
- const st={me:{},you:{},state:'new'};const cnt=(o,k)=>{o[k]=(o[k]||0)+1};
- pc.onicecandidate=e=>{if(e.candidate){cnt(st.me,ctype(e.candidate));sig.send('CANDIDATE',remote,{c:e.candidate.toJSON?e.candidate.toJSON():e.candidate})}};
- pc.onconnectionstatechange=()=>{const s=pc.connectionState;st.state=s;if(s==='failed'||s==='closed')cb.close()};
- pc.oniceconnectionstatechange=()=>{if(pc.iceConnectionState==='failed'){st.state='failed';cb.close()}};
- const hook=ch=>{dc=ch;ch.onopen=()=>cb.open(ch);ch.onclose=()=>cb.close();ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}cb.msg(m)}};
- if(offerer){hook(pc.createDataChannel('camp',{ordered:true}));
-  pc.createOffer().then(o=>pc.setLocalDescription(o)).then(()=>sig.send('OFFER',remote,{sdp:pc.localDescription.toJSON?pc.localDescription.toJSON():{type:pc.localDescription.type,sdp:pc.localDescription.sdp}}))}
- else pc.ondatachannel=e=>hook(e.channel);
- const flush=()=>{haveRemote=true;pend.forEach(c=>pc.addIceCandidate(c).catch(()=>{}));pend=[]};
+/* ---------- 한 쌍의 연결(중계 + 직접) ----------
+   tx(obj): 중계로 보내기. 직접(dc)이 열리면 그쪽으로 보냄. 받은 것은 어느 길이든 같은 onmsg 로 */
+function link(tx,offerer,onClose){
+ let handler=null,dc=null,pc=null,last=Date.now(),dead=false,pend=[],haveRemote=false;
+ const L={via:'relay',
+  send(o){const m={k:'d',o};if(dc&&dc.readyState==='open'){try{dc.send(JSON.stringify(m));return}catch(e){}}tx(m)},
+  set onmsg(f){handler=f},
+  close(){if(dead)return;dead=true;clearInterval(hb);try{tx({k:'bye'})}catch(e){}stopDirect()},
+  /* 들어온 메시지(중계/직접 공통) */
+  got(m){last=Date.now();if(m.k==='d'){handler&&handler(m.o)}else if(m.k==='bye'){gone()}else if(m.k==='s'){sig(m.m)}}};
+ const gone=()=>{if(dead)return;dead=true;clearInterval(hb);stopDirect();onClose()};
+ const hb=setInterval(()=>{if(Date.now()-last>10000){gone();return}const m={k:'p'};if(dc&&dc.readyState==='open'){try{dc.send(JSON.stringify(m))}catch(e){}}else tx(m)},2000);
+ function stopDirect(){try{dc&&dc.close()}catch(e){}try{pc&&pc.close()}catch(e){}dc=null;pc=null;L.via='relay'}
+ function hook(ch){ch.onopen=()=>{dc=ch;L.via='direct'};ch.onclose=()=>{if(dc===ch){dc=null;L.via='relay'}};ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}L.got(m)}}
+ function mkpc(){if(pc||typeof RTCPeerConnection==='undefined')return null;
+  try{pc=new RTCPeerConnection(ICE)}catch(e){return null}
+  pc.onicecandidate=e=>{if(e.candidate)tx({k:'s',m:{t:'c',c:e.candidate.toJSON?e.candidate.toJSON():e.candidate}})};
+  pc.onconnectionstatechange=()=>{if(pc&&(pc.connectionState==='failed'||pc.connectionState==='closed')){if(dc){dc=null}L.via='relay'}};
+  pc.ondatachannel=e=>hook(e.channel);
+  setTimeout(()=>{if(pc&&!(dc&&dc.readyState==='open'))stopDirect()},20000);return pc}
  const desc=d=>d.toJSON?d.toJSON():{type:d.type,sdp:d.sdp};
- return {pc,st,
-  diag(){const f=o=>['h','s','r'].map(k=>k+(o[k]||0)).join('');return `내 ${f(st.me)} · 상대 ${f(st.you)} · ${st.state}`},
-  async onSignal(m){const p=m.payload||{};
-   if(m.type==='OFFER'){await pc.setRemoteDescription(p.sdp);flush();const a=await pc.createAnswer();await pc.setLocalDescription(a);sig.send('ANSWER',remote,{sdp:desc(pc.localDescription)})}
-   else if(m.type==='ANSWER'){await pc.setRemoteDescription(p.sdp);flush()}
-   else if(m.type==='CANDIDATE'&&p.c){cnt(st.you,ctype(p.c));if(haveRemote)pc.addIceCandidate(p.c).catch(()=>{});else pend.push(p.c)}},
-  close(){try{dc&&dc.close()}catch(e){}try{pc.close()}catch(e){}}}}
+ const flush=()=>{haveRemote=true;pend.forEach(c=>pc&&pc.addIceCandidate(c).catch(()=>{}));pend=[]};
+ async function sig(m){try{
+  if(m.t==='o'){if(pc)stopDirect();if(!mkpc())return;await pc.setRemoteDescription(m.d);flush();const a=await pc.createAnswer();await pc.setLocalDescription(a);tx({k:'s',m:{t:'a',d:desc(pc.localDescription)}})}
+  else if(m.t==='a'&&pc){await pc.setRemoteDescription(m.d);flush()}
+  else if(m.t==='c'&&pc&&m.c){if(haveRemote)pc.addIceCandidate(m.c).catch(()=>{});else pend.push(m.c)}}catch(e){}}
+ L.tryDirect=async()=>{if(!DIRECT||!offerer||!mkpc())return;try{hook(pc.createDataChannel('camp',{ordered:true}));const o=await pc.createOffer();await pc.setLocalDescription(o);tx({k:'s',m:{t:'o',d:desc(pc.localDescription)}})}catch(e){stopDirect()}};
+ return L}
+const pub=L=>({send:o=>L.send(o),close:()=>L.close(),set onmsg(f){L.onmsg=f},get via(){return L.via}});
 
-/* 방 만들기: 손님이 들어오면 onJoin(conn). 같은 손님이 다시 들어오면 새 연결로 바꿈.
-   onState('down'|'up'): 신호 서버와 끊겼다/다시 붙었다 */
+/* ---------- 방 만들기 ----------
+   onJoin(conn) 손님이 들어옴 · onLeave() 손님이 나감 · onState('down'|'up') 중계와 끊김/다시 붙음 */
 async function host(onJoin,onLeave,onState){
  if(LOCAL)return localHost(onJoin,onLeave);
- let last='nosignal';
+ let c=null,handle=null;
+ for(const url of BROKERS){const x=mq(url,(t,m)=>handle&&handle(t,m),{keep:true,onState});try{await x.ready;c=x;break}catch(e){x.close()}}
+ if(!c)throw err('nosignal');
+ const hid=rnd(8);
  for(let tries=0;tries<5;tries++){
-  const code=String(1000+Math.floor(Math.random()*9000));
-  let cur=null,curId=null;
-  const sig=signal(PREFIX+code,m=>{
-   if(m.type==='OFFER'){if(cur){cur.p.close();cur=null}
-    curId=m.src;const me={};const p=peer(sig,m.src,false,{
-     open:ch=>{me.ch=ch;onJoin(conn(ch,()=>p.close()))},
-     close:()=>{if(cur===me){cur=null;onLeave()}},msg:x=>me.onmsg&&me.onmsg(x)});
-    me.p=p;cur=me;p.onSignal(m).catch(()=>{})}
-   else if(cur&&m.src===curId)cur.p.onSignal(m).catch(()=>{})},{keep:true,onState});
-  try{await sig.ready;return {code,close:()=>{sig.close();cur&&cur.p.close()}}}
-  catch(e){sig.close();last=e;if(e!=='taken')break}
+  const code=String(1000+Math.floor(Math.random()*9000)),base=ROOT+code;
+  let busy=false,cur=null,curG=null;
+  handle=(t,m)=>{if(t!==base+'/h'||!m)return;
+   if(m.k==='probe'){if(m.id!==hid)c.pub(base+'/h',{k:'busy',to:m.id});return}
+   if(m.k==='busy'){if(m.to===hid)busy=true;return}
+   if(!m.g)return;
+   if(m.k==='join'){
+    if(cur&&curG===m.g){c.pub(base+'/g/'+m.g,{k:'ok'});return}  // 같은 손님이 다시 물어봄
+    if(cur){const old=cur;cur=null;old.close()}
+    const g=m.g;curG=g;const me=link(o=>c.pub(base+'/g/'+g,o),false,()=>{if(cur===me){cur=null;onLeave()}});cur=me;
+    c.pub(base+'/g/'+g,{k:'ok'});onJoin(pub(me));return}
+   if(cur&&m.g===curG)cur.got(m)};
+  c.sub(base+'/h');c.pub(base+'/h',{k:'probe',id:hid});
+  await new Promise(r=>setTimeout(r,900));
+  if(!busy)return {code,via:short(c.url),close:()=>{cur&&cur.close();c.close()}};
+  handle=null;
  }
- throw err(last)}
-/* conn: send(obj), onmsg 를 바꿔 끼울 수 있는 연결 */
-function conn(ch,close){const c={send(o){if(ch.readyState==='open')ch.send(JSON.stringify(o))},close,set onmsg(f){ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}f(m)}}};return c}
+ c.close();throw err('taken')}
 
-/* 방 들어가기. 실패하면 {code,diag}:
-   nosignal 인터넷/신호 서버 안 됨 · nohost 그 번호 방 없음 · noanswer 방 쪽이 대답 없음 · ice 서로 잇는 길을 못 찾음 */
-function join(code,onClose){
+/* ---------- 방 들어가기 ----------
+   실패하면 {code,diag}: nosignal 중계 서버에 못 붙음 · nohost 그 번호 방이 대답 없음 */
+async function join(code,onClose){
  if(LOCAL)return localJoin(code,onClose);
- return new Promise((res,rej)=>{
-  let p=null,done=false,answered=false,over=false;
-  const fail=c=>{if(over||done)return;over=true;clearTimeout(to);clearTimeout(ato);const d=p?p.diag():'';try{p&&p.close()}catch(e){}sig.close();rej(err(c,d))};
-  const sig=signal(PREFIX+'g-'+rnd(8),m=>{
-   if(m.type==='EXPIRE'||m.type==='LEAVE'){if(!done)fail('nohost');return}
-   if(m.type==='ANSWER'){answered=true;clearTimeout(ato)}
-   p&&p.onSignal(m).catch(()=>{})});
-  const to=setTimeout(()=>fail(answered?'ice':'noanswer'),35000);
-  let ato=null;
-  sig.ready.then(()=>{if(over)return;
-   ato=setTimeout(()=>{if(!answered)fail('noanswer')},15000);
-   p=peer(sig,PREFIX+code,true,{
-   open:ch=>{if(over)return;done=true;clearTimeout(to);clearTimeout(ato);res(conn(ch,()=>{p.close();sig.close()}))},
-   close:()=>{if(done)onClose();else fail('ice')},msg:()=>{}})}).catch(e=>fail(e==='taken'?'nosignal':e));
- })}
+ const base=ROOT+code,g=rnd(8);let reached=[];
+ for(const url of BROKERS){
+  let L=null,ok=false;
+  const c=mq(url,(t,m)=>{if(t!==base+'/g/'+g||!m)return;if(m.k==='ok'){ok=true;return}L&&L.got(m)},{keep:true});
+  try{await c.ready}catch(e){c.close();continue}
+  reached.push(short(url));c.sub(base+'/g/'+g);
+  const ask=()=>c.pub(base+'/h',{k:'join',g});
+  await new Promise(r=>setTimeout(r,250));ask();
+  for(let i=0;i<14&&!ok;i++){await new Promise(r=>setTimeout(r,500));if(i%3===2)ask()}
+  if(!ok){c.close();continue}
+  let closedByMe=false;
+  L=link(o=>c.pub(base+'/h',Object.assign({g},o)),true,()=>{c.close();if(!closedByMe)onClose()});
+  L.tryDirect();
+  const p=pub(L);const close=p.close;
+  return {send:p.send,set onmsg(f){p.onmsg=f},get via(){return L.via},close(){closedByMe=true;close.call(p);c.close()}};
+ }
+ throw err(reached.length?'nohost':'nosignal',reached.length?'중계 '+reached.join('·'):'중계 서버 못 찾음')}
 
 /* ---- 시험용: 같은 브라우저 두 탭 ---- */
 function localHost(onJoin,onLeave){
- const code=String(1000+Math.floor(Math.random()*9000));const bc=new BroadcastChannel(PREFIX+code);let handler=null,alive=0,timer=null;
+ const code=String(1000+Math.floor(Math.random()*9000));const bc=new BroadcastChannel(ROOT+code);let handler=null,alive=0,timer=null;
  const c={send:o=>bc.postMessage({h:1,o}),close:()=>bc.close(),set onmsg(f){handler=f}};
  bc.onmessage=e=>{const d=e.data;if(d.h)return;if(d.hello){if(alive)onLeave();alive=Date.now();bc.postMessage({h:1,welcome:1});onJoin(c);return}alive=Date.now();if(d.o&&handler)handler(d.o)};
  timer=setInterval(()=>{if(alive){bc.postMessage({h:1,o:{t:'ping'}});if(Date.now()-alive>4000){alive=0;onLeave()}}},1000);
  return Promise.resolve({code,close(){clearInterval(timer);bc.close()}})}
-function localJoin(code,onClose){return new Promise((res,rej)=>{const bc=new BroadcastChannel(PREFIX+code);let handler=null,ok=false,last=Date.now(),t;
+function localJoin(code,onClose){return new Promise((res,rej)=>{const bc=new BroadcastChannel(ROOT+code);let handler=null,ok=false,last=Date.now(),t;
  const c={send:o=>bc.postMessage({o}),close:()=>{clearInterval(t);bc.close()},set onmsg(f){handler=f}};
  bc.onmessage=e=>{const d=e.data;if(!d.h)return;last=Date.now();if(d.welcome&&!ok){ok=true;res(c);return}if(d.o&&handler)handler(d.o)};
  bc.postMessage({hello:1});setTimeout(()=>{if(!ok){clearInterval(t);bc.close();rej(err('nohost'))}},3000);
