@@ -322,12 +322,12 @@ button.d{border:0;font:inherit;color:inherit;cursor:pointer;width:100%}button.d:
   <button class="yay en" id="yay">Yay!</button>
 </div></div>
 
-<script src="shared/content.js?v=20261213-000544"></script>
-<script src="shared/chars.js?v=20261213-000544"></script>
-<script src="shared/voice.js?v=20261213-000544"></script>
-<script src="shared/music.js?v=20261213-000544"></script>
-<script src="shared/state.js?v=20261213-000544"></script>
-<script src="shared/photodb.js?v=20261213-000544"></script>
+<script src="shared/content.js?v=20261213-000757"></script>
+<script src="shared/chars.js?v=20261213-000757"></script>
+<script src="shared/voice.js?v=20261213-000757"></script>
+<script src="shared/music.js?v=20261213-000757"></script>
+<script src="shared/state.js?v=20261213-000757"></script>
+<script src="shared/photodb.js?v=20261213-000757"></script>
 <script>
 {
 const LEVELS=[[0,'아기 토끼'],[20,'새싹 탐험가'],[60,'단어 모험가'],[120,'파닉스 마법사'],[210,'영어 공주'],[400,'영어 여왕']];const RS=7;
@@ -794,7 +794,7 @@ function setMode(){$('saveMode').textContent=cloud?'로그인한 계정 + 이 �
 render();setMode();bootLog('화면 준비');window.save=save;
 
 /* ---- 설치형 앱: 새 버전 자동 확인 ---- */
-const APP_VERSION='20261213-000544';
+const APP_VERSION='20261213-000757';
 let swReg=null;
 /* 서비스 워커 사용 안 함: 남아 있는 등록은 해제 */
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>{if(rs.length){bootLog('SW 해제',String(rs.length));rs.forEach(r=>r.unregister())}}).catch(()=>{})}
