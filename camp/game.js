@@ -11,6 +11,8 @@ function moveBody(o,mx,my,dt){const k=Math.min(1,dt*(mx||my?10:14));o.vx=(o.vx||
  o.x=Math.max(30,Math.min(W-30,o.x+o.vx*dt));o.y=Math.max(60,Math.min(H-20,o.y+o.vy*dt));if(Math.abs(o.vx)>25)o.face=o.vx<0?-1:1}
 const CHARS=[['lulu','루루'],['bobo','보보'],['pip','핍'],['me','나']];
 const LEVELS=[['easy','그림·소리 문제','쉬워요 · 듣고 고르기'],['hard','철자 문제','어려워요 · 글자 맞추기']];
+/* 역할: 고르기만 하면 돼요(돈·구매 없음) */
+const ROLES=[['wood','wood helper','🪓','나무를 더 많이 모아요'],['cook','cook','🍳','딸기를 더 모으고 · 주스는 딸기 1개'],['light','light helper','🏮','내 빛이 넓고 몬스터가 느려져요']];
 /* 몬스터: fire=모닥불을 1초에 깎는 양, fence=울타리를 1초에 깎는 양, cd=때리는 간격 */
 const MON={slime:{hp:3,sp:58,r:20,c:'#7ee081',d:'#4fbf5a',fire:5,fence:10,cd:1.2},bat:{hp:2,sp:100,r:16,c:'#b48cff',d:'#8b63e0',fire:4,fence:8,cd:1.1},
  wolf:{hp:4,sp:125,r:19,c:'#aab6c8',d:'#6c7a8f',fire:5,fence:12,cd:.9},big:{hp:9,sp:42,r:30,c:'#ff9ec0',d:'#e0709a',fire:9,fence:18,cd:1.3},
@@ -22,25 +24,55 @@ const RES={tree:{e:'🌳',get:'wood',a:4,s:78},rock:{e:'🪨',get:'stone',a:3,s:
 const INV=[['wood','🪵','나무'],['stone','🪨','돌'],['berry','🍓','딸기'],['ammo','🏹','화살']];
 const RECIPES=[
  {id:'torch',n:'횃불',e:'🔥',need:{wood:2},d:'세운 자리 주변 몬스터를 태워요',max:8},
- {id:'fence',n:'울타리',e:'🚧',need:{wood:3,stone:1},d:'몬스터를 막아요',max:12},
+ {id:'fence',n:'울타리',e:'🚧',need:{wood:3,stone:1},d:'몬스터를 막아요'},
  {id:'ammo',n:'화살 5개',e:'🏹',need:{wood:1,stone:1},d:'멀리 있는 몬스터를 쏴요'},
  {id:'log',n:'장작',e:'🪵',need:{wood:2},d:'모닥불 체력 +25'},
- {id:'juice',n:'딸기 주스',e:'🧃',need:{berry:2},d:'둘 다 하트 가득'}];
-const SAVEKEY='lulu-camp',MEKEY='lulu-camp-me';
+ {id:'juice',n:'딸기 주스',e:'🧃',need:{berry:2},d:'모두 하트 가득'},
+ {id:'lamp',n:'등불',e:'🏮',need:{wood:2,stone:2},d:'넓게 밝히고 몬스터가 느려져요',max:4,lv:2},
+ {id:'bigfence',n:'큰 울타리',e:'🧱',need:{wood:4,stone:3},d:'아주 튼튼한 울타리',lv:3}];
+const FENCE_MAX=12;
+/* 모닥불 키우기: 나무를 넣어 게이지를 채우고, 모두 '불꽃 문제'를 맞히면 다음 단계 */
+const FIRE_MAX=5,fireNeed=lv=>3+2*lv,fireR=(lv,owl)=>230+45*(lv-1)+(owl?40:0),fireSlow=lv=>1-.06*lv;
+const FIREW=['fire','wood','light','log','sun','star','tent','tree'];
+/* 횃불·울타리 강화 1→2→3단계 */
+const TORCH_R=[0,110,140,170],TORCH_D=[0,.6,1,1.5],FENCE_HP=[0,40,70,110];
+const UPC={torch:{wood:2,stone:1},fence:{wood:2,stone:2}};
+/* 길 잃은 동물 친구 4마리: [단어, 그림, 구하면 주는 도움] */
+const FRIENDS=[['rabbit','🐰','하트가 1개 더 생겨요'],['fox','🦊','나무를 1개 더 주워요'],['duck','🦆','딸기를 1개 더 주워요'],['owl','🦉','밤에 모닥불 빛이 넓어져요']];
+const FR=k=>FRIENDS.find(f=>f[0]===k)||FRIENDS[0];
+const TENTS=[[CX-280,CY-150],[CX+280,CY-150],[CX-300,CY+170],[CX+300,CY+170]];
+/* 알에서 태어나는 동물 친구: 아기→어린이→다 큼 */
+const PETK={chick:['🐣','🐥','🐔'],cat:['🐱','🐱','🐈'],dog:['🐶','🐶','🐕']};
+const NESTS=[[CX-130,CY+135],[CX,CY+160],[CX+130,CY+135]];
+const NEEDK=['hungry','sleepy','thirsty','sad'],NEED_E={hungry:'😋',sleepy:'😴',thirsty:'🥤',sad:'😢'};
+/* 냇가 징검다리(하루 한 번) */
+const CREEK={x:1700,y0:420,y1:980},STONE={x:1700,y:700};
+/* 캠프 꾸미기 장식: [영어 이름, 그림, 종류, 색] */
+const DECO=[['red flag','🚩','flag','#ff4f6d'],['blue flag','🚩','flag','#4f8bff'],['yellow flag','🚩','flag','#ffc23a'],['pink flowers','🌸','flower','🌸'],['yellow flowers','🌼','flower','🌼'],
+ ['star lights','⭐','lights','#fff2a8'],['pink lights','💡','lights','#ff9ec0'],['green tent','⛺','tent','#3cc9a0'],['purple tent','⛺','tent','#a68cff'],['blue tent','⛺','tent','#5aa8ff']];
+/* 루루 패션쇼 옷장: [영어, 그림, 색] */
+const FS={hat:[['hat','👒','yellow'],['cap','🧢','blue'],['crown','👑','yellow'],['bow','🎀','red']],neck:[['scarf','🧣','red'],['glasses','👓','black'],['flower','🌸','pink']],
+ body:[['dress','👗','blue'],['shirt','👕','blue'],['coat','🧥','brown']],feet:[['boots','👢','brown'],['shoes','👟','blue'],['socks','🧦','red']]};
+const FSLOT=[['hat','모자'],['neck','얼굴·목'],['body','옷'],['feet','신발']];
+const THEMES=[['Something red!','🔴',i=>i[2]==='red'],['Something blue!','🔵',i=>i[2]==='blue'],['Ready for snow!','❄️',i=>['scarf','coat','boots','hat'].includes(i[0])],['Party time!','🎉',i=>['crown','dress','bow','flower'].includes(i[0])]];
+const SAVEKEY='lulu-camp',MEKEY='lulu-camp-me',PETKEY='lulu-camp-pets',DECOKEY='lulu-camp-deco',DAILYKEY='lulu-camp-daily',TUTKEY='lulu-camp-tut';
 const Q=new URLSearchParams(location.search);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- 내 설정 ---------- */
-let ME={char:'lulu',level:'easy',diff:'normal'};try{const m=JSON.parse(localStorage.getItem(MEKEY)||'{}');if(CHARS.some(c=>c[0]===m.char))ME.char=m.char;if(LEVELS.some(l=>l[0]===m.level))ME.level=m.level;if(DIFFS.some(d=>d[0]===m.diff))ME.diff=m.diff}catch(e){}
+let ME={char:'lulu',level:'easy',diff:'normal',role:'wood'};try{const m=JSON.parse(localStorage.getItem(MEKEY)||'{}');if(CHARS.some(c=>c[0]===m.char))ME.char=m.char;if(LEVELS.some(l=>l[0]===m.level))ME.level=m.level;if(DIFFS.some(d=>d[0]===m.diff))ME.diff=m.diff;if(ROLES.some(r=>r[0]===m.role))ME.role=m.role}catch(e){}
 const saveMe=()=>{try{localStorage.setItem(MEKEY,JSON.stringify(ME))}catch(e){}};
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s&&s.v===1&&Number.isInteger(s.night)&&s.night>=1&&s.night<=LAST)return s}catch(e){}return null}
+function loadDeco(){const d=LS.get(DECOKEY,[]);return Array.isArray(d)?d.filter(l=>DECO.some(x=>x[0]===l)).slice(-5):[]}
 
 /* ---------- 효과음 ---------- */
-function sfx(k){try{const a=ac(),t=a.currentTime;const N={pop:[[660,.06],[990,.08]],hit:[[220,.07]],hurt:[[300,.1],[200,.14]],build:[[523,.08],[784,.12]],night:[[330,.2],[247,.3]],day:[[523,.12],[659,.12],[784,.2]],shoot:[[880,.05]],boom:[[160,.12]]}[k]||[[600,.08]];
+function sfx(k){try{const a=ac(),t=a.currentTime;const N={pop:[[660,.06],[990,.08]],hit:[[220,.07]],hurt:[[300,.1],[200,.14]],build:[[523,.08],[784,.12]],night:[[330,.2],[247,.3]],day:[[523,.12],[659,.12],[784,.2]],shoot:[[880,.05]],boom:[[160,.12]],up:[[523,.08],[659,.08],[784,.08],[1047,.2]]}[k]||[[600,.08]];
  let o=0;N.forEach(([f,d])=>{const os=a.createOscillator(),g=a.createGain();os.type=k==='hit'||k==='boom'?'square':'triangle';os.frequency.value=f;g.gain.setValueAtTime(.0001,t+o);g.gain.exponentialRampToValueAtTime(k==='hit'?.08:.16,t+o+.01);g.gain.exponentialRampToValueAtTime(.0001,t+o+d);os.connect(g).connect(a.destination);os.start(t+o);os.stop(t+o+d+.02);o+=d*.8})}catch(e){}}
 
 /* ---------- 화면 전환 ---------- */
 const SCREENS=['lobby','wait','joinS','game','end'];
-function show(id){SCREENS.forEach(s=>$(s).hidden=s!==id);document.body.classList.toggle('playing',id==='game');if(id==='game')musGo()}
+function show(id){SCREENS.forEach(s=>$(s).hidden=s!==id);document.body.classList.toggle('playing',id==='game');if(id==='game'){musGo();tutStart()}}
 /* 배경 음악 (shared/music.js 엔진에 캠프 곡 3개를 더함). 켜고 끄기는 캠프만의 기록 lulu-camp-music 에 저장 */
 const HAS_MUS=typeof mus!=='undefined';
 if(HAS_MUS){Object.assign(SONGS,{
@@ -64,11 +96,14 @@ function makeSprites(){return Promise.all(CHARS.map(([w])=>new Promise(res=>{con
 function lobby(){
  $('chars').innerHTML=CHARS.map(([w,n])=>`<button type="button" class="ch${ME.char===w?' on':''}" data-c="${w}"><svg viewBox="-80 -180 160 190" aria-hidden="true">${chr(w,'happy')}</svg><span>${n}</span></button>`).join('');
  $('levels').innerHTML=LEVELS.map(([w,n,s])=>`<button type="button" class="lv${ME.level===w?' on':''}" data-l="${w}"><b>${n}</b><small>${s}</small></button>`).join('');
+ $('roles').innerHTML=ROLES.map(([w,en,e,s])=>`<button type="button" class="lv${ME.role===w?' on':''}" data-r="${w}"><b>${e} <span class="en">${en}</span></b><small>${s}</small></button>`).join('');
  $('chars').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{ME.char=b.dataset.c;saveMe();lobby()});
  $('levels').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{ME.level=b.dataset.l;saveMe();lobby()});
+ $('roles').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{ME.role=b.dataset.r;saveMe();try{CAMPW.speak(ROLES.find(r=>r[0]===ME.role)[1])}catch(e){}lobby()});
  $('diffs').innerHTML=DIFFS.map(([w,n,s])=>`<button type="button" class="lv${ME.diff===w?' on':''}" data-d="${w}"><b>${n}</b><small>${s}</small></button>`).join('');
  $('diffs').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{ME.diff=b.dataset.d;saveMe();lobby()});
  const s=loadSave();$('saveNote').textContent=s?`저장된 판: ${s.night}번째 밤 전 낮 · 단어 카드 ${s.words.length}장`:'';
+ const pets=LS.get(PETKEY,{pets:[]});$('petNote').textContent=Array.isArray(pets.pets)&&pets.pets.length?'우리 동물 친구: '+pets.pets.filter(p=>p&&PETK[p.k]).map(p=>PETK[p.k][Math.min(2,p.stage|0)]).join(' '):'';
  show('lobby')}
 
 /* ================= 호스트: 세계 계산 ================= */
@@ -80,113 +115,211 @@ let guestInfo=null;   // 손님 hello
 let myId=0;
 let uid=1;const nid=()=>uid++;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-function newPlayer(id,info){return {id,char:info.char,level:info.level,x:CX+(id?60:-60),y:CY+90,hp:3,down:false,quiz:false,cd:0,hurt:0,face:1,mx:0,my:0,on:true,tp:1,anim:0}}
+/* 날씨 밤: 비(불이 빨리 줄어요)·눈(몬스터가 느려요). 무지개 낮: 상자 2배 */
+const weatherFor=n=>{if(n<2||n>=LAST)return '';const r=rng(n*31+7)();return r<.22?'rain':r<.4?'snow':''};
+const rainbowDay=n=>n>=2&&n<LAST&&rng(n*53+5)()<.22;
+/* 몬스터가 주로 오는 두 방향(낮 끝에 미리 보여 줘요). 0왼쪽 1오른쪽 2위 3아래 */
+function sidesFor(n){const r=rng(n*97+3);const a=r()*4|0;let b=r()*4|0;if(b===a)b=(a+1+(r()*3|0))%4;return [a,b]}
+const SIDEP=[[110,CY],[W-110,CY],[CX,130],[CX,H-100]];
+function newPlayer(id,info){return {id,char:info.char,level:info.level,role:info.role||'wood',x:CX+(id?60:-60),y:CY+90,hp:3,mhp:3,down:false,quiz:false,cd:0,hurt:0,face:1,mx:0,my:0,on:true,tp:1,anim:0}}
 function newWorld(save){
+ const ps=LS.get(PETKEY,{pets:[],eggs:[]});
  G={ph:'day',night:save?save.night:1,t:DAY_LEN,fire:save?save.fire:100,inv:save?{...save.inv}:{wood:0,stone:0,berry:0,ammo:0},
-  res:[],chests:[],torches:save?save.torches.map(([x,y])=>({x,y})):[],fences:save?save.fences.map(([x,y,hp])=>({id:nid(),x,y,hp})):[],
-  mons:[],arrows:[],words:save?[...save.words]:[],nightWords:0,players:[newPlayer(0,ME)],quizzes:{},spawnLeft:0,spawnT:0,bossT:0,phT:0,resDirty:true,ck:null,diff:ME.diff};
+  res:[],chests:[],torches:save?save.torches.map(([x,y,lv,l])=>({x,y,lv:Math.min(3,lv|0)||1,l:l?1:0})):[],fences:save?save.fences.map(([x,y,hp,lv])=>({id:nid(),x,y,hp,lv:Math.min(3,lv|0)||1})):[],
+  mons:[],arrows:[],words:save?[...save.words]:[],nightWords:0,players:[newPlayer(0,ME)],quizzes:{},spawnLeft:0,spawnT:0,bossT:0,phT:0,resDirty:true,ck:null,diff:ME.diff,
+  fireLv:save&&Math.min(FIRE_MAX,save.fireLv|0)||1,fireXp:save&&save.fireXp|0||0,fireReady:false,fireDone:[],
+  saved:save&&Array.isArray(save.saved)?save.saved.filter(k=>FRIENDS.some(f=>f[0]===k)):[],lost:null,
+  wc:save&&save.wc&&typeof save.wc==='object'?{...save.wc}:{},gold:0,
+  pets:(Array.isArray(ps.pets)?ps.pets:[]).filter(p=>p&&PETK[p.k]).slice(0,3).map((p,i)=>({id:nid(),k:p.k,stage:Math.min(2,p.stage|0),grow:p.grow|0,need:null,needT:20+i*9,helpT:30,x:NESTS[i][0],y:NESTS[i][1],f:1})),
+  eggs:(Array.isArray(ps.eggs)?ps.eggs:[]).slice(0,3).map(e=>({id:nid(),n:Math.max(1,e&&e.n|0)})),
+  weather:'',rainbow:false,stoneDone:false,sides:[0,1],deco:loadDeco(),daily:LS.get(DAILYKEY,'')!==today(),warned:false};
+ while(G.pets.length+G.eggs.length>3)G.eggs.pop();
+ G.gold=Object.values(G.wc).filter(n=>n>=3).length;
  if(guestInfo&&ROLE==='host')G.players[1]=newPlayer(1,guestInfo);
  startDay(true)}
 function alive(){return G.players.filter(p=>p&&p.on)}
+const has=k=>G.saved.includes(k);
 function startDay(first){
- G.ph='day';G.t=DAY_LEN;G.mons=[];G.arrows=[];G.nightWords=0;
+ G.ph='day';G.t=DAY_LEN;G.mons=[];G.arrows=[];G.nightWords=0;G.weather='';G.stoneDone=false;G.warned=false;
+ G.rainbow=rainbowDay(G.night);G.sides=sidesFor(G.night);
  const r=rng(G.night*7919+11);G.res=[];G.chests=[];
- const place=(min)=>{for(let k=0;k<60;k++){const x=80+r()*(W-160),y=90+r()*(H-170);if(Math.hypot(x-CX,y-CY)<230)continue;if(G.res.concat(G.chests).some(o=>Math.hypot(o.x-x,o.y-y)<min))continue;return [x,y]}return [80+r()*(W-160),90+r()*(H-170)]};
+ const bad=(x,y)=>Math.hypot(x-CX,y-CY)<230||Math.abs(x-CREEK.x)<90&&y>CREEK.y0-40&&y<CREEK.y1+40;
+ const place=(min)=>{for(let k=0;k<60;k++){const x=80+r()*(W-160),y=90+r()*(H-170);if(bad(x,y))continue;if(G.res.concat(G.chests).some(o=>Math.hypot(o.x-x,o.y-y)<min))continue;return [x,y]}return [80+r()*(W-160),90+r()*(H-170)]};
  [['tree',22],['rock',14],['bush',12]].forEach(([k,n])=>{for(let i=0;i<n;i++){const [x,y]=place(80);G.res.push({id:nid(),k,x,y,a:RES[k].a})}});
- for(let i=0;i<3;i++){const [x,y]=place(110);G.chests.push({id:nid(),x,y})}
- G.players.forEach((p,i)=>{if(!p)return;p.down=false;p.hp=3;p.quiz=false;p.x=CX+(i?60:-60);p.y=CY+90;p.tp++});
+ for(let i=0;i<(G.rainbow?6:3);i++){const [x,y]=place(110);G.chests.push({id:nid(),x,y})}
+ if(G.daily)G.chests.push({id:nid(),x:CX+175,y:CY-70,g:1});
+ /* 길 잃은 친구: 아직 못 구한 친구 하나가 캠프에서 먼 큰 나무 옆에 있어요 */
+ G.lost=null;const left=FRIENDS.filter(f=>!has(f[0]));
+ if(left.length){const trees=G.res.filter(o=>o.k==='tree'&&Math.hypot(o.x-CX,o.y-CY)>560);const t=trees.length?trees[r()*trees.length|0]:{x:300,y:300};G.lost={k:left[0][0],x:Math.max(60,Math.min(W-60,t.x+34)),y:Math.max(100,Math.min(H-40,t.y+12))}}
+ G.players.forEach((p,i)=>{if(!p)return;p.mhp=has('rabbit')?4:3;p.down=false;p.hp=p.mhp;p.quiz=false;p.x=CX+(i?60:-60);p.y=CY+90;p.tp++});
  G.resDirty=true;
- if(G.night===1&&first&&!G.words.length)tip(['낮에는 나무·돌·딸기를 모아요!','🎁 선물 상자를 열면 영어 문제가 나와요','🔨 만들기로 횃불·울타리를 만들어요']);
- else bannerAll(`${G.night}번째 낮`,G.night===LAST?'오늘 밤에는 왕 슬라임이 와요! 준비해요':'재료를 모으고 캠프를 지켜요',2600);
+ if(!(G.night===1&&first&&!G.words.length))bannerAll(`${G.night}번째 낮`,G.night===LAST?'오늘 밤에는 왕 슬라임이 와요! 준비해요':G.rainbow?'🌈 무지개 낮! 상자가 2배예요':'재료를 모으고 캠프를 지켜요',2600);
+ if(G.rainbow)setTimeout(()=>{if(G&&G.ph==='day')weatherQuizAll('rainbow')},2800);
  sfxAll('day')}
-function tip(list){list.forEach((m,i)=>setTimeout(()=>{if(G&&G.ph==='day')bannerAll(m,'',3000)},i*3400))}
 function checkpoint(){return JSON.stringify({fire:G.fire,inv:G.inv,torches:G.torches,fences:G.fences})}
 function startNight(){
  G.ph='night';G.t=G.night===LAST?0:nightLen(G.night);G.ck=checkpoint();
  const n=G.night,two=alive().length>1;
  G.spawnLeft=Math.round((4+3*n)*(two?1.4:1)*diffK());if(n===LAST)G.spawnLeft=Math.round(8*diffK());
  G.spawnT=1.5;G.bossT=7;G.spawnGap=(n===LAST?40:nightLen(n))*.72/G.spawnLeft;
- G.chests=[];G.resDirty=true;
+ G.chests=G.chests.filter(c=>c.g);G.resDirty=true;G.weather=weatherFor(n);
  if(n===LAST){const b=spawn('boss');b.mhp=b.hp=Math.round(MON.boss.hp*(two?1.4:1)*diffK())}
- bannerAll(n===LAST?'마지막 밤!':`${n}번째 밤이에요!`,n===LAST?'왕 슬라임을 물리쳐요!':'모닥불을 지켜요!',2600);sfxAll('night')}
+ const wsub={rain:"🌧️ It's rainy! 불이 빨리 줄어요",snow:"❄️ It's snowy! 몬스터가 느려요"}[G.weather];
+ bannerAll(n===LAST?'마지막 밤!':`${n}번째 밤이에요!`,n===LAST?'왕 슬라임을 물리쳐요!':wsub||'모닥불을 지켜요!',2600);sfxAll('night');
+ if(G.weather)setTimeout(()=>{if(G&&G.ph==='night')weatherQuizAll(G.weather)},1200)}
+function weatherQuizAll(w){alive().forEach(p=>{if(!p.down&&!p.quiz)quiz(p.id,{k:'weather',w},'🌦️ 날씨 문제',{type:'weather',w})})}
 function spawn(k,nx,ny){const d=MON[k];let x,y;
- if(nx!=null){x=nx;y=ny}else{const side=Math.random()*4|0;x=side<2?(side?W-30:30):60+Math.random()*(W-120);y=side>=2?(side===2?40:H-30):60+Math.random()*(H-120)}
+ if(nx!=null){x=nx;y=ny}else{const side=Math.random()<.75?G.sides[Math.random()*2|0]:Math.random()*4|0;x=side<2?(side?W-30:30):60+Math.random()*(W-120);y=side>=2?(side===2?40:H-30):60+Math.random()*(H-120)}
  const n=G.night,hp=k==='boss'?d.hp:Math.round(d.hp*(1+.15*(n-1))*Math.max(.8,diffK()));
  const m={id:nid(),k,x,y,hp,mhp:hp,cd:0,slow:0,sp:1+.035*(n-1)};G.mons.push(m);return m}
 /* 밤이 깊을수록 강한 몬스터가 섞이고, 3번째 밤부터는 가끔 무리로 몰려와요 */
 function pickMon(n){const r=Math.random(),h=diffK()>1.1?.08:0;return n>=6&&r<.14+h?'golem':n>=4&&r<.3+h?'big':n>=3&&r<.5+h?'wolf':n>=2&&r<.68?'bat':'slime'}
 function failNight(why){G.ph='fail';G.phT=4;bannerAll(why,'괜찮아요! 이번 밤 다시 해 봐요',3800);sfxAll('hurt')}
 function retryNight(){const c=JSON.parse(G.ck);G.fire=c.fire;G.inv=c.inv;G.torches=c.torches;G.fences=c.fences;
- G.players.forEach((p,i)=>{if(!p)return;p.down=false;p.hp=3;p.quiz=false;p.x=CX+(i?60:-60);p.y=CY+90;p.tp++});G.mons=[];G.arrows=[];startNight()}
-function dawn(){G.ph='dawn';G.phT=4;G.mons.forEach(m=>fxAll({k:'poof',x:m.x,y:m.y}));G.mons=[];G.arrows=[];
- bannerAll(`${G.night}번째 밤을 버텼어요! 🌅`,`이번 밤 단어 카드 +${G.nightWords} · 모두 ${G.words.length}장`,3800);sfxAll('day');
- G.fire=Math.min(100,Math.max(50,G.fire+20));G.night++;writeSave()}
-function writeSave(){try{localStorage.setItem(SAVEKEY,JSON.stringify({v:1,night:G.night,inv:G.inv,fire:Math.round(G.fire),torches:G.torches.map(t=>[t.x|0,t.y|0]),fences:G.fences.map(f=>[f.x|0,f.y|0,Math.round(f.hp)]),words:G.words}))}catch(e){}}
-function win(){G.ph='win';G.phT=99;try{localStorage.removeItem(SAVEKEY)}catch(e){}send({t:'end',words:G.words});showEnd(G.words)}
+ G.players.forEach((p,i)=>{if(!p)return;p.down=false;p.hp=p.mhp;p.quiz=false;p.x=CX+(i?60:-60);p.y=CY+90;p.tp++});G.mons=[];G.arrows=[];startNight()}
+function dawn(){G.ph='dawn';G.phT=4;G.mons.forEach(m=>fxAll({k:'poof',x:m.x,y:m.y}));G.mons=[];G.arrows=[];G.weather='';
+ G.fire=Math.min(100,Math.max(50,G.fire+20));G.night++;
+ /* 알: 밤을 지날 때마다 한 칸씩, 다 되면 태어나요 */
+ let born='';G.eggs.forEach(e=>e.n--);G.eggs.filter(e=>e.n<=0).forEach(()=>{const ks=Object.keys(PETK);const k=ks[Math.random()*ks.length|0];const i=G.pets.length;G.pets.push({id:nid(),k,stage:0,grow:0,need:null,needT:15,helpT:30,x:NESTS[i%3][0],y:NESTS[i%3][1],f:1});born=k});G.eggs=G.eggs.filter(e=>e.n>0);
+ if(born){bannerAll(`🐣 아기 ${born} 가 태어났어요!`,`${PETK[born][0]} 머리 위 그림을 보고 돌봐 줘요`,4200);sfxAll('up')}
+ else bannerAll(`${G.night-1}번째 밤을 버텼어요! 🌅`,`이번 밤 단어 카드 +${G.nightWords} · 모두 ${G.words.length}장`,3800);
+ sfxAll('day');writeSave();writePets()}
+function writeSave(){LS.set(SAVEKEY,{v:1,night:G.night,inv:G.inv,fire:Math.round(G.fire),torches:G.torches.map(t=>[t.x|0,t.y|0,t.lv||1,t.l?1:0]),fences:G.fences.map(f=>[f.x|0,f.y|0,Math.round(f.hp),f.lv||1]),words:G.words,
+ fireLv:G.fireLv,fireXp:G.fireXp,saved:G.saved,wc:G.wc})}
+function writePets(){LS.set(PETKEY,{pets:G.pets.map(p=>({k:p.k,stage:p.stage,grow:p.grow})),eggs:G.eggs.map(e=>({n:e.n}))})}
+function win(){if(G.ph==='win')return;G.ph='win';G.phT=99;try{localStorage.removeItem(SAVEKEY)}catch(e){}writePets();
+ const ps=alive();const easy=ps.find(p=>p.level==='easy');
+ const data={t:'end',words:G.words,gold:Object.keys(G.wc).filter(w=>G.wc[w]>=3),saved:G.saved,theme:Math.random()*THEMES.length|0,dresser:easy?easy.id:0,solo:ps.length<2};
+ send(data);showEnd(data)}
 
-/* 행동: 상황에 따라 줍기/열기/살리기/공격 */
+/* 행동: 상황에 따라 줍기/열기/살리기/공격/불 키우기/구하기/돌보기/징검다리/강화 */
 function near(list,x,y,r){let best=null,bd=r;for(const o of list){const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;best=o}}return best}
 function context(V,p,partners){ // V: 보기용 상태(호스트=G 와 같은 모양)
  if(!p)return null;
  const mate=partners.find(o=>o!==p&&o.on&&o.down&&Math.hypot(o.x-p.x,o.y-p.y)<90);
  if(p.down)return partners.filter(o=>o.on).length<2?{k:'self',l:'일어나기'}:{k:'wait',l:'도와줘!'};
  if(mate)return {k:'revive',l:'살리기',o:mate};
- const ch=near(V.chests,p.x,p.y,80);if(ch)return {k:'open',l:'열기',o:ch};
+ const ch=near(V.chests,p.x,p.y,80);if(ch)return {k:'open',l:'열기',o:ch,e:ch.g?'✨':'🎁'};
  if(V.ph==='night'){const m=near(V.mons,p.x,p.y,95);if(m)return {k:'hit',l:'공격',o:m};
   if(V.inv.ammo>0){const f=near(V.mons,p.x,p.y,360);if(f)return {k:'shoot',l:'쏘기',o:f}}}
+ if(V.lost&&Math.hypot(V.lost.x-p.x,V.lost.y-p.y)<90)return {k:'rescue',l:'구하기',e:FR(V.lost.k)[1]};
+ const pet=near(V.pets.filter(o=>o.need),p.x,p.y,90);if(pet)return {k:'care',l:'돌보기',o:pet,e:'💗'};
+ if(V.ph==='day'&&!V.stoneDone&&Math.hypot(STONE.x-p.x,STONE.y-p.y)<95)return {k:'stones',l:'징검다리',e:'🪨'};
+ if(Math.hypot(CX-p.x,CY-p.y)<125){
+  if(V.fireReady&&!V.fireDone.includes(p.id))return {k:'fireq',l:'불꽃 문제',e:'🔥'};
+  if(!V.fireReady&&V.fireLv<FIRE_MAX&&V.inv.wood>0)return {k:'feed',l:'불 키우기',e:'🪵'}}
  const r=near(V.res.filter(o=>o.a>0),p.x,p.y,80);if(r)return {k:'gather',l:'줍기',o:r,e:RES[r.k].e};
+ if(V.ph==='day'){const t=near(V.torches.filter(o=>!o.l&&o.lv<3),p.x,p.y,70);const f=t?null:near(V.fences.filter(o=>o.lv<3),p.x,p.y,70);const o=t||f;if(o)return {k:'up',l:`강화 ${o.lv}→${o.lv+1}`,o,ty:t?'torch':'fence',e:'⬆️'}}
  if(V.ph==='night')return {k:'hit',l:'공격'};
  return null}
+/* 줍는 양: 역할과 구한 친구가 도와줘요 */
+function gainFor(p,g){let n=1;if(g==='wood'){if(p.role==='wood')n++;if(has('fox'))n++}if(g==='berry'){if(p.role==='cook')n++;if(has('duck'))n++}return n}
 function act(pid){const p=G.players[pid];if(!p||!p.on||p.quiz||G.ph==='fail'||G.ph==='win')return;
- const c=context(G,p,G.players.filter(Boolean));if(!c||p.cd>0&&(c.k==='gather'||c.k==='hit'||c.k==='shoot'))return;
- if(c.k==='gather'){p.cd=.28;const r=c.o;r.a--;const g=RES[r.k].get;G.inv[g]=Math.min(99,G.inv[g]+1);G.resDirty=true;fxAll({k:'pop',x:r.x,y:r.y-30,s:'+1 '+INV.find(i=>i[0]===g)[1]});sfxTo(pid,'pop')}
+ const c=context(G,p,G.players.filter(Boolean));if(!c||p.cd>0&&(c.k==='gather'||c.k==='hit'||c.k==='shoot'||c.k==='feed'))return;
+ if(c.k==='gather'){p.cd=.28;const r=c.o;r.a--;const g=RES[r.k].get,n=gainFor(p,g);G.inv[g]=Math.min(99,G.inv[g]+n);G.resDirty=true;fxAll({k:'pop',x:r.x,y:r.y-30,s:'+'+n+' '+INV.find(i=>i[0]===g)[1]});sfxTo(pid,'pop')}
  else if(c.k==='hit'){p.cd=.35;p.anim=.25;let any=false;for(const m of G.mons){if(Math.hypot(m.x-p.x,m.y-p.y)<95+MON[m.k].r*.4){hurtMon(m,1);const a=Math.atan2(m.y-p.y,m.x-p.x);if(m.k!=='boss'){const kb=m.k==='golem'?10:28;m.x+=Math.cos(a)*kb;m.y+=Math.sin(a)*kb}any=true}}fxAll({k:'swing',x:p.x,y:p.y-30,f:p.face});sfxTo(pid,any?'hit':'shoot')}
  else if(c.k==='shoot'){p.cd=.45;G.inv.ammo--;const a=Math.atan2(c.o.y-(p.y-30),c.o.x-p.x);G.arrows.push({x:p.x,y:p.y-30,vx:Math.cos(a)*700,vy:Math.sin(a)*700,life:.8});sfxTo(pid,'shoot')}
- else if(c.k==='open')quiz(pid,{k:'open',id:c.o.id},'🎁 선물 상자 열기');
+ else if(c.k==='feed'){p.cd=.3;G.inv.wood--;G.fireXp++;G.fire=Math.min(100,G.fire+3);fxAll({k:'pop',x:CX,y:CY-90,s:`🪵 ${G.fireXp}/${fireNeed(G.fireLv)}`});sfxTo(pid,'pop');
+  if(G.fireXp>=fireNeed(G.fireLv)){G.fireReady=true;G.fireDone=[];bannerAll('🔥 불꽃 문제!',alive().length>1?'둘 다 맞히면 불이 커져요':'맞히면 불이 커져요',2600);alive().forEach(o=>{if(!o.down&&!o.quiz)fireQuiz(o.id)})}}
+ else if(c.k==='fireq')fireQuiz(pid);
+ else if(c.k==='open'){if(c.o.g){const wd=CAMPW.LIST[Math.abs(hashStr(today()))%CAMPW.LIST.length];quiz(pid,{k:'open',id:c.o.id},'✨ 오늘의 깜짝 상자 · 오늘의 단어',{word:wd})}else quiz(pid,{k:'open',id:c.o.id},'🎁 선물 상자 열기')}
  else if(c.k==='revive')quiz(pid,{k:'revive',id:c.o.id},'💖 친구 살리기');
- else if(c.k==='self')quiz(pid,{k:'revive',id:p.id},'💖 다시 일어나기')}
+ else if(c.k==='self')quiz(pid,{k:'revive',id:p.id},'💖 다시 일어나기');
+ else if(c.k==='rescue'&&G.lost)quiz(pid,{k:'rescue'},`${FR(G.lost.k)[1]} 길 잃은 친구 구하기`,{word:G.lost.k});
+ else if(c.k==='care'){const pt=c.o;if(pt.need)quiz(pid,{k:'care',id:pt.id},`${PETK[pt.k][pt.stage]} 동물 친구 돌보기`,{type:'need',need:pt.need,pet:PETK[pt.k][pt.stage]})}
+ else if(c.k==='stones')quiz(pid,{k:'stones'},'🪨 징검다리 건너기',{type:'stones'});
+ else if(c.k==='up'){const obj=c.o;const need=UPC[c.ty];const lack=Object.keys(need).filter(k=>G.inv[k]<need[k]);
+  if(lack.length){msgTo(pid,`강화하려면 ${Object.keys(need).map(k=>INV.find(i=>i[0]===k)[1]+need[k]).join(' ')} 이 필요해요`);return}
+  quiz(pid,{k:'up',ty:c.ty,x:obj.x,y:obj.y},`⬆️ ${c.ty==='torch'?'횃불':'울타리'} ${obj.lv+1}단계 강화`,{len:obj.lv>=2?[5,8]:[4,4]})}}
+function hashStr(s){let h=7;for(let i=0;i<s.length;i++)h=h*31+s.charCodeAt(i)|0;return h}
+function fireQuiz(pid){quiz(pid,{k:'fireq'},'🔥 불꽃 문제',{pool:FIREW})}
+function fireCheck(){if(!G.fireReady)return;const ps=alive();if(ps.length&&ps.every(o=>G.fireDone.includes(o.id))){
+ G.fireLv=Math.min(FIRE_MAX,G.fireLv+1);G.fireXp=0;G.fireReady=false;G.fireDone=[];G.fire=100;
+ bannerAll(`🔥 모닥불 ${G.fireLv}단계!`,G.fireLv===2?'🏮 등불을 만들 수 있어요':G.fireLv===3?'🧱 큰 울타리를 만들 수 있어요':'빛이 더 넓어지고 몬스터가 느려져요',3200);fxAll({k:'pop',x:CX,y:CY-120,s:'🔥 LEVEL UP!'});sfxAll('up')}}
+function needFor(R,p){return R.id==='juice'&&p&&p.role==='cook'?{berry:1}:R.need}
 function craft(pid,rid){const p=G.players[pid];const R=RECIPES.find(r=>r.id===rid);if(!p||!R||p.quiz||p.down)return;
- const lack=Object.keys(R.need).filter(k=>G.inv[k]<R.need[k]);
+ if(R.lv&&G.fireLv<R.lv){msgTo(pid,`모닥불 ${R.lv}단계가 되면 만들 수 있어요`);return}
+ const need=needFor(R,p);const lack=Object.keys(need).filter(k=>G.inv[k]<need[k]);
  if(lack.length){msgTo(pid,'재료가 모자라요: '+lack.map(k=>INV.find(i=>i[0]===k)[2]).join(', '));return}
- if(R.id==='torch'&&G.torches.length>=R.max||R.id==='fence'&&G.fences.length>=R.max){msgTo(pid,`${R.n}는 ${R.max}개까지 세울 수 있어요`);return}
+ const nT=G.torches.filter(t=>!t.l).length,nL=G.torches.filter(t=>t.l).length;
+ if(R.id==='torch'&&nT>=R.max||R.id==='lamp'&&nL>=R.max||(R.id==='fence'||R.id==='bigfence')&&G.fences.length>=FENCE_MAX){msgTo(pid,`${R.n}는 더 세울 수 없어요`);return}
  quiz(pid,{k:'craft',r:rid},`${R.e} ${R.n} 만들기`)}
-function quiz(pid,ctx,title){const p=G.players[pid];const qid=nid();p.quiz=true;G.quizzes[qid]={pid,ctx};
- if(pid===myId)CAMPW.ask(ME.level,title).then(r=>quizDone(qid,r.ok,r.word));else send({t:'quiz',qid,title})}
+function quiz(pid,ctx,title,opt){const p=G.players[pid];if(!p||p.quiz)return;const qid=nid();p.quiz=true;G.quizzes[qid]={pid,ctx};
+ if(pid===myId){$('craft').hidden=true;CAMPW.ask(ME.level,title,opt).then(r=>quizDone(qid,r.ok,r.word))}else send({t:'quiz',qid,title,opt})}
 function quizDone(qid,ok,word){const q=G.quizzes[qid];if(!q)return;delete G.quizzes[qid];const p=G.players[q.pid];if(p)p.quiz=false;
- if(ok&&typeof word==='string'&&CAMPW.LIST.includes(word)){if(!G.words.includes(word))G.words.push(word);G.nightWords++}
- if(!ok){msgTo(q.pid,'아쉬워요! 다시 해 봐요');return}
+ if(ok&&typeof word==='string'&&CAMPW.known(word)){if(!G.words.includes(word))G.words.push(word);G.nightWords++;
+  /* 금색 단어 카드: 같은 단어를 3번 맞히면 */
+  G.wc[word]=(G.wc[word]||0)+1;if(G.wc[word]===3){G.gold++;fxAll({k:'pop',x:p?p.x:CX,y:p?p.y-120:CY,s:`🌟 ${word} 금색 카드!`});msgTo(q.pid,`🌟 ${word} 카드가 금색이 됐어요!`)}}
  const c=q.ctx;
+ if(!ok){msgTo(q.pid,c.k==='fireq'?'아쉬워요! 모닥불 옆에서 다시 풀어요':c.k==='weather'?'괜찮아요! 다음에 맞혀요':'아쉬워요! 다시 해 봐요');return}
  if(c.k==='open'){const ch=G.chests.find(o=>o.id===c.id);if(!ch){msgTo(q.pid,'상자가 사라졌어요');return}G.chests=G.chests.filter(o=>o!==ch);G.resDirty=true;
-  const R=[{wood:4},{stone:3},{berry:3},{ammo:6},{wood:2,stone:2}][Math.random()*5|0];
+  let R=[{wood:4},{stone:3},{berry:3},{ammo:6},{wood:2,stone:2}][Math.random()*5|0];
+  if(ch.g)R={wood:3,stone:2,berry:2};else if(G.rainbow){const R2={};Object.keys(R).forEach(k=>R2[k]=R[k]*2);R=R2}
   Object.keys(R).forEach(k=>G.inv[k]=Math.min(99,G.inv[k]+R[k]));
-  fxAll({k:'pop',x:ch.x,y:ch.y-40,s:Object.keys(R).map(k=>'+'+R[k]+' '+INV.find(i=>i[0]===k)[1]).join(' ')});sfxAll('build')}
+  fxAll({k:'pop',x:ch.x,y:ch.y-40,s:Object.keys(R).map(k=>'+'+R[k]+' '+INV.find(i=>i[0]===k)[1]).join(' ')});sfxAll('build');
+  const room=G.pets.length+G.eggs.length<3;
+  if(ch.g){LS.set(DAILYKEY,today());G.daily=false;
+   if(room){G.eggs.push({id:nid(),n:2});writePets();bannerAll('🥚 알을 받았어요!','2밤 지나면 동물 친구가 태어나요',3200)}
+   else{const left=DECO.filter(d=>!G.deco.includes(d[0]));const d=left.length?left[Math.random()*left.length|0]:DECO[0];G.deco=[...G.deco.filter(x=>x!==d[0]),d[0]].slice(-5);LS.set(DECOKEY,G.deco);G.resDirty=true;bannerAll(`🎨 ${d[0]} 장식을 받았어요!`,'캠프가 예뻐졌어요',3200)}}
+  else if(room&&Math.random()<.3){G.eggs.push({id:nid(),n:2});writePets();bannerAll('🥚 알을 찾았어요!','2밤 지나면 동물 친구가 태어나요',3200)}}
  else if(c.k==='revive'){const o=G.players[c.id];if(o&&o.down){o.down=false;o.hp=2;o.hurt=1.5;fxAll({k:'pop',x:o.x,y:o.y-80,s:'💖 일어났다!'});sfxAll('day')}}
- else if(c.k==='craft'){const R=RECIPES.find(r=>r.id===c.r);if(Object.keys(R.need).some(k=>G.inv[k]<R.need[k])){msgTo(q.pid,'그 사이에 재료가 모자라졌어요');return}
-  Object.keys(R.need).forEach(k=>G.inv[k]-=R.need[k]);
+ else if(c.k==='fireq'){if(G.fireReady&&!G.fireDone.includes(q.pid)){G.fireDone.push(q.pid);if(alive().length>1&&!alive().every(o=>G.fireDone.includes(o.id)))msgTo(q.pid,'🔥 좋아요! 친구도 맞히면 불이 커져요')}fireCheck()}
+ else if(c.k==='weather'){if(c.w==='rain'){G.fire=Math.min(100,G.fire+15);msgTo(q.pid,'🌧️ 맞았어요! 모닥불 +15')}else if(c.w==='snow'){G.inv.ammo=Math.min(99,G.inv.ammo+3);msgTo(q.pid,'❄️ 맞았어요! 화살 +3')}else{G.inv.berry=Math.min(99,G.inv.berry+2);msgTo(q.pid,'🌈 맞았어요! 딸기 +2')}}
+ else if(c.k==='rescue'){if(!G.lost)return;const f=FR(G.lost.k);fxAll({k:'poof',x:G.lost.x,y:G.lost.y});G.saved.push(f[0]);G.lost=null;
+  if(f[0]==='rabbit')G.players.forEach(o=>{if(o){o.mhp=4;if(!o.down)o.hp=Math.min(4,o.hp+1)}});
+  const t=TENTS[G.saved.length-1];fxAll({k:'pop',x:t[0],y:t[1]-80,s:f[1]+' 고마워요!'});bannerAll(`${f[1]} ${f[0]} 를 구했어요!`,`텐트가 생겼어요 · ${f[2]}`,3600);sfxAll('up');writeSave()}
+ else if(c.k==='care'){const pt=G.pets.find(o=>o.id===c.id);if(!pt||!pt.need)return;pt.need=null;pt.needT=35+Math.random()*20;pt.grow++;
+  const st=pt.grow>=7?2:pt.grow>=3?1:0;if(st>pt.stage){pt.stage=st;bannerAll(`${PETK[pt.k][st]} ${pt.k} 가 자랐어요!`,st===2?'다 컸어요! 밤에 빛을 내고 열매를 주워 와요':'조금 더 돌봐 주면 다 커요',3200);sfxAll('up')}
+  else{fxAll({k:'pop',x:pt.x,y:pt.y-60,s:'💗'});sfxTo(q.pid,'pop')}writePets()}
+ else if(c.k==='stones'){if(G.stoneDone)return;G.stoneDone=true;const R={wood:4,stone:3,berry:2,ammo:5};Object.keys(R).forEach(k=>G.inv[k]=Math.min(99,G.inv[k]+R[k]));
+  fxAll({k:'pop',x:STONE.x,y:STONE.y-80,s:'💎 보물! +4🪵 +3🪨 +2🍓 +5🏹'});bannerAll('💎 징검다리 보물!','내일 또 건너요',2600);sfxAll('up')}
+ else if(c.k==='up'){const obj=c.ty==='torch'?near(G.torches.filter(o=>!o.l),c.x,c.y,3):near(G.fences,c.x,c.y,3);if(!obj||obj.lv>=3)return;
+  const need=UPC[c.ty];if(Object.keys(need).some(k=>G.inv[k]<need[k])){msgTo(q.pid,'그 사이에 재료가 모자라졌어요');return}
+  Object.keys(need).forEach(k=>G.inv[k]-=need[k]);obj.lv++;if(c.ty==='fence')obj.hp=FENCE_HP[obj.lv];
+  fxAll({k:'pop',x:obj.x,y:obj.y-70,s:`⬆️ ${obj.lv}단계!`});sfxAll('build')}
+ else if(c.k==='craft'){const R=RECIPES.find(r=>r.id===c.r);const need=needFor(R,p);if(Object.keys(need).some(k=>G.inv[k]<need[k])){msgTo(q.pid,'그 사이에 재료가 모자라졌어요');return}
+  Object.keys(need).forEach(k=>G.inv[k]-=need[k]);
   const fx=p?p.x+p.face*46:CX,fy=p?p.y+6:CY;
-  if(R.id==='torch')G.torches.push({x:fx,y:fy});
-  else if(R.id==='fence')G.fences.push({id:nid(),x:fx,y:fy,hp:40});
+  if(R.id==='torch')G.torches.push({x:fx,y:fy,lv:1,l:0});
+  else if(R.id==='lamp')G.torches.push({x:fx,y:fy,lv:1,l:1});
+  else if(R.id==='fence')G.fences.push({id:nid(),x:fx,y:fy,hp:FENCE_HP[1],lv:1});
+  else if(R.id==='bigfence')G.fences.push({id:nid(),x:fx,y:fy,hp:FENCE_HP[3],lv:3});
   else if(R.id==='ammo')G.inv.ammo=Math.min(99,G.inv.ammo+5);
   else if(R.id==='log')G.fire=Math.min(100,G.fire+25);
-  else if(R.id==='juice')G.players.forEach(o=>{if(o&&!o.down)o.hp=3});
+  else if(R.id==='juice')G.players.forEach(o=>{if(o&&!o.down)o.hp=o.mhp});
   fxAll({k:'pop',x:fx,y:fy-50,s:R.e+' '+R.n+'!'});sfxAll('build')}}
 function hurtMon(m,d){m.hp-=d;m.flash=.15;if(m.hp<=0&&!m.dead){m.dead=true;fxAll({k:'poof',x:m.x,y:m.y});if(m.k==='boss')setTimeout(win,900)}}
+
+/* 동물 친구: 플레이어를 따라다니고, 가끔 원하는 게 생겨요. 다 크면 열매를 주워 오고 밤에 빛을 내요 */
+function stepPets(dt,P){const n=P.length;
+ for(let i=0;i<G.pets.length;i++){const pt=G.pets[i];const o=n?P[i%n]:null;
+  const tx=o?o.x+(i%2?-1:1)*(46+i*10):NESTS[i%3][0],ty=o?o.y+18+i*6:NESTS[i%3][1];const dx=tx-pt.x,dy=ty-pt.y,d=Math.hypot(dx,dy);
+  if(d>500){pt.x=tx;pt.y=ty}else if(d>26){const sp=Math.min(230,d*2.6)*dt;pt.x+=dx/d*sp;pt.y+=dy/d*sp;if(Math.abs(dx)>4)pt.f=dx<0?-1:1}
+  if(G.ph==='day'||G.ph==='night'){if(!pt.need){pt.needT-=dt;if(pt.needT<=0)pt.need=NEEDK[Math.random()*NEEDK.length|0]}
+   if(pt.stage>=2&&G.ph==='day'){pt.helpT-=dt;if(pt.helpT<=0){pt.helpT=30;const g=Math.random()<.5?'berry':'wood';G.inv[g]=Math.min(99,G.inv[g]+1);fxAll({k:'pop',x:pt.x,y:pt.y-50,s:'+1 '+INV.find(x=>x[0]===g)[1]})}}}}}
 
 function step(dt){
  const P=G.players.filter(p=>p&&p.on);
  P.forEach(p=>{p.cd=Math.max(0,p.cd-dt);p.hurt=Math.max(0,p.hurt-dt);p.anim=Math.max(0,p.anim-dt)});
- if(G.ph==='day'){G.t-=dt;if(G.t<=0)startNight()}
+ stepPets(dt,P);fireCheck();
+ if(G.ph==='day'){G.t-=dt;if(G.t<=25&&!G.warned){G.warned=true;bannerAll('⚠️ 몬스터가 올 쪽이 보여요','그쪽에 울타리·횃불을 세워요',3000)}if(G.t<=0)startNight()}
  else if(G.ph==='dawn'||G.ph==='fail'){G.phT-=dt;if(G.phT<=0){if(G.ph==='dawn')startDay();else retryNight()}}
  else if(G.ph==='night'){
   if(G.night<LAST){G.t-=dt;if(G.t<=0){dawn();return}}
+  if(G.weather==='rain')G.fire-=.45*dt;
   G.spawnT-=dt;
   if(G.spawnLeft>0&&G.spawnT<=0){const n=G.night,k=pickMon(n);const pack=n>=3&&Math.random()<.25?Math.min(G.spawnLeft,2+(Math.random()*2|0)):1;const a=spawn(k);G.spawnLeft--;for(let i=1;i<pack;i++){spawn(i%2?k:'slime',a.x+(Math.random()-.5)*90,a.y+(Math.random()-.5)*90);G.spawnLeft--}G.spawnT=G.spawnGap*pack}
   if(G.night===LAST){G.bossT-=dt;const b=G.mons.find(m=>m.k==='boss');if(b&&G.bossT<=0){G.bossT=7;spawn(b.hp<b.mhp/2?'wolf':'slime',b.x+50,b.y+20);spawn(b.hp<b.mhp/2?'bat':'slime',b.x-50,b.y+20);if(b.hp<b.mhp/3&&Math.random()<.5)spawn('golem',b.x,b.y+60)}}
+  const fr=fireR(G.fireLv,has('owl'))*.85,fs=fireSlow(G.fireLv),snow=G.weather==='snow'?.75:1;
   for(const m of G.mons){const d=MON[m.k];m.cd=Math.max(0,m.cd-dt);m.flash=Math.max(0,(m.flash||0)-dt);
-   let slow=1;for(const t of G.torches)if(Math.hypot(t.x-m.x,t.y-m.y)<110){slow=.55;hurtMon(m,.6*dt)}
+   let slow=snow,tor=1;
+   for(const t of G.torches){const dd=Math.hypot(t.x-m.x,t.y-m.y);if(t.l){if(dd<200&&tor>.6)tor=.6}else if(dd<TORCH_R[t.lv||1]){if(tor>.55)tor=.55;hurtMon(m,TORCH_D[t.lv||1]*dt)}}
+   slow*=tor;if(Math.hypot(CX-m.x,CY-m.y)<fr)slow*=fs;
+   for(const p of P)if(p.role==='light'&&!p.down&&Math.hypot(p.x-m.x,p.y-m.y)<170){slow*=.75;break}
+   for(const pt of G.pets)if(pt.stage>=2&&Math.hypot(pt.x-m.x,pt.y-m.y)<110){slow*=.75;break}
    const targets=P.filter(p=>!p.down&&!p.quiz);let tg=null,td=320;for(const p of targets){const dd=Math.hypot(p.x-m.x,p.y-m.y);if(dd<td){td=dd;tg=p}}
    const tx=tg?tg.x:CX,ty=tg?tg.y:CY;const a=Math.atan2(ty-m.y,tx-m.x);const sp=d.sp*(m.sp||1)*slow;let nx=m.x+Math.cos(a)*sp*dt,ny=m.y+Math.sin(a)*sp*dt;
-   const f=G.fences.find(f=>Math.hypot(f.x-nx,f.y-ny)<d.r+24);
+   const f=G.fences.find(f=>Math.hypot(f.x-nx,f.y-ny)<d.r+(f.lv>=3?30:24));
    if(f){f.hp-=d.fence*dt;if(f.hp<=0){G.fences=G.fences.filter(o=>o!==f);fxAll({k:'poof',x:f.x,y:f.y})}}
    else if(tg&&Math.hypot(tg.x-m.x,tg.y-m.y)<d.r+20){if(m.cd<=0&&tg.hurt<=0){m.cd=d.cd;tg.hp--;tg.hurt=1;sfxTo(tg.id,'hurt');if(tg.hp<=0){tg.down=true;tg.hp=0;fxAll({k:'pop',x:tg.x,y:tg.y-80,s:'도와줘! 💫'})}}}
    else if(!tg&&Math.hypot(CX-m.x,CY-m.y)<d.r+42){G.fire-=d.fire*dt}
@@ -197,7 +330,7 @@ function step(dt){
   for(const ar of G.arrows){ar.x+=ar.vx*dt;ar.y+=ar.vy*dt;ar.life-=dt;const m=G.mons.find(m=>!m.dead&&Math.hypot(m.x-ar.x,m.y-ar.y)<MON[m.k].r+8);if(m){hurtMon(m,2);ar.life=0}}
   G.arrows=G.arrows.filter(a=>a.life>0);G.mons=G.mons.filter(m=>!m.dead);
   if(G.fire<=0){G.fire=0;failNight('앗! 모닥불이 꺼졌어요');return}
-  if(P.length&&P.every(p=>p.down)&&!(P.length===1&&P[0].quiz)){ if(P.length>1){failNight('둘 다 쓰러졌어요')}}
+  if(P.length>1&&P.every(p=>p.down))failNight('둘 다 쓰러졌어요')
  }
 }
 
@@ -209,23 +342,28 @@ function sfxTo(pid,k){if(pid===myId)sfx(k);else send({t:'sfx',k})}
 function msgTo(pid,m){if(pid===myId)toast(m);else send({t:'msg',m})}
 function bannerAll(m,s,ms){banner(m,s,ms);send({t:'ban',m,s,ms})}
 const r1=v=>Math.round(v*10)/10;
-function snap(){return {t:'s',ph:G.ph,n:G.night,tm:r1(G.t),fire:Math.round(G.fire),inv:G.inv,wc:G.words.length,
- P:G.players.map(p=>p&&[p.id,Math.round(p.x),Math.round(p.y),p.hp,p.down?1:0,p.quiz?1:0,p.face,p.char,p.on?1:0,p.tp,p.anim>0?1:0,p.hurt>0?1:0]),
+function snap(){return {t:'s',ph:G.ph,n:G.night,tm:r1(G.t),fire:Math.round(G.fire),inv:G.inv,wc:G.words.length,wg:G.gold,
+ fl:[G.fireLv,G.fireXp,G.fireReady?1:0],fd:G.fireDone,we:G.weather,rb:G.rainbow?1:0,sd:G.stoneDone?1:0,sv:G.saved,si:G.sides,
+ L:G.lost?[G.lost.k,Math.round(G.lost.x),Math.round(G.lost.y)]:0,
+ PT:G.pets.map(p=>[p.id,p.k,p.stage,Math.round(p.x),Math.round(p.y),p.need||0,p.f]),EG:G.eggs.map(e=>[e.id,e.n]),
+ P:G.players.map(p=>p&&[p.id,Math.round(p.x),Math.round(p.y),p.hp,p.down?1:0,p.quiz?1:0,p.face,p.char,p.on?1:0,p.tp,p.anim>0?1:0,p.hurt>0?1:0,p.role,p.mhp]),
  M:G.mons.map(m=>[m.id,m.k,Math.round(m.x),Math.round(m.y),Math.ceil(m.hp),m.mhp,m.f||1,m.flash>0?1:0]),
- A:G.arrows.map(a=>[Math.round(a.x),Math.round(a.y),Math.round(a.vx),Math.round(a.vy)]),T:G.torches.map(t=>[Math.round(t.x),Math.round(t.y)]),F:G.fences.map(f=>[f.id,Math.round(f.x),Math.round(f.y),Math.round(f.hp)])}}
-function world(){return {t:'w',R:G.res.map(r=>[r.id,r.k,Math.round(r.x),Math.round(r.y),r.a]),C:G.chests.map(c=>[c.id,Math.round(c.x),Math.round(c.y)])}}
+ A:G.arrows.map(a=>[Math.round(a.x),Math.round(a.y),Math.round(a.vx),Math.round(a.vy)]),T:G.torches.map(t=>[Math.round(t.x),Math.round(t.y),t.lv||1,t.l?1:0]),F:G.fences.map(f=>[f.id,Math.round(f.x),Math.round(f.y),Math.round(f.hp),f.lv||1])}}
+function world(){return {t:'w',R:G.res.map(r=>[r.id,r.k,Math.round(r.x),Math.round(r.y),r.a]),C:G.chests.map(c=>[c.id,Math.round(c.x),Math.round(c.y),c.g?1:0]),D:G.deco}}
 
 /* ================= 보기 상태(호스트·손님 공통) ================= */
 let V=null;           // 화면에 그릴 상태
-let W0={R:[],C:[]};   // 재료·상자
+let W0={R:[],C:[],D:[]};   // 재료·상자·장식
 const disp={};        // 손님 쪽 부드럽게 보이기
 const local={x:CX,y:CY+90,face:1,tp:0}; // 손님 내 위치
 let FX=[];
-function toView(s){const v={ph:s.ph,night:s.n,t:s.tm,fire:s.fire,inv:s.inv,wc:s.wc,
- players:s.P.map(a=>a&&{id:a[0],x:a[1],y:a[2],hp:a[3],down:!!a[4],quiz:!!a[5],face:a[6],char:a[7],on:!!a[8],tp:a[9],anim:!!a[10],hurt:!!a[11]}),
+function toView(s){return {ph:s.ph,night:s.n,t:s.tm,fire:s.fire,inv:s.inv,wc:s.wc,gold:s.wg|0,
+ fireLv:s.fl?s.fl[0]:1,fireXp:s.fl?s.fl[1]:0,fireReady:!!(s.fl&&s.fl[2]),fireDone:s.fd||[],weather:s.we||'',rainbow:!!s.rb,stoneDone:!!s.sd,saved:s.sv||[],sides:s.si||[0,1],
+ lost:s.L?{k:s.L[0],x:s.L[1],y:s.L[2]}:null,pets:(s.PT||[]).map(a=>({id:a[0],k:a[1],stage:a[2],x:a[3],y:a[4],need:a[5]||null,f:a[6]})),eggs:(s.EG||[]).map(a=>({id:a[0],n:a[1]})),
+ players:s.P.map(a=>a&&{id:a[0],x:a[1],y:a[2],hp:a[3],down:!!a[4],quiz:!!a[5],face:a[6],char:a[7],on:!!a[8],tp:a[9],anim:!!a[10],hurt:!!a[11],role:a[12],mhp:a[13]||3}),
  mons:s.M.map(a=>({id:a[0],k:a[1],x:a[2],y:a[3],hp:a[4],mhp:a[5],f:a[6],flash:!!a[7]})),arrows:s.A.map(a=>({x:a[0],y:a[1],vx:a[2],vy:a[3]})),
- torches:s.T.map(a=>({x:a[0],y:a[1]})),fences:s.F.map(a=>({id:a[0],x:a[1],y:a[2],hp:a[3]})),res:W0.R,chests:W0.C};return v}
-function setWorld(w){W0={R:w.R.map(a=>({id:a[0],k:a[1],x:a[2],y:a[3],a:a[4]})),C:w.C.map(a=>({id:a[0],x:a[1],y:a[2]}))}}
+ torches:s.T.map(a=>({x:a[0],y:a[1],lv:a[2]||1,l:a[3]||0})),fences:s.F.map(a=>({id:a[0],x:a[1],y:a[2],hp:a[3],lv:a[4]||1})),res:W0.R,chests:W0.C,deco:W0.D}}
+function setWorld(w){W0={R:w.R.map(a=>({id:a[0],k:a[1],x:a[2],y:a[3],a:a[4]})),C:w.C.map(a=>({id:a[0],x:a[1],y:a[2],g:a[3]||0})),D:Array.isArray(w.D)?w.D.filter(l=>DECO.some(x=>x[0]===l)):[]};decoCache=null}
 
 /* ================= 입력 ================= */
 const inp={mx:0,my:0,keys:new Set(),jid:null,ox:0,oy:0};
@@ -237,20 +375,22 @@ function setupInput(){
  pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
  addEventListener('keydown',e=>{if($('game').hidden||!$('quiz').hidden)return;const k=e.key.toLowerCase();inp.keys.add(k);if(k===' '||k==='enter'){e.preventDefault();doAct()}if(k==='c')openCraft()});
  addEventListener('keyup',e=>inp.keys.delete(e.key.toLowerCase()));
- $('actB').addEventListener('pointerdown',e=>{e.preventDefault();try{ac()}catch(_){}doAct();holdT=setInterval(()=>{const c=curCtx;if(c&&(c.k==='gather'||c.k==='hit'||c.k==='shoot'))doAct()},300)});
+ $('actB').addEventListener('pointerdown',e=>{e.preventDefault();try{ac()}catch(_){}doAct();clearInterval(holdT);holdT=setInterval(()=>{const c=curCtx;if(c&&(c.k==='gather'||c.k==='hit'||c.k==='shoot'||c.k==='feed'))doAct()},300)});
  const stopHold=()=>{clearInterval(holdT)};$('actB').addEventListener('pointerup',stopHold);$('actB').addEventListener('pointerleave',stopHold);$('actB').addEventListener('pointercancel',stopHold);
  $('craftB').addEventListener('click',openCraft);$('craftX').addEventListener('click',()=>$('craft').hidden=true);
  if($('mus')){$('mus').addEventListener('click',musToggle);try{musIcon()}catch(e){}}
+ $('hintP').addEventListener('click',()=>{if(hintLine)CAMPW.speak(hintLine)});
  /* 소리는 손을 댄 뒤에만 나므로, 게임 화면을 처음 누를 때 음악을 켬 */
  addEventListener('pointerdown',()=>{if(HAS_MUS&&mus.on&&!mus.timer&&!$('game').hidden)musGo()});
  document.addEventListener('visibilitychange',()=>{if(!HAS_MUS)return;if(document.hidden)mStop();else if(!$('game').hidden)musGo()});
  $('skipB').addEventListener('click',()=>{if(ROLE==='guest')link&&link.send({t:'skip'});else if(G&&G.ph==='day')G.t=Math.min(G.t,3)});
+ $('coachN').addEventListener('click',()=>tutNext(true));$('coachX').addEventListener('click',tutSkip);
 }
 let holdT=null,curCtx=null;
 function moveVec(){let mx=inp.mx,my=inp.my;const k=inp.keys;if(k.has('arrowleft')||k.has('a'))mx-=1;if(k.has('arrowright')||k.has('d'))mx+=1;if(k.has('arrowup')||k.has('w'))my-=1;if(k.has('arrowdown')||k.has('s'))my+=1;const d=Math.hypot(mx,my);if(d>1){mx/=d;my/=d}return [mx,my]}
 function doAct(){if(!$('quiz').hidden)return;if(ROLE==='guest'){link&&link.send({t:'act'})}else if(G)act(myId)}
-function openCraft(){if(!$('quiz').hidden||!V)return;const inv=V.inv;
- $('craftList').innerHTML=RECIPES.map(r=>{const ok=Object.keys(r.need).every(k=>inv[k]>=r.need[k]);return `<button type="button" class="rc${ok?'':' no'}" data-r="${r.id}"><span class="re">${r.e}</span><b>${r.n}</b><small>${r.d}</small><span class="need">${Object.keys(r.need).map(k=>{const it=INV.find(i=>i[0]===k);return `<i class="${inv[k]>=r.need[k]?'':'lack'}">${it[1]} ${r.need[k]}</i>`}).join('')}</span></button>`}).join('');
+function openCraft(){if(!$('quiz').hidden||!V)return;const inv=V.inv,me=V.players[myId];
+ $('craftList').innerHTML=RECIPES.map(r=>{const locked=r.lv&&V.fireLv<r.lv;const need=needFor(r,me);const ok=!locked&&Object.keys(need).every(k=>inv[k]>=need[k]);return `<button type="button" class="rc${ok?'':' no'}" data-r="${r.id}"><span class="re">${locked?'🔒':r.e}</span><b>${r.n}</b><small>${locked?`모닥불 ${r.lv}단계에 열려요`:r.d}</small><span class="need">${Object.keys(need).map(k=>{const it=INV.find(i=>i[0]===k);return `<i class="${inv[k]>=need[k]?'':'lack'}">${it[1]} ${need[k]}</i>`}).join('')}</span></button>`}).join('');
  $('craftList').querySelectorAll('.rc').forEach(b=>b.onclick=()=>{$('craft').hidden=true;if(ROLE==='guest')link&&link.send({t:'craft',r:b.dataset.r});else craft(myId,b.dataset.r)});
  $('craft').hidden=false}
 
@@ -264,11 +404,20 @@ function makeGround(){const g=document.createElement('canvas');g.width=W/2;g.hei
  for(let i=0;i<500;i++){c.fillStyle=r()<.5?'#86c866':'#9ad979';c.beginPath();c.ellipse(r()*W,r()*H,20+r()*50,12+r()*24,0,0,7);c.fill()}
  for(let i=0;i<160;i++){c.fillStyle=['#fff','#ffd6e4','#fff2a8','#cfe3ff'][r()*4|0];const x=r()*W,y=r()*H;for(let k=0;k<5;k++){c.beginPath();c.arc(x+Math.cos(k*1.26)*4,y+Math.sin(k*1.26)*4,3,0,7);c.fill()}c.fillStyle='#ffc23a';c.beginPath();c.arc(x,y,2.4,0,7);c.fill()}
  c.fillStyle='#e9d29c';c.beginPath();c.ellipse(CX,CY,210,150,0,0,7);c.fill();c.fillStyle='#f2dfae';c.beginPath();c.ellipse(CX,CY,170,118,0,0,7);c.fill();
+ /* 냇가와 징검다리 */
+ c.lineCap='round';c.strokeStyle='#5fb7e8';c.lineWidth=74;c.beginPath();c.moveTo(CREEK.x-20,CREEK.y0);c.bezierCurveTo(CREEK.x+40,CREEK.y0+180,CREEK.x-40,CREEK.y1-180,CREEK.x+20,CREEK.y1);c.stroke();
+ c.strokeStyle='#8fd3f5';c.lineWidth=40;c.stroke();
+ c.fillStyle='#b9b0a0';for(let i=-2;i<=2;i++){c.beginPath();c.ellipse(STONE.x+i*26,STONE.y+(i%2)*6,13,9,0,0,7);c.fill()}
  c.strokeStyle='#5c9c48';c.lineWidth=10;c.strokeRect(5,5,W-10,H-10);ground=g}
 
 function emo(e,size){const k=e+size;if(EC[k])return EC[k];if(++ECn>300){for(const q in EC)delete EC[q];ECn=1}const px=Math.ceil(size*S*DPR*1.3)+4;const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');x.font=`${Math.round(size*S*DPR)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(e,px/2,px/2+size*S*DPR*.06);return EC[k]=c}
 /* 크기가 조금씩 바뀌는 그림(불꽃 깜빡임 등)도 4px 단위로만 새로 만들고 늘려 그린다: 매 프레임 새 캔버스가 쌓여 느려지던 문제 */
 function dEmo(e,x,y,size){const q=Math.max(8,Math.round(size/4)*4);const c=emo(e,q);const w=c.width/(S*DPR)*size/q;cx.drawImage(c,x-w/2,y-w/2,w,w)}
+/* 날씨 알갱이: 한 번만 만들어 두고 계속 다시 씀 */
+const WP=new Float32Array(240);for(let i=0;i<240;i++)WP[i]=Math.random();
+let decoCache=null;
+function decoInfo(){if(decoCache)return decoCache;const d=(V&&V.deco)||[];const it=d.map(l=>DECO.find(x=>x[0]===l)).filter(Boolean);
+ decoCache={flags:it.filter(x=>x[2]==='flag'),flower:it.filter(x=>x[2]==='flower').map(x=>x[3]),lights:it.filter(x=>x[2]==='lights').map(x=>x[3]),tent:(it.filter(x=>x[2]==='tent').pop()||[0,0,0,'#ff9a5a'])[3]};return decoCache}
 let camX=CX,camY=CY,clock=0;
 function render(dt){clock+=dt;if(!V)return;
  const me=V.players[myId]||V.players.find(Boolean);const mx=ROLE==='guest'?local.x:me.x,my=ROLE==='guest'?local.y:me.y;
@@ -278,29 +427,47 @@ function render(dt){clock+=dt;if(!V)return;
  cx.setTransform(S*DPR,0,0,S*DPR,(VW/2-camX*S)*DPR,(VH/2-camY*S)*DPR);
  cx.drawImage(ground,0,0,W,H);
  const L=camX-hw-100,R=camX+hw+100,T=camY-hh-100,B=camY+hh+140;const vis=o=>o.x>L&&o.x<R&&o.y>T&&o.y<B;
+ const dec=decoInfo();
+ if(dec.flower.length)for(let i=0;i<12;i++){const a=i/12*6.283;dEmo(dec.flower[i%dec.flower.length],CX+Math.cos(a)*235,CY+Math.sin(a)*168,22)}
  const items=[];
  V.res.forEach(r=>vis(r)&&items.push([r.y,()=>drawRes(r)]));
- V.chests.forEach(c=>vis(c)&&items.push([c.y,()=>{const b=Math.sin(clock*4+c.id)*3;dEmo('🎁',c.x,c.y-24+b,46);cx.fillStyle='rgba(255,255,255,.8)';cx.beginPath();cx.arc(c.x+22,c.y-52+b,4+Math.sin(clock*6)*2,0,7);cx.fill()}]));
+ V.chests.forEach(c=>vis(c)&&items.push([c.y,()=>drawChest(c)]));
  V.torches.forEach(t=>vis(t)&&items.push([t.y,()=>drawTorch(t)]));
  V.fences.forEach(f=>vis(f)&&items.push([f.y,()=>drawFence(f)]));
+ V.saved.forEach((k,i)=>{const t=TENTS[i];if(t)items.push([t[1],()=>drawTent(t[0],t[1],dec.tent,FR(k)[1],i)])});
+ dec.flags.forEach((f,i)=>{const fx=CX+(i-(dec.flags.length-1)/2)*120,fy=CY-175;items.push([fy,()=>drawFlag(fx,fy,f[3])])});
+ V.eggs.forEach((e,i)=>{const n=NESTS[(V.pets.length+i)%3];items.push([n[1],()=>drawEgg(n,e,i)])});
+ if(V.lost&&vis(V.lost))items.push([V.lost.y,()=>{const l=V.lost,b=Math.abs(Math.sin(clock*5))*5;dEmo(FR(l.k)[1],l.x,l.y-22-b,38);dEmo('❗',l.x+18,l.y-62-b,22)}]);
+ if(V.ph==='day'&&!V.stoneDone)items.push([STONE.y,()=>dEmo('💎',STONE.x+92,STONE.y-24+Math.sin(clock*4)*3,30)]);
  items.push([CY,drawFire]);
+ V.pets.forEach(pt=>{const q=ROLE==='guest'?smooth('pt'+pt.id,pt):pt;vis(q)&&items.push([q.y,()=>drawPet(q)])});
  V.players.forEach((p,i)=>{if(!p||!p.on)return;let q=p;if(i===myId){if(ROLE==='guest')q={...p,x:local.x,y:local.y,face:local.face}}else q=smooth('p'+i,p);q=walkAnim('p'+i,q,dt);items.push([q.y,()=>drawPlayer(q,i===myId)])});
  V.mons.forEach(m=>{const q=ROLE==='guest'?smooth('m'+m.id,m):m;vis(q)&&items.push([q.y,()=>drawMon(q)])});
  items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
+ if(dec.lights.length){for(let i=0;i<15;i++){const t=i/14,x=CX-230+t*460,y=CY-205+Math.sin(t*3.1416)*40;cx.globalAlpha=.6+.4*Math.sin(clock*4+i);cx.fillStyle=dec.lights[i%dec.lights.length];cx.beginPath();cx.arc(x,y,6,0,7);cx.fill()}cx.globalAlpha=1}
+ /* 몬스터가 올 쪽 표시(낮 끝 무렵) */
+ if(V.ph==='day'&&V.t<25)V.sides.forEach(s=>{const p=SIDEP[s];if(p){const b=Math.sin(clock*6)*4;dEmo('⚠️',p[0],p[1]-20+b,40);dEmo('🐾',p[0],p[1]+22,26)}});
  cx.strokeStyle='#8a5a2b';cx.lineWidth=4;cx.lineCap='round';V.arrows.forEach(a=>{const d=Math.hypot(a.vx,a.vy)||1;cx.beginPath();cx.moveTo(a.x-a.vx/d*18,a.y-a.vy/d*18);cx.lineTo(a.x,a.y);cx.stroke()});
  // 밤 어둡게
  let night=0;if(V.ph==='night'||V.ph==='fail')night=.74;else if(V.ph==='day'&&V.t<15)night=.74*(1-V.t/15)*.8;else if(V.ph==='dawn')night=.3;
  if(night>0){dx.setTransform(1,0,0,1,0,0);dx.globalCompositeOperation='source-over';dx.clearRect(0,0,dark.width,dark.height);dx.fillStyle=`rgba(14,20,60,${night})`;dx.fillRect(0,0,dark.width,dark.height);
   dx.globalCompositeOperation='destination-out';const sx=x=>(x-camX)*S/2+dark.width/2,sy=y=>(y-camY)*S/2+dark.height/2;
   const hole=(x,y,r)=>{const g=dx.createRadialGradient(sx(x),sy(y),0,sx(x),sy(y),r*S/2);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.6,'rgba(0,0,0,.75)');g.addColorStop(1,'rgba(0,0,0,0)');dx.fillStyle=g;dx.beginPath();dx.arc(sx(x),sy(y),r*S/2,0,7);dx.fill()};
-  hole(CX,CY-10,230+Math.sin(clock*9)*6);V.torches.forEach(t=>hole(t.x,t.y-30,150+Math.sin(clock*11+t.x)*5));V.players.forEach(p=>p&&p.on&&hole(p.x,p.y-30,120));
+  hole(CX,CY-10,fireR(V.fireLv,V.saved.includes('owl'))+Math.sin(clock*9)*6);V.torches.forEach(t=>hole(t.x,t.y-30,(t.l?230:TORCH_R[t.lv]+40)+Math.sin(clock*11+t.x)*5));
+  V.players.forEach(p=>p&&p.on&&hole(p.x,p.y-30,p.role==='light'?180:120));V.pets.forEach(pt=>pt.stage>=2&&hole(pt.x,pt.y-20,110));
   cx.setTransform(1,0,0,1,0,0);cx.drawImage(dark,0,0,cv.width,cv.height);cx.setTransform(S*DPR,0,0,S*DPR,(VW/2-camX*S)*DPR,(VH/2-camY*S)*DPR)}
  // 효과
  FX=FX.filter(f=>(f.t+=dt)<(f.k==='pop'?1.3:.5));
  FX.forEach(f=>{if(f.k==='pop'){cx.globalAlpha=Math.max(0,1-f.t/1.3);cx.font='bold 22px Jua,sans-serif';cx.textAlign='center';cx.lineWidth=5;cx.strokeStyle='rgba(31,42,90,.85)';cx.strokeText(f.s,f.x,f.y-f.t*40);cx.fillStyle='#fff';cx.fillText(f.s,f.x,f.y-f.t*40);cx.globalAlpha=1}
   else if(f.k==='poof'){cx.globalAlpha=1-f.t/.5;cx.fillStyle='#fff';for(let i=0;i<6;i++){const a=i*1.05;cx.beginPath();cx.arc(f.x+Math.cos(a)*f.t*90,f.y-20+Math.sin(a)*f.t*90,10*(1-f.t),0,7);cx.fill()}cx.globalAlpha=1}
   else if(f.k==='swing'){cx.globalAlpha=1-f.t/.5;cx.strokeStyle='#fff';cx.lineWidth=6;cx.beginPath();cx.arc(f.x,f.y,70,f.f>0?-1.2:2.0,f.f>0?1.2:4.4);cx.stroke();cx.globalAlpha=1}});
+ drawWeather();
 }
+/* 화면 전체 날씨: 비(줄), 눈(동그라미), 무지개 낮(위쪽 무지개) */
+function drawWeather(){const w=V.weather;if(!w&&!V.rainbow)return;cx.setTransform(DPR,0,0,DPR,0,0);
+ if(w==='rain'){cx.strokeStyle='rgba(200,225,255,.55)';cx.lineWidth=2;cx.beginPath();for(let i=0;i<120;i++){const x=(WP[i]*VW+clock*60)%VW,y=(WP[i+120]*VH+clock*(500+WP[i]*200))%VH;cx.moveTo(x,y);cx.lineTo(x-4,y+16)}cx.stroke()}
+ else if(w==='snow'){cx.fillStyle='rgba(255,255,255,.85)';cx.beginPath();for(let i=0;i<90;i++){const x=(WP[i]*VW+Math.sin(clock+i)*20+VW)%VW,y=(WP[i+120]*VH+clock*(40+WP[i]*40))%VH,r=2+WP[i+60]*3;cx.moveTo(x+r,y);cx.arc(x,y,r,0,7)}cx.fill()}
+ else if(V.rainbow&&V.ph==='day'){const cols=['#ff6b6b','#ffb14a','#ffe066','#6fdc8c','#5aa8ff','#a68cff'];cx.lineWidth=9;cx.globalAlpha=.35;cols.forEach((c,i)=>{cx.strokeStyle=c;cx.beginPath();cx.arc(VW*.5,VH*.62,VW*.42-i*9,Math.PI*1.08,Math.PI*1.92);cx.stroke()});cx.globalAlpha=1}}
 /* 걷는 모습: 그려지는 위치가 움직인 만큼 통통 걷고, 돌아설 때 천천히 뒤집혀요 */
 const WALK={};
 function walkAnim(k,o,dt){const w=WALK[k]||(WALK[k]={x:o.x,y:o.y,ph:0,amt:0,fs:o.face||1});const sp=dt>0?Math.hypot(o.x-w.x,o.y-w.y)/dt:0;w.x=o.x;w.y=o.y;
@@ -311,16 +478,35 @@ function drawRes(r){const d=RES[r.k];if(r.a<=0){cx.fillStyle='#a07a4a';cx.beginP
  cx.fillStyle='rgba(0,0,0,.12)';cx.beginPath();cx.ellipse(r.x,r.y,d.s*.38,d.s*.13,0,0,7);cx.fill();
  if(r.k==='bush'){cx.fillStyle='#4fae4a';cx.beginPath();cx.arc(r.x-12,r.y-16,16,0,7);cx.arc(r.x+12,r.y-16,16,0,7);cx.arc(r.x,r.y-28,17,0,7);cx.fill();for(let i=0;i<r.a;i++)dEmo('🍓',r.x-14+i*14,r.y-20-(i%2)*10,18)}
  else dEmo(d.e,r.x,r.y-d.s*.45,d.s)}
-function drawTorch(t){cx.fillStyle='#8a5a2b';cx.fillRect(t.x-4,t.y-46,8,46);const f=1+Math.sin(clock*12+t.x)*.08;dEmo('🔥',t.x,t.y-60,30*f)}
-function drawFence(f){const a=Math.max(.35,f.hp/40);cx.globalAlpha=a;cx.fillStyle='#c8925a';cx.strokeStyle='#8a5a2b';cx.lineWidth=3;
- for(const o of[-18,0,18]){cx.beginPath();cx.moveTo(f.x+o-6,f.y);cx.lineTo(f.x+o-6,f.y-34);cx.lineTo(f.x+o,f.y-42);cx.lineTo(f.x+o+6,f.y-34);cx.lineTo(f.x+o+6,f.y);cx.closePath();cx.fill();cx.stroke()}
- cx.fillRect(f.x-26,f.y-28,52,7);cx.fillRect(f.x-26,f.y-14,52,7);cx.globalAlpha=1}
+function drawChest(c){const b=Math.sin(clock*4+c.id)*3;if(c.g){cx.fillStyle='rgba(255,226,120,.45)';cx.beginPath();cx.arc(c.x,c.y-24,40+Math.sin(clock*5)*4,0,7);cx.fill()}
+ dEmo('🎁',c.x,c.y-24+b,c.g?54:46);cx.fillStyle='rgba(255,255,255,.8)';cx.beginPath();cx.arc(c.x+22,c.y-52+b,4+Math.sin(clock*6)*2,0,7);cx.fill();if(c.g)dEmo('✨',c.x-24,c.y-58+b,22)}
+function drawEgg(n,e,i){cx.fillStyle='#a07a4a';cx.beginPath();cx.ellipse(n[0],n[1],24,9,0,0,7);cx.fill();dEmo('🥚',n[0],n[1]-16,32+Math.sin(clock*6+i)*2);
+ cx.font='bold 14px Jua,sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='rgba(31,42,90,.7)';const s='🌙'.repeat(Math.max(1,Math.min(3,e.n)));cx.strokeText(s,n[0],n[1]+24);cx.fillStyle='#fff';cx.fillText(s,n[0],n[1]+24)}
+function lvStars(x,y,lv){if(lv>1){cx.fillStyle='#ffc23a';cx.font='bold 14px sans-serif';cx.textAlign='center';cx.fillText('★'.repeat(lv-1),x,y)}}
+function drawTorch(t){if(t.l){cx.fillStyle='#6b4a2b';cx.fillRect(t.x-3,t.y-50,6,50);dEmo('🏮',t.x,t.y-62,34+Math.sin(clock*3+t.x)*1.5);return}
+ cx.fillStyle='#8a5a2b';cx.fillRect(t.x-4,t.y-46,8,46);const f=1+Math.sin(clock*12+t.x)*.08;dEmo('🔥',t.x,t.y-60,(26+4*t.lv)*f);lvStars(t.x,t.y+14,t.lv)}
+function drawFence(f){const big=f.lv>=3,mh=FENCE_HP[f.lv]||40,a=Math.max(.35,f.hp/mh);cx.globalAlpha=a;cx.fillStyle=big?'#b07a44':f.lv===2?'#bf8a50':'#c8925a';cx.strokeStyle='#8a5a2b';cx.lineWidth=3;
+ const ps=big?[-27,-9,9,27]:[-18,0,18],hgt=big?48:42;
+ for(const o of ps){cx.beginPath();cx.moveTo(f.x+o-6,f.y);cx.lineTo(f.x+o-6,f.y-hgt+8);cx.lineTo(f.x+o,f.y-hgt);cx.lineTo(f.x+o+6,f.y-hgt+8);cx.lineTo(f.x+o+6,f.y);cx.closePath();cx.fill();cx.stroke()}
+ const w=big?70:52;cx.fillRect(f.x-w/2,f.y-28,w,7);cx.fillRect(f.x-w/2,f.y-14,w,7);if(big){cx.fillStyle='#8a8a8a';cx.fillRect(f.x-w/2,f.y-40,w,6)}cx.globalAlpha=1;lvStars(f.x,f.y+16,f.lv)}
+function drawTent(x,y,col,e,i){cx.fillStyle='rgba(0,0,0,.15)';cx.beginPath();cx.ellipse(x,y,46,12,0,0,7);cx.fill();
+ cx.fillStyle=col;cx.beginPath();cx.moveTo(x-44,y);cx.lineTo(x,y-62);cx.lineTo(x+44,y);cx.closePath();cx.fill();cx.fillStyle='rgba(31,42,90,.35)';cx.beginPath();cx.moveTo(x-12,y);cx.lineTo(x,y-34);cx.lineTo(x+12,y);cx.closePath();cx.fill();
+ dEmo(e,x+40,y-18-Math.abs(Math.sin(clock*3+i))*6,30)}
+function drawFlag(x,y,col){cx.fillStyle='#8a5a2b';cx.fillRect(x-2,y-70,4,70);cx.fillStyle=col;const w=Math.sin(clock*4+x)*4;cx.beginPath();cx.moveTo(x+2,y-70);cx.quadraticCurveTo(x+20,y-64+w,x+36,y-58);cx.lineTo(x+2,y-46);cx.closePath();cx.fill()}
+function drawPet(pt){const sz=[26,32,40][pt.stage]||30,b=Math.abs(Math.sin(clock*7+pt.id))*4;
+ cx.fillStyle='rgba(0,0,0,.13)';cx.beginPath();cx.ellipse(pt.x,pt.y,sz*.45,sz*.15,0,0,7);cx.fill();
+ dEmo(PETK[pt.k][pt.stage],pt.x,pt.y-sz*.5-b,sz);
+ if(pt.need){const bx=pt.x+sz*.5,by=pt.y-sz-30;cx.fillStyle='#fff';cx.beginPath();cx.arc(bx,by,17,0,7);cx.moveTo(bx-8,by+12);cx.lineTo(bx-14,by+22);cx.lineTo(bx-1,by+15);cx.fill();dEmo(NEED_E[pt.need]||'💗',bx,by,22)}}
 function drawFire(){cx.fillStyle='#8a8a8a';for(let i=0;i<8;i++){const a=i/8*6.28;cx.beginPath();cx.arc(CX+Math.cos(a)*36,CY+Math.sin(a)*16,9,0,7);cx.fill()}
  cx.fillStyle='#8a5a2b';cx.save();cx.translate(CX,CY-6);cx.rotate(.4);cx.fillRect(-30,-6,60,12);cx.rotate(-.8);cx.fillRect(-30,-6,60,12);cx.restore();
- const k=Math.max(.35,V.fire/100);const f=1+Math.sin(clock*10)*.07;dEmo('🔥',CX,CY-34*k-8,70*k*f);
+ const lv=V.fireLv||1,k=Math.max(.35,V.fire/100)*(1+.12*(lv-1));const f=1+Math.sin(clock*10)*.07;dEmo('🔥',CX,CY-34*k-8,70*k*f);
+ if(V.fireReady)dEmo('❓',CX+46,CY-110,30);
  // 체력 고리
  cx.lineWidth=7;cx.strokeStyle='rgba(31,42,90,.35)';cx.beginPath();cx.arc(CX,CY-30,62,Math.PI*.8,Math.PI*2.2);cx.stroke();
- cx.strokeStyle=V.fire>50?'#ffc23a':V.fire>25?'#ff8a3d':'#ff4f7b';cx.beginPath();cx.arc(CX,CY-30,62,Math.PI*.8,Math.PI*.8+Math.PI*1.4*V.fire/100);cx.stroke()}
+ cx.strokeStyle=V.fire>50?'#ffc23a':V.fire>25?'#ff8a3d':'#ff4f7b';cx.beginPath();cx.arc(CX,CY-30,62,Math.PI*.8,Math.PI*.8+Math.PI*1.4*V.fire/100);cx.stroke();
+ // 불꽃 게이지(나무 넣은 만큼) + 단계
+ if(lv<FIRE_MAX){cx.lineWidth=5;cx.strokeStyle='rgba(255,255,255,.4)';cx.beginPath();cx.arc(CX,CY-30,72,Math.PI*.8,Math.PI*2.2);cx.stroke();cx.strokeStyle='#ff6fd8';cx.beginPath();cx.arc(CX,CY-30,72,Math.PI*.8,Math.PI*.8+Math.PI*1.4*Math.min(1,V.fireXp/fireNeed(lv)));cx.stroke()}
+ cx.font='bold 17px Jua,sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='rgba(31,42,90,.8)';const s='Lv '+lv;cx.strokeText(s,CX,CY+38);cx.fillStyle='#ffe066';cx.fillText(s,CX,CY+38)}
 function drawPlayer(p,mine){const img=SPR[p.char];
  cx.fillStyle='rgba(0,0,0,.15)';cx.beginPath();cx.ellipse(p.x,p.y,24,8,0,0,7);cx.fill();
  if(mine){cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=3;cx.beginPath();cx.ellipse(p.x,p.y,30,11,0,0,7);cx.stroke()}
@@ -334,8 +520,9 @@ function drawPlayer(p,mine){const img=SPR[p.char];
  cx.restore();cx.globalAlpha=1;
  if(p.quiz){cx.strokeStyle='rgba(120,200,255,.9)';cx.lineWidth=4;cx.beginPath();cx.arc(p.x,p.y-38,50,0,7);cx.stroke();dEmo('❓',p.x,p.y-104,30)}
  else if(p.down){dEmo('💫',p.x,p.y-60,30);cx.font='bold 18px Jua,sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText('도와줘!',p.x,p.y-84);cx.fillStyle='#ff4f7b';cx.fillText('도와줘!',p.x,p.y-84)}
- else{for(let i=0;i<3;i++)dEmo(i<p.hp?'❤️':'🤍',p.x-20+i*20,p.y-92,16)}
- cx.font='bold 16px Jua,sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='rgba(31,42,90,.7)';const nm=mine?'나':'친구';cx.strokeText(nm,p.x,p.y+22);cx.fillStyle='#fff';cx.fillText(nm,p.x,p.y+22)}
+ else{const m=p.mhp||3;for(let i=0;i<m;i++)dEmo(i<p.hp?'❤️':'🤍',p.x-(m-1)*10+i*20,p.y-92,16)}
+ const ro=ROLES.find(r=>r[0]===p.role);
+ cx.font='bold 16px Jua,sans-serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='rgba(31,42,90,.7)';const nm=(ro?ro[2]+' ':'')+(mine?'나':'친구');cx.strokeText(nm,p.x,p.y+22);cx.fillStyle='#fff';cx.fillText(nm,p.x,p.y+22)}
 function drawMon(m){const d=MON[m.k],r=d.r,sq=1+Math.sin(clock*7+m.id)*.08;
  cx.fillStyle='rgba(0,0,0,.15)';cx.beginPath();cx.ellipse(m.x,m.y,r,r*.3,0,0,7);cx.fill();
  const y0=m.k==='bat'?m.y-24-Math.sin(clock*9+m.id)*6:m.y;
@@ -353,23 +540,73 @@ function drawMon(m){const d=MON[m.k],r=d.r,sq=1+Math.sin(clock*7+m.id)*.08;
  if(m.hp<m.mhp&&m.k!=='boss'){cx.fillStyle='rgba(31,42,90,.5)';cx.fillRect(m.x-r,y0-r*2-8,r*2,6);cx.fillStyle='#ff4f7b';cx.fillRect(m.x-r,y0-r*2-8,r*2*m.hp/m.mhp,6)}}
 
 /* ---------- 위쪽 정보 ---------- */
-let hudT=0;
+let hudT=0,hintLine='';
+/* 길 잃은 친구 길 안내: 내 자리에서 본 방향을 영어로 */
+function hintFor(x,y,l){const dx=l.x-x,dy=l.y-y;if(Math.hypot(dx,dy)<280)return ['Near the big tree!','🌳'];if(Math.abs(dx)>Math.abs(dy))return dx<0?['Go left!','⬅️']:['Go right!','➡️'];return dy<0?['Go up!','⬆️']:['Go down!','⬇️']}
 function hud(dt){hudT-=dt;if(hudT>0||!V)return;hudT=.2;
  const ph=V.ph,me=V.players[myId];
  $('nightN').textContent=`${V.night>LAST?LAST:V.night}/${LAST}`;
  const len=ph==='night'?nightLen(V.night):DAY_LEN;
- const boss=V.mons.find(m=>m.k==='boss');
+ const boss=V.mons.find(m=>m.k==='boss');const wi=V.weather==='rain'?' 🌧️':V.weather==='snow'?' ❄️':V.rainbow&&ph==='day'?' 🌈':'';
  if(boss){$('phase').textContent='👑 왕 슬라임';$('tbar').style.width=(100*boss.hp/boss.mhp)+'%';$('tbar').className='bar boss'}
- else{$('phase').textContent=ph==='day'?`☀️ 낮 ${Math.ceil(V.t)}초`:ph==='night'?`🌙 밤 ${Math.ceil(V.t)}초`:ph==='dawn'?'🌅 아침':ph==='fail'?'💫':'';$('tbar').style.width=(ph==='day'||ph==='night'?100*Math.max(0,V.t)/len:100)+'%';$('tbar').className='bar '+(ph==='night'?'night':'day')}
- $('fireV').textContent=V.fire;$('fireBar').style.width=V.fire+'%';
- $('inv').innerHTML=INV.map(([k,e])=>`<span class="iv">${e}<b>${V.inv[k]}</b></span>`).join('')+`<span class="iv">🃏<b>${V.wc}</b></span>`;
+ else{$('phase').textContent=(ph==='day'?`☀️ 낮 ${Math.ceil(V.t)}초`:ph==='night'?`🌙 밤 ${Math.ceil(V.t)}초`:ph==='dawn'?'🌅 아침':ph==='fail'?'💫':'')+wi;$('tbar').style.width=(ph==='day'||ph==='night'?100*Math.max(0,V.t)/len:100)+'%';$('tbar').className='bar '+(ph==='night'?'night':'day')}
+ $('fireV').textContent=V.fire;$('fireL').textContent=V.fireLv;$('fireBar').style.width=V.fire+'%';
+ $('inv').innerHTML=INV.map(([k,e])=>`<span class="iv">${e}<b>${V.inv[k]}</b></span>`).join('')+`<span class="iv">🃏<b>${V.wc}</b>${V.gold?` 🌟<b>${V.gold}</b>`:''}</span>`+(V.saved.length?`<span class="iv">${V.saved.map(k=>FR(k)[1]).join('')}</span>`:'');
  const mate=V.players.find((p,i)=>p&&p.on&&i!==myId);
  $('mate').textContent=ROLE==='solo'?'혼자 하기':mate?(mate.down?'친구: 도와줘! 💫':mate.quiz?'친구: 문제 푸는 중 ❓':'친구: '+'❤️'.repeat(mate.hp)):'친구 기다리는 중…';
  $('skipB').hidden=ph!=='day'||V.t<5;
  const p=me&&{...me,x:ROLE==='guest'?local.x:me.x,y:ROLE==='guest'?local.y:me.y};
+ if(V.lost&&p&&ph!=='win'){const [s,e]=hintFor(p.x,p.y,V.lost);hintLine=s;$('hintP').hidden=false;$('hintP').innerHTML=`🧭 ${FR(V.lost.k)[1]} <span class="en">${esc(s)}</span> ${e}`}else{hintLine='';$('hintP').hidden=true}
  curCtx=context(V,p,V.players.filter(Boolean).map(o=>o.id===myId?p:o));
  const ab=$('actB');ab.innerHTML=curCtx?`<span class="ai">${curCtx.e||({open:'🎁',revive:'💖',self:'💖',hit:'💥',shoot:'🏹',wait:'💫'}[curCtx.k]||'')}</span>${curCtx.l}`:'<span class="ai">✋</span>행동';ab.classList.toggle('dim',!curCtx||curCtx.k==='wait');
+ tutTick(p);
 }
+
+/* ================= 튜토리얼(기기마다 한 번) ================= */
+/* 첫 판 처음에 그림+짧은 말로 하나씩 알려 주고, 해 보면 다음으로 넘어가요. 새 요소는 처음 볼 때 한 번씩 알려 줘요. */
+let TUT=LS.get(TUTKEY,{});if(typeof TUT!=='object'||!TUT)TUT={};
+const tut={on:false,i:0,st:null,tip:null,tipT:0};
+const TSTEPS=[
+ {e:'🏕️',t:'루루 캠프에 온 걸 환영해요!',s:'같이 10밤을 버텨요',auto:3.5},
+ {e:'👆',t:'왼쪽 화면을 누르고 밀어요',s:'캐릭터가 움직여요 (키보드는 화살표)',ok:s=>s.moved>90},
+ {e:'🌳 ✋',t:'나무 옆에서 오른쪽 큰 버튼!',s:'나무 🪵 를 모아요',ok:s=>V.inv.wood>s.wood0},
+ {e:'🔥 🪵',t:'모닥불 옆에서 🪵 불 키우기',s:'불이 커지면 밤이 더 밝아요',ok:s=>V.fireXp>s.fx0||V.fireLv>s.fl0},
+ {e:'🎁',t:'🎁 상자를 열어요',s:'영어 문제를 맞히면 선물!',ok:s=>V.wc>s.wc0},
+ {e:'🔨',t:'🔨 만들기',s:'횃불·울타리를 세워요',ok:s=>V.torches.length+V.fences.length>s.b0},
+ {e:'🌙',t:'밤이 오면 몬스터가 와요',s:'모닥불을 지켜요',wait:()=>V.ph==='night',auto:4},
+ {e:'💥',t:'💥 버튼으로 물리쳐요',s:'🏹 화살이 있으면 멀리 쏴요',auto:5},
+ {e:'💖',t:()=>ROLE==='solo'?'쓰러지면 문제를 풀고 일어나요':'친구가 쓰러지면 옆에서 💖 살리기',s:'영어 문제 1개',auto:5},
+ {e:'🎉',t:'잘했어요!',s:'이제 10밤을 버텨요',auto:3}];
+/* 새 요소: 처음 볼 때 한 번만 */
+const TIPS=[
+ ['lost',()=>V.lost&&V.ph==='day','🧭','길 잃은 친구가 있어요!','위의 영어 길 안내를 따라가요'],
+ ['egg',()=>V.eggs.length,'🥚','알이 있어요!','밤을 지나면 동물 친구가 태어나요'],
+ ['need',()=>V.pets.some(p=>p.need),'🐣💬','동물 친구가 원하는 게 있어요','옆에 가서 💗 돌보기'],
+ ['fireq',()=>V.fireReady,'🔥❓','불꽃 문제!','둘 다 맞히면 불이 커져요'],
+ ['daily',()=>V.chests.some(c=>c.g),'✨🎁','오늘의 깜짝 상자!','오늘의 단어를 맞혀 열어요'],
+ ['stones',()=>V.ph==='day'&&!V.stoneDone&&V.night>=2,'🪨','오른쪽 냇가에 징검다리','글자 돌을 밟아 건너면 보물!'],
+ ['weather',()=>V.weather||V.rainbow,'🌦️','날씨가 바뀌었어요','날씨 문제를 맞히면 선물!'],
+ ['up',()=>V.ph==='day'&&V.night>=2&&V.torches.length+V.fences.length>0,'⬆️','횃불·울타리 옆에서 강화!','더 튼튼하고 세져요'],
+ ['sides',()=>V.ph==='day'&&V.t<25,'⚠️','⚠️ 쪽에서 몬스터가 와요','그쪽을 지켜요']];
+function tutSave(){LS.set(TUTKEY,TUT)}
+function tutStart(){if(tut.on||TUT.main)return;tut.on=true;tut.i=0;tut.st=null}
+function tutShow(e,t,s,tip){const c=$('coach');c.hidden=false;c.querySelector('.ce').textContent=e;c.querySelector('.ct').textContent=typeof t==='function'?t():t;c.querySelector('.cs').textContent=s||'';
+ $('coachN').textContent=tip?'알았어요 ✓':'다음 ▶';$('coachX').hidden=!!tip;c.classList.toggle('tip',!!tip)}
+function tutNext(btn){if(tut.tip){tut.tip=null;$('coach').hidden=true;return}
+ if(!tut.on)return;tut.i++;tut.st=null;if(!btn)try{chime(false)}catch(e){}if(tut.i>=TSTEPS.length)tutSkip()}
+function tutSkip(){tut.on=false;tut.tip=null;TUT.main=1;tutSave();$('coach').hidden=true}
+function tutTick(p){if(!V||$('game').hidden)return;
+ if(V.ph==='win'){$('coach').hidden=true;return}
+ if(tut.on){const st=TSTEPS[tut.i];if(!st){tutSkip();return}
+  if(!tut.st)tut.st={moved:0,lx:p?p.x:0,ly:p?p.y:0,wood0:V.inv.wood,fx0:V.fireXp,fl0:V.fireLv,wc0:V.wc,b0:V.torches.length+V.fences.length,t:0};
+  const s=tut.st;if(p){s.moved+=Math.hypot(p.x-s.lx,p.y-s.ly);s.lx=p.x;s.ly=p.y}
+  if(st.wait&&!st.wait()){$('coach').hidden=true;return}
+  tutShow(st.e,st.t,st.s);s.t+=.2;
+  if(st.ok&&st.ok(s)||st.auto&&s.t>=st.auto)tutNext(false);return}
+ /* 팁: 본 적 없는 것만, 하나씩 */
+ if(tut.tip){tut.tipT-=.2;if(tut.tipT<=0){tut.tip=null;$('coach').hidden=true}return}
+ if(!TUT.main)return;TUT.tips=TUT.tips||{};
+ for(const [k,cond,e,t,s] of TIPS){if(!TUT.tips[k]&&cond()){TUT.tips[k]=1;tutSave();tut.tip=k;tut.tipT=6;tutShow(e,t,s,true);return}}}
 
 /* ================= 반복 ================= */
 let last=0,frameDt=0,sendT=0,inT=0;
@@ -382,14 +619,14 @@ function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.1,(ts-last)/100
  else if(ROLE==='guest'&&V){const me=V.players[myId];
   if(me&&me.tp!==local.tp){local.tp=me.tp;local.x=me.x;local.y=me.y;local.vx=local.vy=0}
   if(me&&(me.down||me.quiz)){local.x=me.x;local.y=me.y;local.vx=local.vy=0}
-  else if(V.ph!=='fail')moveBody(local,mx,my,dt)
+  else if(V.ph!=='fail')moveBody(local,mx,my,dt);
   inT-=dt;if(inT<=0){inT=1/15;link&&link.send({t:'in',x:Math.round(local.x),y:Math.round(local.y),f:local.face})}}
  render(dt);hud(dt)}
 
 /* ================= 연결 ================= */
-function hostMsg(m){if(!G&&m.t!=='hello')return;const p=G&&G.players[1];
- if(m.t==='hello'){guestInfo={char:CHARS.some(c=>c[0]===m.char)?m.char:'bobo',level:m.level==='hard'?'hard':'easy'};
-  if(G){if(!G.players[1])G.players[1]=newPlayer(1,guestInfo);else{G.players[1].on=true;G.players[1].char=guestInfo.char;G.players[1].level=guestInfo.level;G.players[1].tp++}link.send({t:'hi',you:1,started:true});link.send(world());toast('친구가 들어왔어요!')}
+function hostMsg(m){if(fsMsg(m))return;if(!G&&m.t!=='hello')return;const p=G&&G.players[1];
+ if(m.t==='hello'){guestInfo={char:CHARS.some(c=>c[0]===m.char)?m.char:'bobo',level:m.level==='hard'?'hard':'easy',role:ROLES.some(r=>r[0]===m.role)?m.role:'wood'};
+  if(G){if(!G.players[1]){G.players[1]=newPlayer(1,guestInfo);G.players[1].mhp=G.players[1].hp=has('rabbit')?4:3}else{G.players[1].on=true;G.players[1].char=guestInfo.char;G.players[1].level=guestInfo.level;G.players[1].role=guestInfo.role;G.players[1].tp++}link.send({t:'hi',you:1,started:true});link.send(world());toast('친구가 들어왔어요!')}
   else{link.send({t:'hi',you:1,started:false});waitUI()}return}
  if(!p)return;
  if(m.t==='in'){if(!p.down&&!p.quiz){p.x=Math.max(30,Math.min(W-30,+m.x||0));p.y=Math.max(60,Math.min(H-20,+m.y||0));p.face=m.f<0?-1:1}}
@@ -402,7 +639,7 @@ async function makeRoom(){ROLE='host';myId=0;show('wait');$('code').textContent=
  try{room=await NET.host(c=>{link=c;c.onmsg=hostMsg},onGuestLeave)}catch(e){$('waitMsg').textContent='방을 만들지 못했어요. 인터넷 연결을 확인하고 다시 해 봐요.';return}
  $('code').textContent=room.code;waitUI()}
 function waitUI(){if(ROLE!=='host'||G)return;const s=loadSave();
- $('waitMsg').innerHTML=link&&guestInfo?`<b>친구가 들어왔어요!</b> (${esc(CHARS.find(c=>c[0]===guestInfo.char)[1])} · ${guestInfo.level==='hard'?'철자 문제':'그림·소리 문제'})`:'다른 태블릿에서 <b>방 들어가기</b>를 누르고 이 번호를 넣어요';
+ $('waitMsg').innerHTML=link&&guestInfo?`<b>친구가 들어왔어요!</b> (${esc(CHARS.find(c=>c[0]===guestInfo.char)[1])} · ${guestInfo.level==='hard'?'철자 문제':'그림·소리 문제'} · ${esc(ROLES.find(r=>r[0]===guestInfo.role)[2])})`:'다른 태블릿에서 <b>방 들어가기</b>를 누르고 이 번호를 넣어요';
  $('startB').hidden=false;$('startB').textContent=s?'처음부터 시작':(link?'같이 시작!':'혼자 먼저 시작');
  $('resumeB').hidden=!s;if(s)$('resumeB').textContent=`${s.night}번째 밤부터 이어하기`}
 function startHost(save){if(!link)guestInfo=null;newWorld(save);show('game');resize();send({t:'go'});send(world())}
@@ -412,35 +649,84 @@ function joinUI(){joinCode='';show('joinS');drawCode();$('joinMsg').textContent=
 function drawCode(){$('jcode').innerHTML=[0,1,2,3].map(i=>`<span>${joinCode[i]||''}</span>`).join('')}
 async function joinRoom(){ROLE='guest';myId=1;$('joinMsg').textContent='연결하는 중…';
  try{link=await NET.join(joinCode,lostHost)}catch(e){$('joinMsg').textContent=e==='nohost'?'그 번호의 방이 없어요. 번호를 다시 확인해요':'연결하지 못했어요. 같은 와이파이인지 확인하고 다시 해 봐요';joinCode='';drawCode();return}
- link.onmsg=guestMsg;link.send({t:'hello',char:ME.char,level:ME.level});$('joinMsg').textContent='연결됐어요! 방을 만든 쪽에서 시작을 누르면 시작해요'}
+ link.onmsg=guestMsg;link.send({t:'hello',char:ME.char,level:ME.level,role:ME.role});$('joinMsg').textContent='연결됐어요! 방을 만든 쪽에서 시작을 누르면 시작해요'}
 function lostHost(){link=null;if(ROLE!=='guest')return;$('lost').hidden=false}
 function guestMsg(m){
+ if(fsMsg(m))return;
  if(m.t==='hi'){if(m.started){show('game');resize()}}
- else if(m.t==='go'){show('game');resize();$('end').hidden=true}
+ else if(m.t==='go'){$('end').hidden=true;show('game');resize()}
  else if(m.t==='w')setWorld(m);
  else if(m.t==='s'){V=toView(m);if($('game').hidden&&m.ph!=='win'&&$('end').hidden){show('game');resize()}}
  else if(m.t==='fx')FX.push({...m.e,t:0});
  else if(m.t==='sfx')sfx(m.k);
  else if(m.t==='msg')toast(m.m);
  else if(m.t==='ban')banner(m.m,m.s,m.ms);
- else if(m.t==='quiz'){$('craft').hidden=true;CAMPW.ask(ME.level,m.title).then(r=>link&&link.send({t:'qr',qid:m.qid,ok:r.ok,w:r.word}))}
- else if(m.t==='end')showEnd(m.words)}
-function showEnd(words){show('end');if(HAS_MUS)try{musSong('campDay')}catch(e){}try{chime(true)}catch(e){}
- $('cards').innerHTML=words.length?words.map(w=>`<button type="button" class="card" data-w="${esc(w)}"><span class="emo">${CAMPW.pic(w)}</span><b class="en">${esc(w)}</b><small>${esc(CAMPW.ko(w))}</small></button>`).join(''):'<p>이번 판에 모은 카드가 없어요</p>';
- $('endN').textContent=words.length;$('cards').querySelectorAll('.card').forEach(b=>b.onclick=()=>CAMPW.speak(b.dataset.w))}
+ else if(m.t==='quiz'){$('craft').hidden=true;CAMPW.ask(ME.level,m.title,m.opt&&typeof m.opt==='object'?m.opt:{}).then(r=>link&&link.send({t:'qr',qid:m.qid,ok:r.ok,w:r.word}))}
+ else if(m.t==='end')showEnd(m)}
+
+/* ================= 엔딩: 루루 패션쇼 → 캠프 꾸미기 → 단어 카드 ================= */
+let END=null;
+const peer=o=>{if(link)link.send(o)};
+function showEnd(d){show('end');if(HAS_MUS)try{musSong('campDay')}catch(e){}try{chime(true)}catch(e){}
+ $('quiz').hidden=true;$('coach').hidden=true;
+ END={words:Array.isArray(d.words)?d.words.filter(w=>typeof w==='string'):[],gold:Array.isArray(d.gold)?d.gold:[],saved:Array.isArray(d.saved)?d.saved.filter(k=>FRIENDS.some(f=>f[0]===k)):[],
+  theme:THEMES[d.theme|0]||THEMES[0],dresser:d.dresser|0,solo:!!d.solo||ROLE==='solo',wear:{},done:false,stars:0};
+ $('fsS').hidden=false;$('endS').hidden=true;fsDraw();
+ setTimeout(()=>CAMPW.speak(END.theme[0]),600)}
+const amDresser=()=>END.solo||myId===END.dresser;
+function fsLulu(){const it=k=>{const id=END.wear[k];return id?(FS[k].find(i=>i[0]===id)||[])[1]:''};
+ return `<svg viewBox="-90 -205 180 225" aria-label="루루">${chr('lulu','happy')}
+  ${it('body')?`<text x="0" y="-8" font-size="60" text-anchor="middle">${it('body')}</text>`:''}
+  ${it('neck')?`<text x="0" y="${END.wear.neck==='glasses'?-98:-50}" font-size="${END.wear.neck==='glasses'?44:38}" text-anchor="middle">${it('neck')}</text>`:''}
+  ${it('hat')?`<text x="0" y="-150" font-size="56" text-anchor="middle">${it('hat')}</text>`:''}
+  ${it('feet')?`<text x="-22" y="14" font-size="28" text-anchor="middle">${it('feet')}</text><text x="22" y="14" font-size="28" text-anchor="middle">${it('feet')}</text>`:''}</svg>`}
+function fsDraw(){const E=END,dr=amDresser();
+ $('fsTheme').innerHTML=`주제: <span class="en">${esc(E.theme[0])}</span> ${E.theme[1]} <button type="button" class="qsay" id="fsSay">🔊</button>`;
+ $('fsLulu').innerHTML=fsLulu();
+ $('fsItems').innerHTML=FSLOT.map(([k,n])=>`<div class="fsrow"><small>${n}</small>${FS[k].map(i=>`<button type="button" class="fsi${E.wear[k]===i[0]?' on':''}" data-k="${k}" data-i="${i[0]}" ${dr&&!E.done?'':'disabled'}><span>${i[1]}</span><b class="en">${i[0]}</b></button>`).join('')}</div>`).join('');
+ $('fsItems').querySelectorAll('.fsi').forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=b.dataset.i;E.wear[k]=E.wear[k]===i?null:i;CAMPW.speak(i);peer({t:'fsP',k,i:E.wear[k]});fsDraw()});
+ $('fsSay').onclick=()=>CAMPW.speak(E.theme[0]);
+ const judge=E.solo||!dr;
+ $('fsMsg').textContent=!E.done?(dr?'루루에게 옷을 입혀요! 다 입으면 "다 입었어요"':'친구가 루루를 꾸미고 있어요…'):E.stars?`${'⭐'.repeat(E.stars)} 멋져요!`:(judge?'별을 눌러 주세요 (1~5개)':'친구가 별을 주는 중…');
+ $('fsDone').hidden=!dr||E.done;
+ $('fsStars').innerHTML=E.done&&judge&&!E.stars?[1,2,3,4,5].map(n=>`<button type="button" class="star" data-n="${n}">${n} ⭐</button>`).join(''):'';
+ $('fsStars').querySelectorAll('.star').forEach(b=>b.onclick=()=>{E.stars=+b.dataset.n;peer({t:'fsS',n:E.stars});fsRated()});
+ $('fsNext').hidden=!E.stars}
+function fsFinish(){const E=END;if(E.done)return;E.done=true;const pts=FSLOT.filter(([k])=>E.wear[k]).map(([k])=>FS[k].find(i=>i[0]===E.wear[k]));const match=pts.filter(i=>E.theme[2](i)).length;
+ const line=match>=2?'Wow! I love it!':match===1?'So cute!':'Thank you!';CAMPW.speak(line);toast('루루: '+line);fsDraw()}
+function fsRated(){try{chime(true)}catch(e){}fsDraw()}
+function fsMsg(m){if(!END||!m||typeof m.t!=='string'||m.t.slice(0,2)!=='fs')return false;
+ if(m.t==='fsP'&&FS[m.k]){END.wear[m.k]=FS[m.k].some(i=>i[0]===m.i)?m.i:null;fsDraw()}
+ else if(m.t==='fsD')fsFinish();
+ else if(m.t==='fsS'){END.stars=Math.max(1,Math.min(5,m.n|0));fsRated()}
+ return true}
+function endCards(){const E=END;$('fsS').hidden=true;$('endS').hidden=false;
+ $('endFr').textContent=E.saved.length?`구한 친구 ${E.saved.map(k=>FR(k)[1]).join(' ')} (${E.saved.length}/4)`:'';
+ $('endN').textContent=E.words.length;$('endG').textContent=E.gold.length?` · 금색 카드 🌟 ${E.gold.length}장`:'';
+ $('cards').innerHTML=E.words.length?E.words.map(w=>`<button type="button" class="card${E.gold.includes(w)?' gold':''}" data-w="${esc(w)}"><span class="emo">${CAMPW.pic(w)}</span><b class="en">${esc(w)}</b><small>${esc(CAMPW.ko(w))}</small></button>`).join(''):'<p>이번 판에 모은 카드가 없어요</p>';
+ $('cards').querySelectorAll('.card').forEach(b=>b.onclick=()=>CAMPW.speak(b.dataset.w));
+ /* 캠프 꾸미기: 모은 카드만큼 장식을 골라요(이 태블릿으로 방을 만들면 다음 판 캠프가 이 모습) */
+ const n=1+Math.min(2,Math.floor(E.words.length/10));let picks=[];
+ const drawDeco=()=>{$('decoN').textContent=picks.length<n?`${n-picks.length}개 더 고를 수 있어요`:'다음 판 캠프에 놓을게요!';
+  $('decos').innerHTML=DECO.map(d=>`<button type="button" class="deco${picks.includes(d[0])?' on':''}" data-d="${esc(d[0])}"><span class="sw" style="background:${d[3].startsWith('#')?d[3]:'#fff'}">${d[1]}</span><b class="en">${esc(d[0])}</b></button>`).join('');
+  $('decos').querySelectorAll('.deco').forEach(b=>b.onclick=()=>{const l=b.dataset.d;CAMPW.speak(l);if(picks.includes(l))picks=picks.filter(x=>x!==l);else if(picks.length<n)picks.push(l);else return;
+   const cur=loadDeco().filter(x=>!picks.includes(x));LS.set(DECOKEY,[...cur,...picks].slice(-5));drawDeco()})};
+ drawDeco()}
 
 /* ---------- 시작 ---------- */
 function setup(){
  $('mkB').onclick=makeRoom;$('jnB').onclick=joinUI;$('soloB').onclick=startSolo;
  $('startB').onclick=()=>{if(ROLE==='solo'||ROLE==='host'){try{localStorage.removeItem(SAVEKEY)}catch(e){}startHost(null)}};
  $('resumeB').onclick=()=>startHost(loadSave());
+ $('tutB').onclick=()=>{TUT={};tutSave();toast('다음 판을 시작하면 놀이 방법을 다시 알려 줘요')};
  document.querySelectorAll('.back').forEach(b=>b.onclick=()=>location.reload());
  $('keys').innerHTML=[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button type="button" class="k" data-k="${k}">${k}</button>`).join('');
  $('keys').querySelectorAll('.k').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='⌫')joinCode=joinCode.slice(0,-1);else if(k==='✓'){if(joinCode.length===4)joinRoom();return}else if(joinCode.length<4)joinCode+=k;drawCode();if(joinCode.length===4)joinRoom()});
  $('reB').onclick=()=>{$('lost').hidden=true;$('joinMsg').textContent='다시 연결하는 중…';show('joinS');drawCode();joinRoom()};
  $('againB').onclick=()=>location.reload();
+ $('fsDone').onclick=()=>{peer({t:'fsD'});fsFinish()};$('fsNext').onclick=endCards;
  setupInput();resize();makeGround();requestAnimationFrame(loop);
- if(Q.has('test'))window.__camp={get G(){return G},get V(){return V},act:()=>doAct(),craft:r=>ROLE==='guest'?link.send({t:'craft',r}):craft(myId,r),local,inp,startNight:()=>G&&startNight(),setNight:n=>{if(G)G.night=n}};
+ if(Q.has('test'))window.__camp={get G(){return G},get V(){return V},get END(){return END},act:()=>doAct(),craft:r=>ROLE==='guest'?link.send({t:'craft',r}):craft(myId,r),local,inp,startNight:()=>G&&startNight(),setNight:n=>{if(G)G.night=n},win:()=>G&&win(),dawn:()=>G&&dawn(),tut,TUT:()=>TUT,EC:()=>ECn};
 }
 /* 처음 화면은 바로 보여 주고(그림 준비를 기다리지 않음), 캐릭터 그림은 뒤에서 만든다 */
 const LOG=(a,b)=>{try{window.campLog&&campLog(a,b)}catch(e){}};
