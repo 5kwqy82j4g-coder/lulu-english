@@ -41,7 +41,7 @@ ol{list-style:none;margin:0;padding:0 clamp(10px,3.5vw,20px);display:grid;gap:12
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;--p:0}
 .row.on{--p:1}
 .num{font-size:clamp(34px,10vw,46px);line-height:1;width:1.05ch;text-align:center;color:var(--d);text-shadow:0 2px 0 rgba(255,255,255,.7),0 3px 0 rgba(90,40,10,.25)}
-.pill{display:flex;align-items:center;gap:6px;min-height:58px;padding:6px 14px 6px 16px;border:0;border-radius:16px 30px 30px 16px;background:var(--c);box-shadow:0 3px 0 rgba(90,40,10,.25),inset 0 -3px 0 rgba(0,0,0,.06);text-align:left;color:var(--dark);font-family:Gaegu,Jua,sans-serif;font-size:clamp(22px,6.4vw,30px);line-height:1.05;transition:transform .15s}
+.pill{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:58px;padding:6px 14px 6px 16px;border:0;border-radius:16px 30px 30px 16px;background:var(--c);box-shadow:0 3px 0 rgba(90,40,10,.25),inset 0 -3px 0 rgba(0,0,0,.06);text-align:left;color:var(--dark);font-family:Gaegu,Jua,sans-serif;font-size:clamp(22px,6.4vw,30px);line-height:1.05;transition:transform .15s}
 .pill:active{transform:scale(.97)}
 .pill span{overflow-wrap:anywhere}
 .pill svg{flex:none;width:1em;height:1em;fill:none;stroke:var(--dark);stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
@@ -54,6 +54,24 @@ ol{list-style:none;margin:0;padding:0 clamp(10px,3.5vw,20px);display:grid;gap:12
 .row.pop .knob{animation:stamp .45s}
 @keyframes stamp{0%{transform:scale(1)}40%{transform:scale(1.28) rotate(-12deg)}100%{transform:scale(1)}}
 .tail{position:absolute;right:-30px;top:44%;width:40px;height:230px;pointer-events:none}
+.tm{display:inline-flex;align-items:center;gap:3px;margin-left:auto;padding:2px 8px;border-radius:12px;background:rgba(255,255,255,.55);font:15px/1.2 Jua,sans-serif;white-space:nowrap}
+.tm svg{width:14px;height:14px;stroke-width:2.4}
+.next{margin:-8px 16px 14px;text-align:center;color:#6b3f22;font-size:16px}
+.next:empty{display:none}
+.tools button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative;overflow:hidden}
+#editBtn::after{content:"";position:absolute;inset:0;background:rgba(217,84,138,.25);transform:scaleX(0);transform-origin:left}
+#editBtn.hold::after{transform:scaleX(1);transition:transform 1.2s linear}
+.r4{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.r4 label{font-size:16px;color:var(--soft)}
+.r4 input{min-height:48px;padding:0 10px;border:2px solid var(--line);border-radius:12px;background:var(--field);font-size:17px}
+.box{margin-top:22px;padding:14px;border:2px solid var(--line);border-radius:18px;background:var(--btn)}
+.box h3{margin:0 0 6px;font-size:20px;font-weight:400}
+.box p{margin:0 0 10px;font-size:16px;color:var(--soft)}
+.box ul{margin:0;padding-left:20px;font-size:17px}
+.box .chk{margin-top:6px}
+.alarm .card h2{font-size:clamp(26px,7.5vw,36px)}
+.alarm .row2{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.alarm .yes{background:var(--pinkt);border-color:var(--pinkt);color:#fff}
 .empty{text-align:center;padding:20px;color:#6b3f22}
 .tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 26px 0 0}
 .tools button,.sheet button,.party button{min-height:48px;padding:0 20px;border-radius:24px;border:2px solid var(--line);background:var(--btn);font-size:17px}
@@ -62,7 +80,7 @@ ol{list-style:none;margin:0;padding:0 clamp(10px,3.5vw,20px);display:grid;gap:12
 .burst svg{width:100%;height:100%}
 @keyframes fly{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.1) rotate(var(--r));opacity:0}}
 .party{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(40,20,25,.55);overflow:hidden}
-.party[hidden],.sheet[hidden]{display:none}
+.party[hidden],.sheet[hidden],.alarm[hidden]{display:none}
 .card{position:relative;z-index:2;width:min(100%,380px);background:linear-gradient(180deg,var(--wood1),var(--wood2));border-radius:32px;padding:10px 22px 24px;text-align:center;color:var(--dark);box-shadow:0 20px 40px rgba(0,0,0,.35);animation:rise .5s cubic-bezier(.3,1.5,.5,1)}
 .card svg{width:70%;height:auto}
 .card h2{margin:4px 0 6px;font-size:clamp(28px,8vw,38px);line-height:1.1;font-weight:400;color:var(--pinkt)}
@@ -122,6 +140,7 @@ ol{list-style:none;margin:0;padding:0 clamp(10px,3.5vw,20px);display:grid;gap:12
     </svg>
     <h1>오늘의 체크리스트</h1>
     <p class="meta"><span id="date"></span> · <span id="prog"></span></p>
+    <p class="next" id="next"></p>
     <ol id="list"></ol>
     <svg class="tail" viewBox="0 0 40 230" aria-hidden="true">
       <path d="M12 4 C34 44 4 86 22 132 S34 200 20 220" fill="none" stroke="#f9c3ad" stroke-width="20" stroke-linecap="round"/>
@@ -130,7 +149,7 @@ ol{list-style:none;margin:0;padding:0 clamp(10px,3.5vw,20px);display:grid;gap:12
   </div>
   <div class="tools">
     <button type="button" id="reset">처음부터 다시</button>
-    <button type="button" id="editBtn">목록 편집</button>
+    <button type="button" id="editBtn" aria-label="목록 편집, 어른이 꾹 누르기">목록 편집 (꾹)</button>
   </div>
 </main>
 
@@ -140,6 +159,18 @@ ol{list-style:none;margin:0;padding:0 clamp(10px,3.5vw,20px);display:grid;gap:12
     <p class="hint">할 일 이름, 색, 그림, 순서를 바꿀 수 있어요. 바꾼 내용은 바로 저장돼요.</p>
     <ul class="items" id="items"></ul>
     <button type="button" class="add" id="addBtn">+ 할 일 추가</button>
+    <div class="box">
+      <h3>알림</h3>
+      <p>할 일마다 알림 시간을 넣으면, 이 앱이 켜져 있을 때 그 시간에 고양이가 소리와 함께 알려 줘요.</p>
+      <button type="button" id="permBtn">알림 허용하기</button>
+      <p id="permT" style="margin-top:8px"></p>
+      <label class="chk" for="wakeIn"><input type="checkbox" id="wakeIn">이 기기 화면 계속 켜 두기 (충전 중에 세워 둔 태블릿용)</label>
+    </div>
+    <div class="box">
+      <h3>앱이 꺼져 있을 때도 울리게 하려면</h3>
+      <p>휴대폰과 태블릿은 꺼져 있는 웹앱을 깨우지 못해요. 기기의 시계 앱에서 아래 시간에 알람을 맞춰 두면 확실해요.</p>
+      <ul id="clockList"></ul>
+    </div>
     <div class="field"><label for="nameIn">축하할 때 부를 아이 이름</label><input type="text" id="nameIn" maxlength="10" placeholder="비워 두면 이름 없이 축하해요"></div>
     <label class="chk" for="soundIn"><input type="checkbox" id="soundIn">체크할 때 소리 내기</label>
     <button type="button" class="restore" id="defBtn">처음 목록으로 되돌리기</button>
@@ -152,6 +183,15 @@ ol{list-style:none;margin:0;padding:0 clamp(10px,3.5vw,20px);display:grid;gap:12
     <h2 id="partyT"></h2>
     <p>고양이가 발도장 쾅! 정말 잘했어요.</p>
     <button type="button" id="partyBtn">야옹, 고마워!</button>
+  </div>
+</div>
+
+<div class="party alarm" id="alarm" hidden role="alertdialog" aria-modal="true" aria-labelledby="alarmT">
+  <div class="card">
+    <svg viewBox="0 0 400 180" aria-hidden="true"></svg>
+    <h2 id="alarmT"></h2>
+    <p id="alarmP"></p>
+    <div class="row2"><button type="button" class="yes" id="alarmYes">다 했어요!</button><button type="button" id="alarmLater">10분 뒤에 다시</button></div>
   </div>
 </div>
 
@@ -175,22 +215,30 @@ const fresh=()=>({items:DEF.map((a,i)=>({id:'d'+i,t:a[0],c:a[1],d:a[2]})),done:{
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!Array.isArray(S.items)){S=fresh()}
-S.items=S.items.filter(x=>x&&typeof x.t==='string').map(x=>({id:String(x.id),t:x.t,c:COLORS[x.c]?x.c:'pink',d:DOODLES[x.d]?x.d:'none'}));
+S.items=S.items.filter(x=>x&&typeof x.t==='string').map(x=>({id:String(x.id),t:x.t,c:COLORS[x.c]?x.c:'pink',d:DOODLES[x.d]?x.d:'none',a:/^\d\d:\d\d$/.test(x.a)?x.a:''}));
+S.fired=S.fired&&typeof S.fired==='object'?S.fired:{};
+S.snooze=S.snooze&&typeof S.snooze==='object'?S.snooze:{};
+S.wake=S.wake===true;
 S.done=S.done&&typeof S.done==='object'?S.done:{};
 if(typeof S.sound!=='boolean')S.sound=true;
 if(typeof S.name!=='string')S.name='';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 // 같은 고양이 얼굴을 축하 카드에도 씀
-document.querySelector('.card svg').innerHTML=document.querySelector('.cat').innerHTML.replace('class="open"','class="open" style="display:none"').replace('class="happy"','class="happy" style="display:inline"');
+document.querySelector('#alarm .card svg').innerHTML=document.querySelector('.cat').innerHTML;
+document.querySelector('#party .card svg').innerHTML=document.querySelector('.cat').innerHTML.replace('class="open"','class="open" style="display:none"').replace('class="happy"','class="happy" style="display:inline"');
 
+const CLOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+const ampm=a=>{const [h,m]=a.split(':').map(Number);return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+String(m).padStart(2,'0')};
+const toMin=a=>{const [h,m]=a.split(':').map(Number);return h*60+m};
+const nowMin=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const g=t=>Number((p.find(x=>x.type===t)||{}).value||0);return g('hour')*60+g('minute')};
 const doodle=d=>DOODLES[d][1]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+DOODLES[d][1]+'</svg>':'';
 const vars=c=>'--c:'+COLORS[c][0]+';--d:'+COLORS[c][1];
 const count=()=>S.items.filter(x=>S.done[x.id]).length;
 const allDone=()=>S.items.length>0&&count()===S.items.length;
 
 function render(){
-  list.innerHTML=S.items.length?S.items.map((x,i)=>{const on=!!S.done[x.id];return '<li class="row'+(on?' on':'')+'" data-id="'+esc(x.id)+'" style="'+vars(x.c)+'"><span class="num" aria-hidden="true">'+(i+1)+'</span><button type="button" class="pill" aria-pressed="'+on+'"><span>'+esc(x.t)+'</span>'+doodle(x.d)+'</button><div class="track" aria-hidden="true">'+CHECK+'<span class="knob">'+PAW+'</span></div></li>'}).join(''):'<li class="empty">아직 할 일이 없어요. 목록 편집에서 추가해 주세요.</li>';
+  list.innerHTML=S.items.length?S.items.map((x,i)=>{const on=!!S.done[x.id];return '<li class="row'+(on?' on':'')+'" data-id="'+esc(x.id)+'" style="'+vars(x.c)+'"><span class="num" aria-hidden="true">'+(i+1)+'</span><button type="button" class="pill" aria-pressed="'+on+'"><span>'+esc(x.t)+'</span>'+doodle(x.d)+(x.a?'<small class="tm">'+CLOCK+esc(ampm(x.a))+'</small>':'')+'</button><div class="track" aria-hidden="true">'+CHECK+'<span class="knob">'+PAW+'</span></div></li>'}).join(''):'<li class="empty">아직 할 일이 없어요. 목록 편집에서 추가해 주세요.</li>';
   meta();
 }
 function meta(){
@@ -198,6 +246,9 @@ function meta(){
   const n=count(),t=S.items.length;
   $('prog').innerHTML=t&&n===t?'<b>모두 다 했어요!</b>':esc(t+'개 중 '+n+'개 했어요');
   board.classList.toggle('all',allDone());
+  const nm=nowMin();
+  const up=S.items.filter(x=>x.a&&!S.done[x.id]&&toMin(x.a)>=nm).sort((a,b)=>toMin(a.a)-toMin(b.a))[0];
+  $('next').textContent=up?'다음 알림: '+ampm(up.a)+' '+up.t:'';
 }
 
 let ac=null;
@@ -227,6 +278,7 @@ function setDone(id,v){
   const row=list.querySelector('.row[data-id="'+CSS.escape(id)+'"]');
   if(row){row.classList.toggle('on',v);row.querySelector('.pill').setAttribute('aria-pressed',v)}
   if(was===v)return;
+  if(v)delete S.snooze[id];
   if(v)S.done[id]=true;else delete S.done[id];
   save();meta();
   if(v&&row){row.classList.remove('pop');void row.offsetWidth;row.classList.add('pop');burst(row);
@@ -265,6 +317,7 @@ list.addEventListener('pointercancel',end);
 
 // 축하
 const party=()=>{
+  if(!$('alarm').hidden)return;
   const pt=$('party');
   const n=S.name.trim();
   let call='';
@@ -298,37 +351,111 @@ $('reset').onclick=()=>{
 // 편집
 const snap=()=>JSON.parse(JSON.stringify(S));
 function renderEdit(){
-  items.innerHTML=S.items.map((x,i)=>'<li class="it" data-id="'+esc(x.id)+'" style="'+vars(x.c)+'"><div class="r1"><b>'+(i+1)+'</b><input type="text" id="t-'+esc(x.id)+'" maxlength="20" value="'+esc(x.t)+'" aria-label="'+(i+1)+'번 할 일 이름"></div><div class="sw" role="group" aria-label="색">'+Object.keys(COLORS).map(k=>'<button type="button" data-c="'+k+'" style="--c:'+COLORS[k][1]+'" aria-label="'+COLORS[k][2]+'" aria-pressed="'+(x.c===k)+'"></button>').join('')+'</div><div class="r3"><select id="d-'+esc(x.id)+'" aria-label="그림">'+Object.keys(DOODLES).map(k=>'<option value="'+k+'"'+(x.d===k?' selected':'')+'>'+DOODLES[k][0]+'</option>').join('')+'</select><button type="button" data-a="up" aria-label="위로"'+(i?'':' disabled')+'>▲</button><button type="button" data-a="down" aria-label="아래로"'+(i<S.items.length-1?'':' disabled')+'>▼</button><button type="button" class="del" data-a="del">삭제</button></div></li>').join('');
+  items.innerHTML=S.items.map((x,i)=>'<li class="it" data-id="'+esc(x.id)+'" style="'+vars(x.c)+'"><div class="r1"><b>'+(i+1)+'</b><input type="text" id="t-'+esc(x.id)+'" maxlength="20" value="'+esc(x.t)+'" aria-label="'+(i+1)+'번 할 일 이름"></div><div class="sw" role="group" aria-label="색">'+Object.keys(COLORS).map(k=>'<button type="button" data-c="'+k+'" style="--c:'+COLORS[k][1]+'" aria-label="'+COLORS[k][2]+'" aria-pressed="'+(x.c===k)+'"></button>').join('')+'</div><div class="r3"><select id="d-'+esc(x.id)+'" aria-label="그림">'+Object.keys(DOODLES).map(k=>'<option value="'+k+'"'+(x.d===k?' selected':'')+'>'+DOODLES[k][0]+'</option>').join('')+'</select><button type="button" data-a="up" aria-label="위로"'+(i?'':' disabled')+'>▲</button><button type="button" data-a="down" aria-label="아래로"'+(i<S.items.length-1?'':' disabled')+'>▼</button><button type="button" class="del" data-a="del">삭제</button></div><div class="r4"><label for="a-'+esc(x.id)+'">알림 시간</label><input type="time" id="a-'+esc(x.id)+'" value="'+esc(x.a)+'">'+(x.a?'<button type="button" data-a="noal">알림 끄기</button>':'')+'</div></li>').join('');
   $('addBtn').disabled=S.items.length>=12;
+  clockList();
 }
 const idx=el=>S.items.findIndex(x=>x.id===el.closest('.it').dataset.id);
 items.addEventListener('input',e=>{if(e.target.type!=='text')return;const i=idx(e.target);S.items[i].t=e.target.value;save();render()});
-items.addEventListener('change',e=>{if(e.target.tagName!=='SELECT')return;const i=idx(e.target);S.items[i].d=e.target.value;save();render()});
+items.addEventListener('change',e=>{
+  const i=idx(e.target);if(i<0)return;
+  if(e.target.tagName==='SELECT'){S.items[i].d=e.target.value;save();render();return}
+  if(e.target.type==='time'){const v=/^\d\d:\d\d$/.test(e.target.value)?e.target.value:'';const id=S.items[i].id;S.items[i].a=v;delete S.snooze[id];if(v&&toMin(v)>nowMin())delete S.fired[id];else if(v)S.fired[id]=S.day;save();render();const was=document.activeElement&&document.activeElement.id;renderEdit();if(was)($(was)||{focus(){}}).focus();clockList()}
+});
 items.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const i=idx(b);if(i<0)return;
   if(b.dataset.c){S.items[i].c=b.dataset.c;save();render();renderEdit();items.children[i].querySelector('[data-c="'+b.dataset.c+'"]').focus();return}
   const a=b.dataset.a;
+  if(a==='noal'){const id=S.items[i].id;S.items[i].a='';delete S.snooze[id];save();render();renderEdit();$('a-'+id).focus();return}
   if(a==='up'||a==='down'){const j=a==='up'?i-1:i+1;if(j<0||j>=S.items.length)return;[S.items[i],S.items[j]]=[S.items[j],S.items[i]];save();render();renderEdit();const nb=items.children[j]&&items.children[j].querySelector('[data-a="'+a+'"]:not([disabled])');(nb||items.children[j].querySelector('input')).focus()}
   if(a==='del'){const prev=snap(),name=S.items[i].t;const id=S.items[i].id;S.items.splice(i,1);delete S.done[id];save();render();renderEdit();toast('"'+name+'" 삭제했어요',()=>{S.items=prev.items;S.done=prev.done;save();render();renderEdit()})}
 });
 $('addBtn').onclick=()=>{
   const keys=Object.keys(COLORS);
-  const x={id:'u'+Date.now().toString(36),t:'새 할 일',c:keys[S.items.length%keys.length],d:'none'};
+  const x={id:'u'+Date.now().toString(36),t:'새 할 일',c:keys[S.items.length%keys.length],d:'none',a:''};
   S.items.push(x);save();render();renderEdit();
   const inp=$('t-'+x.id);inp.focus();inp.select();
 };
 $('defBtn').onclick=()=>{const prev=snap();const f=fresh();S.items=f.items;S.done={};save();render();renderEdit();toast('처음 목록으로 되돌렸어요',()=>{S.items=prev.items;S.done=prev.done;save();render();renderEdit()})};
 $('nameIn').oninput=e=>{S.name=e.target.value;save()};
 $('soundIn').onchange=e=>{S.sound=e.target.checked;save()};
-$('editBtn').onclick=()=>{renderEdit();$('nameIn').value=S.name;$('soundIn').checked=S.sound;sheet.hidden=false;sheet.scrollTop=0;$('doneBtn').focus()};
+const openEdit=()=>{renderEdit();permText();$('nameIn').value=S.name;$('soundIn').checked=S.sound;$('wakeIn').checked=S.wake;sheet.hidden=false;sheet.scrollTop=0;$('doneBtn').focus()};
+{const eb=$('editBtn');let ht=0,opened=false;
+ const stop=()=>{clearTimeout(ht);eb.classList.remove('hold')};
+ eb.addEventListener('pointerdown',()=>{opened=false;eb.classList.add('hold');ht=setTimeout(()=>{opened=true;stop();openEdit()},1200)});
+ ['pointerup','pointerleave','pointercancel'].forEach(t=>eb.addEventListener(t,stop));
+ eb.addEventListener('contextmenu',e=>e.preventDefault());
+ eb.addEventListener('click',e=>{if(e.detail===0){openEdit();return}if(!opened)toast('어른이 버튼을 꾹 누르고 있으면 열려요')});}
 $('doneBtn').onclick=()=>{S.items.forEach(x=>{if(!x.t.trim())x.t='할 일'});save();render();sheet.hidden=true;$('editBtn').focus()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('party').hidden)$('party').hidden=true;else if(!sheet.hidden)$('doneBtn').click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('alarm').hidden)closeAlarm();else if(!$('party').hidden)$('party').hidden=true;else if(!sheet.hidden)$('doneBtn').click()}});
+
+// 알림
+let reg=null;
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(r=>{reg=r}).catch(()=>{})}
+const queue=[];let cur=null,ringT=0,rings=0;
+function notify(x){
+  try{
+    if(!('Notification' in window)||Notification.permission!=='granted')return;
+    const o={body:x.t+' 시간이야! ('+ampm(x.a)+')',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'cat-'+x.id,renotify:true,requireInteraction:true,vibrate:[300,120,300,120,300],data:{id:x.id}};
+    if(reg&&reg.showNotification)reg.showNotification('고양이 체크리스트',o);else new Notification('고양이 체크리스트',o);
+  }catch(e){}
+}
+function ring(){
+  tone([784,988,1175,988,784]);
+  try{navigator.vibrate&&navigator.vibrate([300,120,300])}catch(e){}
+  if(++rings<6)ringT=setTimeout(ring,5000);
+}
+function showNext(){
+  if(cur||!queue.length)return;
+  cur=queue.shift();
+  const x=S.items.find(i=>i.id===cur);
+  if(!x||S.done[x.id]){cur=null;return showNext()}
+  $('alarmT').textContent=x.t+' 시간이야!';
+  $('alarmP').textContent=ampm(x.a)+' · 다 하면 "다 했어요!"를 눌러 줘';
+  $('alarm').hidden=false;rings=0;clearTimeout(ringT);ring();$('alarmYes').focus();
+}
+function closeAlarm(){$('alarm').hidden=true;clearTimeout(ringT);cur=null;setTimeout(showNext,300)}
+$('alarmYes').onclick=()=>{const id=cur;closeAlarm();if(id)setDone(id,true)};
+$('alarmLater').onclick=()=>{if(cur){S.snooze[cur]=Date.now()+600000;save()}closeAlarm()};
+function fire(x){S.fired[x.id]=S.day;save();notify(x);if(!queue.includes(x.id)&&cur!==x.id)queue.push(x.id);showNext()}
+function checkAlarms(){
+  const nm=nowMin();
+  S.items.forEach(x=>{
+    if(!x.a||S.done[x.id])return;
+    const sn=S.snooze[x.id];
+    if(sn){if(Date.now()>=sn){delete S.snooze[x.id];fire(x)}return}
+    const d=nm-toMin(x.a);
+    if(S.fired[x.id]!==S.day&&d>=0&&d<=60)fire(x);
+  });
+}
+// 화면 켜 두기
+let wl=null;
+async function applyWake(){
+  try{
+    if(S.wake&&'wakeLock' in navigator&&!document.hidden){if(!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}
+    else if(wl){await wl.release();wl=null}
+  }catch(e){wl=null}
+}
+function permText(){
+  const t=$('permT'),b=$('permBtn');
+  if(!('Notification' in window)){t.textContent='이 브라우저는 알림을 지원하지 않아요. 앱이 켜져 있을 때 화면과 소리로만 알려 줘요.';b.hidden=true;return}
+  const p=Notification.permission;
+  b.hidden=p!=='default';
+  t.textContent=p==='granted'?'알림이 허용되어 있어요. 앱이 뒤에 있어도 잠깐은 알림이 떠요.':p==='denied'?'알림이 막혀 있어요. 기기 설정 > 앱 > Chrome(또는 이 앱) > 알림에서 켤 수 있어요.':'허용하면 앱이 화면 뒤에 있을 때도 알림이 떠요.';
+}
+$('permBtn').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}permText()};
+$('wakeIn').onchange=e=>{S.wake=e.target.checked;save();applyWake()};
+function clockList(){
+  const xs=S.items.filter(x=>x.a).sort((a,b)=>toMin(a.a)-toMin(b.a));
+  $('clockList').innerHTML=xs.length?xs.map(x=>'<li>'+esc(ampm(x.a)+' '+x.t)+'</li>').join(''):'<li>아직 알림 시간을 넣은 할 일이 없어요.</li>';
+}
 
 // 매일 자동 초기화 (한국 시간 기준)
-function checkDay(){const t=today();if(S.day!==t){S.day=t;S.done={};save();render()}else meta()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay()});
+function checkDay(){const t=today();if(S.day!==t){S.day=t;S.done={};S.fired={};S.snooze={};save();render()}else meta();checkAlarms()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkDay();applyWake()}});
 window.addEventListener('focus',checkDay);
-setInterval(checkDay,60000);
+setInterval(checkDay,20000);
+applyWake();
 
 checkDay();render();
 }
