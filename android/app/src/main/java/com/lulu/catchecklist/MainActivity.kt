@@ -369,6 +369,7 @@ class MainActivity : Activity() {
         card.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(450).setInterpolator(OvershootInterpolator(2f)).start()
         confetti.start()
         buzz()
+        SoundPlayer.play(this, SoundPlayer.Kind.PARTY)
         Notifier.cancel(this, Notifier.ID_PARTY)
         ok.setOnClickListener {
             confetti.stop()

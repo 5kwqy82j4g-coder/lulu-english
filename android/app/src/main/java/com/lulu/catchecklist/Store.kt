@@ -77,6 +77,16 @@ class Store(context: Context) {
         get() = p.getBoolean("vibrate", true)
         set(v) = p.edit().putBoolean("vibrate", v).apply()
 
+    /** 알림이 올 때 고양이 소리를 낼지. */
+    var sound: Boolean
+        get() = p.getBoolean("sound", true)
+        set(v) = p.edit().putBoolean("sound", v).apply()
+
+    /** 알람 소리로 크게 울릴지 (무음·진동 모드에서도 들림). */
+    var loudSound: Boolean
+        get() = p.getBoolean("soundLoud", false)
+        set(v) = p.edit().putBoolean("soundLoud", v).apply()
+
     // ---- 지켜보기 조건 ----
     var watch: WatchSettings
         get() {

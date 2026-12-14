@@ -14,8 +14,11 @@ import androidx.core.app.NotificationManagerCompat
 import com.lulu.catchecklist.logic.Item
 
 object Notifier {
-    const val CH_ALERT = "cat_alert"
-    const val CH_REMIND = "cat_remind"
+    // 소리는 앱이 직접 내므로 채널은 소리 없이 진동만 (예전 채널 cat_alert, cat_remind는 지운다)
+    const val CH_ALERT = "cat_alert2"
+    const val CH_REMIND = "cat_remind2"
+    private val OLD_CHANNELS = listOf("cat_alert", "cat_remind")
+    private const val DEFAULTS = NotificationCompat.DEFAULT_VIBRATE or NotificationCompat.DEFAULT_LIGHTS
     const val CH_WATCH = "cat_watch"
 
     const val ID_WATCH = 1
@@ -34,13 +37,16 @@ object Notifier {
     fun ensureChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = ctx.getSystemService(NotificationManager::class.java)
+        OLD_CHANNELS.forEach { try { nm.deleteNotificationChannel(it) } catch (e: Exception) { } }
         nm.createNotificationChannel(NotificationChannel(CH_ALERT, "고양이 알림 (사용 시간)", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "오래 쓰거나 밤에 쓸 때 고양이가 알려 줘요"
+            description = "오래 쓰거나 밤에 쓸 때 고양이가 알려 줘요. 소리는 앱의 어른 설정에서 정해요."
             enableVibration(true)
+            setSound(null, null)
         })
         nm.createNotificationChannel(NotificationChannel(CH_REMIND, "할 일 알림", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "정해 둔 시간에 할 일을 알려 줘요"
+            description = "정해 둔 시간에 할 일을 알려 줘요. 소리는 앱의 어른 설정에서 정해요."
             enableVibration(true)
+            setSound(null, null)
         })
         nm.createNotificationChannel(NotificationChannel(CH_WATCH, "고양이 지킴이", NotificationManager.IMPORTANCE_MIN).apply {
             description = "사용 시간을 지켜보는 동안 보이는 조용한 알림"
@@ -81,11 +87,13 @@ object Notifier {
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setDefaults(DEFAULTS)
+            .setSound(null)
             .setAutoCancel(true)
             .setContentIntent(pi)
             .build()
         post(ctx, ID_ALERT, n)
+        if (enabled(ctx)) SoundPlayer.play(ctx, SoundPlayer.Kind.ALERT)
     }
 
     fun reminder(ctx: Context, item: Item, title: String, body: String) {
@@ -105,13 +113,15 @@ object Notifier {
             .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setDefaults(DEFAULTS)
+            .setSound(null)
             .setAutoCancel(true)
             .setContentIntent(pi)
             .addAction(0, "했어요!", done)
             .addAction(0, "10분 뒤에", later)
             .build()
         post(ctx, id, n)
+        if (enabled(ctx)) SoundPlayer.play(ctx, SoundPlayer.Kind.REMIND)
     }
 
     fun party(ctx: Context, title: String, body: String) {
@@ -124,9 +134,11 @@ object Notifier {
             .setContentTitle(title)
             .setContentText(body)
             .setAutoCancel(true)
+            .setSound(null)
             .setContentIntent(PendingIntent.getActivity(ctx, ID_PARTY, open, piFlags()))
             .build()
         post(ctx, ID_PARTY, n)
+        if (enabled(ctx)) SoundPlayer.play(ctx, SoundPlayer.Kind.PARTY)
     }
 
     /** 지켜보는 동안 떠 있는 조용한 알림. */

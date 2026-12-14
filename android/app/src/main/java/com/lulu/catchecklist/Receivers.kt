@@ -18,15 +18,27 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val id = intent.getStringExtra(EXTRA_ID) ?: return
         val at = intent.getLongExtra(EXTRA_AT, 0L)
-        val now = System.currentTimeMillis()
-        val store = Store(ctx)
-        val item = store.items.firstOrNull { it.id == id }
-        // 기기가 꺼져 있다가 1시간 넘게 늦었으면 울리지 않는다
-        if (item != null && !store.doneToday(now).contains(id) && (at == 0L || now - at < LATE_LIMIT)) {
-            val (title, body) = Messages.reminder(item, store.childName)
-            Notifier.reminder(ctx, item, title, body)
-        }
-        if (intent.action != "com.lulu.catchecklist.SNOOZE") Alarms.scheduleReminders(ctx, now + 1000)
+        val action = intent.action
+        val app = ctx.applicationContext
+        // 고양이 소리가 끝날 때까지 기다리도록 잠깐 붙잡아 둔다
+        val pending = goAsync()
+        Thread {
+            try {
+                val now = System.currentTimeMillis()
+                val store = Store(app)
+                val item = store.items.firstOrNull { it.id == id }
+                // 기기가 꺼져 있다가 1시간 넘게 늦었으면 울리지 않는다
+                if (item != null && !store.doneToday(now).contains(id) && (at == 0L || now - at < LATE_LIMIT)) {
+                    val (title, body) = Messages.reminder(item, store.childName)
+                    Notifier.reminder(app, item, title, body)
+                }
+                if (action != "com.lulu.catchecklist.SNOOZE") Alarms.scheduleReminders(app, now + 1000)
+                SoundPlayer.awaitQuiet()
+            } catch (e: Exception) {
+            } finally {
+                pending.finish()
+            }
+        }.start()
     }
 }
 
@@ -51,6 +63,8 @@ class ActionReceiver : BroadcastReceiver() {
                 if (items.isNotEmpty() && items.all { done.contains(it.id) } && !store.celebratedToday()) {
                     val (t, b) = Messages.allDone(store.childName)
                     Notifier.party(ctx, t, b)
+                    val pending = goAsync()
+                    Thread { try { SoundPlayer.awaitQuiet() } finally { pending.finish() } }.start()
                 } else {
                     Toast.makeText(ctx, "발바닥 도장 꾹!", Toast.LENGTH_SHORT).show()
                 }
@@ -73,7 +87,7 @@ class WatchdogReceiver : BroadcastReceiver() {
         if (!started && Monitor.isScreenOn(ctx)) {
             val pending = goAsync()
             Thread {
-                try { Monitor.check(ctx) } catch (e: Exception) { } finally { pending.finish() }
+                try { Monitor.check(ctx); SoundPlayer.awaitQuiet() } catch (e: Exception) { } finally { pending.finish() }
             }.start()
         }
     }

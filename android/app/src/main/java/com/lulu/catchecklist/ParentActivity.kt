@@ -29,6 +29,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
+import android.widget.Toast
 import com.lulu.catchecklist.logic.Alert
 import com.lulu.catchecklist.logic.AlertKind
 import com.lulu.catchecklist.logic.Item
@@ -49,6 +50,7 @@ class ParentActivity : Activity() {
     private lateinit var permBox: LinearLayout
     private lateinit var usageBox: LinearLayout
     private lateinit var watchBox: LinearLayout
+    private lateinit var soundBox: LinearLayout
     private lateinit var itemsBox: LinearLayout
 
     private fun dp(v: Float) = Ui.dp(this, v)
@@ -79,9 +81,11 @@ class ParentActivity : Activity() {
         permBox = card(col, "권한")
         usageBox = card(col, "오늘 사용 시간")
         watchBox = card(col, "고양이 알림 조건")
+        soundBox = card(col, "소리")
         itemsBox = card(col, "할 일 목록")
         buildMore(card(col, "그 밖에"))
         buildWatch()
+        buildSound()
         buildItems()
     }
 
@@ -336,6 +340,42 @@ class ParentActivity : Activity() {
             Notifier.alert(this, t, b)
         }
         watchBox.addView(test, lp(top = 16f, w = ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+
+    // ---------- 소리 ----------
+
+    private fun buildSound() {
+        val box = soundBox
+        box.removeAllViews()
+        box.addView(switchRow("알림에 고양이 소리", store.sound) { store.sound = it; buildSound() })
+        if (store.sound) {
+            box.addView(hint("사용 시간 알림은 \"야옹 야옹\", 할 일 알림은 \"띠링띠링 미야\", 다 하면 축하 소리가 나요. 영상이나 음악이 나오고 있으면 잠깐 작게 줄이고 울려요."), lp(top = 4f))
+            box.addView(switchRow("무음·진동 모드에서도 크게 울리기", store.loudSound) { store.loudSound = it; buildSound() }, lp(top = 12f))
+            box.addView(hint(if (store.loudSound)
+                "알람 소리로 울려요. 소리 크기는 기기의 '알람' 음량을 따라요. 방해 금지 모드에서 알람을 허용해 두면 그때도 울려요."
+            else
+                "기기의 '알림' 음량을 따라요. 무음이나 진동 모드, 방해 금지 모드에서는 소리 없이 진동만 해요."), lp(top = 4f))
+            val r = hRow()
+            val a = button("야옹 들어 보기")
+            a.setOnClickListener { listen(SoundPlayer.Kind.ALERT) }
+            val b = button("할 일 소리")
+            b.setOnClickListener { listen(SoundPlayer.Kind.REMIND) }
+            val c = button("축하 소리")
+            c.setOnClickListener { listen(SoundPlayer.Kind.PARTY) }
+            r.addView(a, wrap())
+            r.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(6f) })
+            r.addView(c, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(6f) })
+            box.addView(r, lp(top = 10f))
+        } else {
+            box.addView(hint("소리 없이 진동과 알림만 보여요."), lp(top = 4f))
+        }
+    }
+
+    private fun listen(kind: SoundPlayer.Kind) {
+        if (!SoundPlayer.willSound(this, store)) {
+            Toast.makeText(this, "지금 무음·진동 모드이거나 알림 음량이 0이라서 소리가 안 나요. '크게 울리기'를 켜면 들려요.", Toast.LENGTH_LONG).show()
+        }
+        SoundPlayer.play(this, kind, force = true)
     }
 
     // ---------- 할 일 목록 ----------
