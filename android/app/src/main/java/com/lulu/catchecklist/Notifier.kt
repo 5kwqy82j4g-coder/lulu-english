@@ -20,6 +20,8 @@ object Notifier {
     private val OLD_CHANNELS = listOf("cat_alert", "cat_remind")
     private const val DEFAULTS = NotificationCompat.DEFAULT_VIBRATE or NotificationCompat.DEFAULT_LIGHTS
     const val CH_WATCH = "cat_watch"
+    const val CH_UPDATE = "cat_update"
+    const val ID_UPDATE = 12
 
     const val ID_WATCH = 1
     const val ID_ALERT = 10
@@ -46,6 +48,10 @@ object Notifier {
         nm.createNotificationChannel(NotificationChannel(CH_REMIND, "할 일 알림", NotificationManager.IMPORTANCE_HIGH).apply {
             description = "정해 둔 시간에 할 일을 알려 줘요. 소리는 앱의 어른 설정에서 정해요."
             enableVibration(true)
+            setSound(null, null)
+        })
+        nm.createNotificationChannel(NotificationChannel(CH_UPDATE, "앱 업데이트", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "고양이 체크리스트 새 버전이 있을 때 알려 줘요"
             setSound(null, null)
         })
         nm.createNotificationChannel(NotificationChannel(CH_WATCH, "고양이 지킴이", NotificationManager.IMPORTANCE_MIN).apply {
@@ -139,6 +145,25 @@ object Notifier {
             .build()
         post(ctx, ID_PARTY, n)
         if (enabled(ctx)) SoundPlayer.play(ctx, SoundPlayer.Kind.PARTY)
+    }
+
+    /** 새 버전을 받아 두었을 때. 누르면 체크리스트가 열리고 설치할지 묻는다. */
+    fun update(ctx: Context, versionName: String) {
+        ensureChannels(ctx)
+        val open = Intent(ctx, MainActivity::class.java)
+            .putExtra(MainActivity.EXTRA_UPDATE, true)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val n = NotificationCompat.Builder(ctx, CH_UPDATE)
+            .setSmallIcon(R.drawable.ic_stat_paw)
+            .setLargeIcon(cat(ctx))
+            .setColor(PINK)
+            .setContentTitle("고양이 체크리스트 새 버전이 있어요")
+            .setContentText("눌러서 설치해 주세요. 설정과 기록은 그대로예요." + if (versionName.isNotEmpty()) " ($versionName)" else "")
+            .setSound(null)
+            .setAutoCancel(true)
+            .setContentIntent(PendingIntent.getActivity(ctx, ID_UPDATE, open, piFlags()))
+            .build()
+        post(ctx, ID_UPDATE, n)
     }
 
     /** 지켜보는 동안 떠 있는 조용한 알림. */

@@ -115,8 +115,9 @@ class WatchService : Service() {
 
     private fun check() {
         val minutes = try { Monitor.check(this) } catch (e: Exception) { null }
+        Updater.checkAsync(this)
         val text = when {
-            !Monitor.hasUsageAccess(this) -> "어른 설정에서 '사용 정보 접근'을 허용해 주세요"
+            !Monitor.hasUsageAccess(this) -> "사용 시간을 보려면 '사용 정보 접근'을 허용해야 해요"
             minutes != null -> "오늘 화면 시간 " + SeoulTime.duration(minutes)
             else -> "오늘 사용 시간을 세는 중이에요"
         }

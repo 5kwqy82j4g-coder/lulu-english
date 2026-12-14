@@ -11,12 +11,12 @@ import android.os.Looper
 import android.os.SystemClock
 
 /**
- * 앱에 들어 있는 고양이 소리를 직접 튼다 (인터넷 없이, 기기 안의 파일만).
+ * 앱에 들어 있는 알림 소리를 직접 튼다 (기기 안의 파일만, SFX Kit by Wyzowl, CC0).
  * - 보통: 알림 소리 크기를 따르고, 무음·진동 모드면 울리지 않는다.
  * - 크게 울리기: 알람 소리로 울려서 무음·진동 모드에서도 들린다.
  */
 object SoundPlayer {
-    enum class Kind(val res: Int) { ALERT(R.raw.cat_meow), REMIND(R.raw.cat_chime), PARTY(R.raw.cat_party) }
+    enum class Kind(val res: Int) { ALERT(R.raw.snd_alert), REMIND(R.raw.snd_remind), PARTY(R.raw.snd_party) }
 
     private val main = Handler(Looper.getMainLooper())
     private var current: MediaPlayer? = null

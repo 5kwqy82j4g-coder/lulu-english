@@ -77,6 +77,37 @@ class Store(context: Context) {
         get() = p.getBoolean("vibrate", true)
         set(v) = p.edit().putBoolean("vibrate", v).apply()
 
+    // ---- 어른 비밀번호 (숫자를 그대로 두지 않고 소금 친 해시만 저장) ----
+    var pinHash: String
+        get() = p.getString("pin.h", "") ?: ""
+        set(v) = p.edit().putString("pin.h", v).apply()
+    var pinSalt: String
+        get() = p.getString("pin.s", "") ?: ""
+        set(v) = p.edit().putString("pin.s", v).apply()
+    var pinFails: Int
+        get() = p.getInt("pin.f", 0)
+        set(v) = p.edit().putInt("pin.f", v).apply()
+    var pinLockUntil: Long
+        get() = p.getLong("pin.l", 0L)
+        set(v) = p.edit().putLong("pin.l", v).apply()
+
+    // ---- 업데이트 ----
+    var updLastCheck: Long
+        get() = p.getLong("u.last", 0L)
+        set(v) = p.edit().putLong("u.last", v).apply()
+    var updMsg: String
+        get() = p.getString("u.msg", "") ?: ""
+        set(v) = p.edit().putString("u.msg", v).apply()
+    var updReadyCode: Long
+        get() = p.getLong("u.code", 0L)
+        set(v) = p.edit().putLong("u.code", v).apply()
+    var updReadyName: String
+        get() = p.getString("u.name", "") ?: ""
+        set(v) = p.edit().putString("u.name", v).apply()
+    var updNotifiedCode: Long
+        get() = p.getLong("u.noti", 0L)
+        set(v) = p.edit().putLong("u.noti", v).apply()
+
     /** 알림이 올 때 고양이 소리를 낼지. */
     var sound: Boolean
         get() = p.getBoolean("sound", true)

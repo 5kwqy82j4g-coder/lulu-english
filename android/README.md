@@ -12,6 +12,19 @@
 
 ## 소리
 
-알림 소리(야옹, 할 일 종소리, 축하 소리)는 녹음이 아니라 `tools/make_sounds.py`로 직접 합성해서
-`app/src/main/res/raw/`에 넣었어요. 앱이 소리를 직접 틀고, 알림 채널은 진동만 써요.
-어른 설정의 '소리' 칸에서 끄거나, 무음·진동 모드에서도 알람 소리로 크게 울리게 할 수 있어요.
+알림 소리 3개는 [SFX Kit by Wyzowl](https://www.npmjs.com/package/sfx-brain-kit) (CC0)의
+`sting-playful-short`, `notification-success-ding-ding`, `celebration-popper` + `notification-success-sparkle`을
+`app/src/main/res/raw/`에 ogg로 넣은 거예요. 앱이 소리를 직접 틀고, 알림 채널은 진동만 써요.
+
+## 어른 설정과 아이 편집
+
+- 할 일 목록, 아이 이름, 도장 진동은 체크리스트의 '할 일 고치기'에서 아이가 바꿔요.
+- 어른 설정 버튼은 화면에 없어요. 맨 위 '오늘의 체크리스트' 글자를 3초 꾹 누르면 비밀번호를 물어요.
+  비밀번호는 기기 안에 소금 친 SHA-256 해시로만 저장돼요.
+
+## 업데이트
+
+앱은 하루에 한 번쯤 `api.github.com`의 공개 릴리스 `cat-android`를 확인해요. 릴리스 설명에
+`versionCode: N`, `versionName: 1.0.N`, `sha256: …`을 적고 `cat-checklist.apk`(서명한 파일)를 올리면,
+앱이 파일을 받아 sha256을 확인한 뒤 알림으로 알려 주고, 누르면 기기의 설치 화면이 떠요.
+보내는 정보는 이 요청 하나뿐이고 사용 기록은 보내지 않아요.

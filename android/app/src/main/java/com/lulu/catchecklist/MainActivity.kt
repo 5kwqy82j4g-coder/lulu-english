@@ -38,6 +38,7 @@ class MainActivity : Activity() {
     private lateinit var meta: TextView
     private lateinit var next: TextView
     private lateinit var setupHint: TextView
+    private lateinit var updateBtn: TextView
     private val handler = Handler(Looper.getMainLooper())
     private var shownDay = ""
     private var party: View? = null
@@ -52,7 +53,26 @@ class MainActivity : Activity() {
         if (!store.introDone) {
             store.introDone = true
             startActivity(Intent(this, ParentActivity::class.java).putExtra(ParentActivity.EXTRA_FIRST, true))
+        } else {
+            handleUpdateIntent(intent)
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleUpdateIntent(intent)
+    }
+
+    private fun handleUpdateIntent(i: Intent?) {
+        if (i == null || !i.getBooleanExtra(EXTRA_UPDATE, false)) return
+        i.removeExtra(EXTRA_UPDATE)
+        if (Updater.readyFile(this) == null) return
+        AlertDialog.Builder(this)
+            .setTitle("새 버전이 있어요")
+            .setMessage("지금 설치할까요? 할 일과 도장은 그대로 남아요.")
+            .setPositiveButton("설치하기") { _, _ -> Updater.install(this) }
+            .setNegativeButton("나중에", null)
+            .show()
     }
 
     override fun onResume() {
@@ -60,6 +80,7 @@ class MainActivity : Activity() {
         render()
         Alarms.scheduleReminders(this)
         WatchService.sync(this)
+        Updater.checkAsync(this) { runOnUiThread { if (!isFinishing) showUpdateButton() } }
         handler.postDelayed(dayCheck, 60_000)
     }
 
@@ -94,10 +115,12 @@ class MainActivity : Activity() {
         col.addView(CatView(this), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             leftMargin = dp(36f); rightMargin = dp(36f)
         })
-        col.addView(Ui.text(this, "오늘의 체크리스트", 34f, Ui.PINK).apply {
+        val title = Ui.text(this, "오늘의 체크리스트", 34f, Ui.PINK).apply {
             gravity = Gravity.CENTER
             setShadowLayer(0.1f, 0f, dp(2f).toFloat(), 0xFFFFF3E6.toInt())
-        }, wrapCenter(top = 4f))
+        }
+        secretHold(title)
+        col.addView(title, wrapCenter(top = 4f))
         meta = Ui.text(this, "", 17f, Ui.BROWN).apply { gravity = Gravity.CENTER }
         col.addView(meta, wrapCenter(top = 4f))
         next = Ui.text(this, "", 16f, Ui.BROWN).apply { gravity = Gravity.CENTER }
@@ -109,11 +132,17 @@ class MainActivity : Activity() {
         val tools = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         val reset = pillButton("처음부터 다시")
         reset.setOnClickListener { confirmReset() }
-        val parent = pillButton("어른 설정 (꾹)")
-        holdToOpen(parent)
+        val edit = pillButton("할 일 고치기")
+        edit.setOnClickListener { startActivity(Intent(this, EditActivity::class.java)) }
         tools.addView(reset, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48f)).apply { rightMargin = dp(10f) })
-        tools.addView(parent, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48f)))
+        tools.addView(edit, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48f)))
         col.addView(tools, wrapCenter(top = 22f))
+
+        updateBtn = pillButton("새 버전 설치하기").apply { visibility = View.GONE }
+        updateBtn.setOnClickListener { Updater.install(this) }
+        val ul = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        ul.addView(updateBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44f)))
+        col.addView(ul, wrapCenter(top = 12f))
 
         setupHint = Ui.text(this, "", 14f, Ui.SOFT).apply { gravity = Gravity.CENTER }
         col.addView(setupHint, wrapCenter(top = 10f))
@@ -131,30 +160,24 @@ class MainActivity : Activity() {
         isClickable = true
     }
 
+    /** 어른만 아는 문: 제목 글자를 3초 동안 꾹 누르면 비밀번호를 묻는다. 아무 표시도 하지 않는다. */
     @SuppressLint("ClickableViewAccessibility")
-    private fun holdToOpen(v: View) {
+    private fun secretHold(v: View) {
         val open = Runnable {
-            v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
-            startActivity(Intent(this, ParentActivity::class.java))
+            ParentGate.ask(this, onOk = { startActivity(Intent(this, ParentActivity::class.java)) })
         }
-        var downAt = 0L
         v.setOnTouchListener { _, e ->
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    downAt = System.currentTimeMillis()
-                    v.animate().scaleX(0.93f).scaleY(0.93f).setDuration(1200).start()
-                    handler.postDelayed(open, 1200)
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    handler.removeCallbacks(open)
-                    v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
-                    if (e.actionMasked == MotionEvent.ACTION_UP && System.currentTimeMillis() - downAt < 1150) {
-                        Toast.makeText(this, "어른이 1초 넘게 꾹 눌러 주세요", Toast.LENGTH_SHORT).show()
-                    }
-                }
+                MotionEvent.ACTION_DOWN -> handler.postDelayed(open, 3000)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> handler.removeCallbacks(open)
             }
             true
         }
+    }
+
+    private fun showUpdateButton() {
+        val ready = Updater.readyFile(this) != null
+        updateBtn.visibility = if (ready) View.VISIBLE else View.GONE
     }
 
     // ---------- 그리기 ----------
@@ -166,13 +189,14 @@ class MainActivity : Activity() {
         val done = store.doneToday(now)
         list.removeAllViews()
         if (items.isEmpty()) {
-            list.addView(Ui.text(this, "할 일이 없어요. 어른 설정에서 추가해 주세요.", 17f, Ui.BROWN).apply { gravity = Gravity.CENTER })
+            list.addView(Ui.text(this, "할 일이 없어요. '할 일 고치기'에서 추가해 주세요.", 17f, Ui.BROWN).apply { gravity = Gravity.CENTER })
         }
         items.forEachIndexed { i, it -> list.addView(row(it, i, done.contains(it.id))) }
         updateMeta(items, done, now)
         val needsSetup = store.watch.enabled && !Monitor.hasUsageAccess(this)
-        setupHint.text = if (needsSetup) "어른 설정에서 '사용 정보 접근'을 허용해야 고양이가 사용 시간을 볼 수 있어요" else ""
+        setupHint.text = if (needsSetup) "고양이가 사용 시간을 보려면 어른이 '사용 정보 접근'을 허용해 줘야 해요" else ""
         setupHint.visibility = if (needsSetup) View.VISIBLE else View.GONE
+        showUpdateButton()
         if (items.isNotEmpty() && items.all { done.contains(it.id) } && !store.celebratedToday(now) && party == null) {
             store.markCelebrated(now)
             handler.postDelayed({ showParty() }, 400)
@@ -379,6 +403,8 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        const val EXTRA_UPDATE = "update"
+
         fun lightStatusBar(a: Activity) {
             if (Build.VERSION.SDK_INT >= 23) {
                 @Suppress("DEPRECATION")

@@ -39,8 +39,8 @@ import com.lulu.catchecklist.logic.SeoulTime
 import com.lulu.catchecklist.logic.Usage
 import com.lulu.catchecklist.logic.WatchSettings
 
-/** 어른 설정: 권한, 오늘 사용 시간, 알림 조건, 할 일 목록. */
-class ParentActivity : Activity() {
+/** 어른 설정: 권한, 오늘 사용 시간, 알림 조건, 소리, 업데이트, 비밀번호. 비밀번호를 넣어야 열린다. */
+class ParentActivity : FormActivity() {
     companion object {
         const val EXTRA_FIRST = "first"
         private const val REQ_NOTIF = 1
@@ -51,14 +51,20 @@ class ParentActivity : Activity() {
     private lateinit var usageBox: LinearLayout
     private lateinit var watchBox: LinearLayout
     private lateinit var soundBox: LinearLayout
-    private lateinit var itemsBox: LinearLayout
+    private lateinit var updateBox: LinearLayout
+    private var built = false
 
-    private fun dp(v: Float) = Ui.dp(this, v)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
         MainActivity.lightStatusBar(this)
+        if (ParentGate.isUnlocked()) build()
+        else ParentGate.ask(this, onOk = { build(); refresh() }, onCancel = { finish() })
+    }
+
+    private fun build() {
+        built = true
 
         val scroll = ScrollView(this)
         val col = LinearLayout(this).apply {
@@ -71,28 +77,33 @@ class ParentActivity : Activity() {
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         top.addView(Ui.text(this, "어른 설정", 28f, Ui.PINK), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val done = button("완료", primary = true)
-        done.setOnClickListener { finish() }
+        done.setOnClickListener { ParentGate.lock(); finish() }
         top.addView(done)
         col.addView(top)
         if (intent.getBooleanExtra(EXTRA_FIRST, false)) {
-            col.addView(hint("처음 한 번만 아래 '권한' 칸의 버튼을 위에서부터 눌러 허용해 주세요. 이 화면은 체크리스트의 '어른 설정 (꾹)' 버튼을 1초 넘게 누르면 다시 열려요."), lp(top = 8f))
+            col.addView(hint("처음 한 번만 아래 '권한' 칸의 버튼을 위에서부터 눌러 허용해 주세요. 이 화면은 아이에게 보이지 않아요. 다시 열 때는 체크리스트 맨 위 '오늘의 체크리스트' 글자를 3초 동안 꾹 누르고 비밀번호를 넣어요."), lp(top = 8f))
         }
 
         permBox = card(col, "권한")
         usageBox = card(col, "오늘 사용 시간")
         watchBox = card(col, "고양이 알림 조건")
         soundBox = card(col, "소리")
-        itemsBox = card(col, "할 일 목록")
+        updateBox = card(col, "앱 업데이트")
         buildMore(card(col, "그 밖에"))
         buildWatch()
         buildSound()
-        buildItems()
+        buildUpdate()
     }
 
     override fun onResume() {
         super.onResume()
+        if (built) refresh()
+    }
+
+    private fun refresh() {
         buildPerms()
         buildUsage()
+        if (::updateBox.isInitialized) buildUpdate()
     }
 
     override fun onPause() {
@@ -102,42 +113,6 @@ class ParentActivity : Activity() {
     }
 
     // ---------- 작은 부품 ----------
-
-    private fun lp(top: Float = 0f, w: Int = ViewGroup.LayoutParams.MATCH_PARENT) =
-        LinearLayout.LayoutParams(w, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(top) }
-
-    private fun card(parent: LinearLayout, title: String): LinearLayout {
-        parent.addView(Ui.text(this, title, 20f, Ui.INK), lp(top = 20f))
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(14f), dp(10f), dp(14f), dp(14f))
-            background = Ui.round(Ui.BTN, dp(20f).toFloat(), dp(1.5f), Ui.LINE)
-        }
-        parent.addView(box, lp(top = 6f))
-        return box
-    }
-
-    private fun hint(s: String) = Ui.text(this, s, 14f, Ui.SOFT).apply { setLineSpacing(0f, 1.15f) }
-
-    private fun body(s: String, sp: Float = 16f) = Ui.text(this, s, sp, Ui.INK)
-
-    private fun button(label: String, primary: Boolean = false): TextView = Ui.text(this, label, 15f, if (primary) Color.WHITE else Ui.INK).apply {
-        gravity = Gravity.CENTER
-        minHeight = dp(42f)
-        setPadding(dp(14f), dp(6f), dp(14f), dp(6f))
-        background = if (primary) Ui.round(Ui.PINK, dp(21f).toFloat()) else Ui.round(Color.WHITE, dp(21f).toFloat(), dp(1.5f), Ui.LINE)
-        isClickable = true
-    }
-
-    private fun hRow(): LinearLayout = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-
-    private fun wrap() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-
-    private fun tryStart(vararg intents: Intent) {
-        for (i in intents) {
-            try { startActivity(i); return } catch (e: ActivityNotFoundException) { } catch (e: SecurityException) { }
-        }
-    }
 
     private fun appDetails() = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
 
@@ -260,26 +235,6 @@ class ParentActivity : Activity() {
         WatchService.sync(this)
     }
 
-    private fun switchRow(label: String, on: Boolean, onChange: (Boolean) -> Unit): LinearLayout {
-        val row = hRow()
-        row.addView(body(label, 17f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val sw = Switch(this).apply { isChecked = on }
-        sw.setOnCheckedChangeListener { _: CompoundButton, c: Boolean -> onChange(c) }
-        row.addView(sw)
-        return row
-    }
-
-    private fun pickMinutes(title: String, options: IntArray, onPick: (Int) -> Unit) {
-        val labels = options.map { SeoulTime.duration(it) }.toTypedArray()
-        AlertDialog.Builder(this).setTitle(title).setItems(labels) { _, which -> onPick(options[which]) }.show()
-    }
-
-    private fun pickTime(minute: Int, allowOff: Boolean, onPick: (Int?) -> Unit) {
-        val d = TimePickerDialog(this, { _, h, m -> onPick(h * 60 + m) }, minute / 60, minute % 60, false)
-        if (allowOff) d.setButton(AlertDialog.BUTTON_NEUTRAL, "알림 끄기") { _, _ -> onPick(null) }
-        d.show()
-    }
-
     private fun buildWatch() {
         watchBox.removeAllViews()
         val s = store.watch
@@ -349,22 +304,22 @@ class ParentActivity : Activity() {
         box.removeAllViews()
         box.addView(switchRow("알림에 고양이 소리", store.sound) { store.sound = it; buildSound() })
         if (store.sound) {
-            box.addView(hint("사용 시간 알림은 \"야옹 야옹\", 할 일 알림은 \"띠링띠링 미야\", 다 하면 축하 소리가 나요. 영상이나 음악이 나오고 있으면 잠깐 작게 줄이고 울려요."), lp(top = 4f))
+            box.addView(hint("사용 시간 알림, 할 일 알림, 다 했을 때 축하 소리가 각각 따로 나요. 영상이나 음악이 나오고 있으면 잠깐 작게 줄이고 울려요."), lp(top = 4f))
             box.addView(switchRow("무음·진동 모드에서도 크게 울리기", store.loudSound) { store.loudSound = it; buildSound() }, lp(top = 12f))
             box.addView(hint(if (store.loudSound)
                 "알람 소리로 울려요. 소리 크기는 기기의 '알람' 음량을 따라요. 방해 금지 모드에서 알람을 허용해 두면 그때도 울려요."
             else
                 "기기의 '알림' 음량을 따라요. 무음이나 진동 모드, 방해 금지 모드에서는 소리 없이 진동만 해요."), lp(top = 4f))
             val r = hRow()
-            val a = button("야옹 들어 보기")
+            val a = button("사용 시간 소리")
             a.setOnClickListener { listen(SoundPlayer.Kind.ALERT) }
             val b = button("할 일 소리")
             b.setOnClickListener { listen(SoundPlayer.Kind.REMIND) }
             val c = button("축하 소리")
             c.setOnClickListener { listen(SoundPlayer.Kind.PARTY) }
             r.addView(a, wrap())
-            r.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(6f) })
-            r.addView(c, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(6f) })
+            r.addView(b, gap())
+            r.addView(c, gap())
             box.addView(r, lp(top = 10f))
         } else {
             box.addView(hint("소리 없이 진동과 알림만 보여요."), lp(top = 4f))
@@ -378,139 +333,47 @@ class ParentActivity : Activity() {
         SoundPlayer.play(this, kind, force = true)
     }
 
-    // ---------- 할 일 목록 ----------
-
-    private fun saveItems(list: List<Item>, rebuild: Boolean = true) {
-        store.items = list
-        Alarms.scheduleReminders(this)
-        if (rebuild) buildItems()
-    }
-
-    private fun buildItems() {
-        itemsBox.removeAllViews()
-        itemsBox.addView(hint("이름을 누르면 고칠 수 있어요. 알림 시간을 정하면 앱이 꺼져 있어도 그 시간에 알려 줘요."))
-        val items = store.items
-        items.forEachIndexed { i, item -> itemsBox.addView(itemEditor(items, i, item), lp(top = 12f)) }
-        if (items.size < Palette.MAX_ITEMS) {
-            val add = button("+ 할 일 추가")
-            add.setOnClickListener {
-                val cur = store.items
-                val color = Palette.next(cur.lastOrNull()?.color ?: "purple")
-                saveItems(cur + Item(store.newId(), "새 할 일", color, "heart"))
-            }
-            itemsBox.addView(add, lp(top = 14f, w = ViewGroup.LayoutParams.WRAP_CONTENT))
-        } else {
-            itemsBox.addView(hint("할 일은 ${Palette.MAX_ITEMS}개까지 넣을 수 있어요."), lp(top = 12f))
-        }
-    }
-
-    private fun itemEditor(items: List<Item>, index: Int, item: Item): View {
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(10f), dp(8f), dp(10f), dp(10f))
-            background = Ui.round(Palette.light(item.color), dp(16f).toFloat())
-        }
-        val r1 = hRow()
-        r1.addView(Ui.text(this, "${index + 1}", 22f, Palette.dark(item.color)), LinearLayout.LayoutParams(dp(26f), ViewGroup.LayoutParams.WRAP_CONTENT))
-        val edit = EditText(this).apply {
-            setText(item.text)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
-            typeface = Ui.jua(this@ParentActivity)
-            setTextColor(Ui.INK)
-            filters = arrayOf(InputFilter.LengthFilter(20))
-            inputType = InputType.TYPE_CLASS_TEXT
-            isSingleLine = true
-            background = Ui.round(Color.WHITE, dp(10f).toFloat())
-            setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
-        }
-        edit.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                val t = s?.toString()?.trim().orEmpty()
-                if (t.isEmpty()) return
-                saveItems(store.items.map { if (it.id == item.id) it.copy(text = t) else it }, rebuild = false)
-            }
-        })
-        r1.addView(edit, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        box.addView(r1)
-
-        val r2 = hRow()
-        val swatch = View(this).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Palette.dark(item.color)); setStroke(dp(2f), Color.WHITE) }
-            contentDescription = "색 바꾸기: " + (Palette.COLORS[item.color]?.third ?: "")
-            isClickable = true
-            setOnClickListener { saveItems(store.items.map { if (it.id == item.id) it.copy(color = Palette.next(it.color)) else it }) }
-        }
-        r2.addView(swatch, LinearLayout.LayoutParams(dp(34f), dp(34f)).apply { rightMargin = dp(6f) })
-        val doodle = button(Palette.DOODLES[item.doodle] ?: "그림 없음")
-        doodle.setOnClickListener { saveItems(store.items.map { if (it.id == item.id) it.copy(doodle = Palette.nextDoodle(it.doodle)) else it }) }
-        r2.addView(doodle, wrap())
-        val minute = SeoulTime.parse(item.time)
-        val time = button(if (minute == null) "알림 없음" else "알림 " + SeoulTime.spoken(minute))
-        time.setOnClickListener {
-            pickTime(minute ?: (20 * 60), allowOff = true) { m ->
-                saveItems(store.items.map { if (it.id == item.id) it.copy(time = if (m == null) "" else SeoulTime.format(m)) else it })
-            }
-        }
-        r2.addView(time, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(6f) })
-        box.addView(r2, lp(top = 8f))
-
-        val r3 = hRow()
-        val up = button("▲ 위로")
-        up.isEnabled = index > 0; up.alpha = if (index > 0) 1f else 0.4f
-        up.setOnClickListener { move(index, -1) }
-        val down = button("▼ 아래로")
-        down.isEnabled = index < items.size - 1; down.alpha = if (index < items.size - 1) 1f else 0.4f
-        down.setOnClickListener { move(index, 1) }
-        val del = button("삭제")
-        del.setTextColor(0xFFC0392B.toInt())
-        del.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("'${item.text}'을(를) 지울까요?")
-                .setPositiveButton("지우기") { _, _ -> saveItems(store.items.filter { it.id != item.id }) }
-                .setNegativeButton("그대로 두기", null)
-                .show()
-        }
-        r3.addView(up, wrap())
-        r3.addView(down, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(6f) })
-        r3.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        r3.addView(del, wrap())
-        box.addView(r3, lp(top = 8f))
-        return box
-    }
-
-    private fun move(index: Int, by: Int) {
-        val list = store.items.toMutableList()
-        val j = index + by
-        if (j !in list.indices) return
-        val t = list[index]; list[index] = list[j]; list[j] = t
-        saveItems(list)
-    }
-
     // ---------- 그 밖에 ----------
 
     private fun buildMore(box: LinearLayout) {
-        box.addView(body("아이 이름 (알림에서 불러 줘요)", 16f))
-        val name = EditText(this).apply {
-            setText(store.childName)
-            hint = "비워 두면 이름 없이 말해요"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
-            typeface = Ui.jua(this@ParentActivity)
-            filters = arrayOf(InputFilter.LengthFilter(10))
-            isSingleLine = true
-            background = Ui.round(Color.WHITE, dp(10f).toFloat(), dp(1.5f), Ui.LINE)
-            setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
+        val pin = button("비밀번호 바꾸기")
+        pin.setOnClickListener { ParentGate.change(this) }
+        box.addView(pin, lp(w = ViewGroup.LayoutParams.WRAP_CONTENT))
+        box.addView(hint("할 일 목록, 아이 이름, 도장 진동은 아이가 체크리스트의 '할 일 고치기'에서 직접 바꿀 수 있어요."), lp(top = 10f))
+        val info = "사용 기록과 설정은 이 기기 안에만 저장돼요. 인터넷은 새 버전이 있는지 확인하고 받을 때만 써요."
+        box.addView(hint(info), lp(top = 10f))
+    }
+
+    // ---------- 업데이트 ----------
+
+    private fun buildUpdate() {
+        val box = updateBox
+        box.removeAllViews()
+        box.addView(body("지금 버전: " + Updater.currentName(this), 16f))
+        val st = Updater.status(this)
+        box.addView(hint(st), lp(top = 2f))
+        val r = hRow()
+        val check = button("지금 확인")
+        check.setOnClickListener {
+            check.isEnabled = false
+            check.text = "확인하는 중..."
+            Updater.checkAsync(this, force = true) { runOnUiThread { if (!isFinishing) buildUpdate() } }
         }
-        name.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) { store.childName = s?.toString().orEmpty() }
-        })
-        box.addView(name, lp(top = 4f))
-        box.addView(switchRow("도장 찍을 때 진동", store.vibrate) { store.vibrate = it }, lp(top = 12f))
-        val info = "기록과 설정은 이 기기 안에만 저장돼요. 이 앱은 인터넷을 쓰지 않아서 밖으로 보내는 정보가 없어요.\n" +
-            "버전 " + try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "" }
-        box.addView(hint(info), lp(top = 12f))
+        r.addView(check, wrap())
+        if (Updater.readyFile(this) != null) {
+            val inst = button("새 버전 설치", primary = true)
+            inst.setOnClickListener { Updater.install(this) }
+            r.addView(inst, gap())
+        }
+        box.addView(r, lp(top = 8f))
+        if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+            val allow = button("이 앱의 업데이트 설치 허용")
+            allow.setOnClickListener {
+                tryStart(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")), appDetails())
+            }
+            box.addView(allow, lp(top = 8f, w = ViewGroup.LayoutParams.WRAP_CONTENT))
+            box.addView(hint("새 버전을 설치하려면 '이 출처 허용'을 켜 주세요. 패밀리 링크를 쓰면 부모님 폰의 패밀리 링크 앱에서 허용해야 할 수 있어요."), lp(top = 4f))
+        }
+        box.addView(hint("하루에 한 번 새 버전을 확인해서, 있으면 미리 받아 두고 알림으로 알려 줘요. 설치 버튼은 한 번 눌러야 해요. 설정과 기록은 그대로 남아요."), lp(top = 8f))
     }
 }
