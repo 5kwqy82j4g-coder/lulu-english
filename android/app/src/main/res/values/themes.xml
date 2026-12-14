@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="CatTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cat_bg</item>
+        <item name="android:colorPrimary">@color/cat_pink</item>
+        <item name="android:colorPrimaryDark">@color/cat_pink</item>
+        <item name="android:colorAccent">@color/cat_pink</item>
+        <item name="android:statusBarColor">@color/cat_bg</item>
+    </style>
+    <style name="CatTheme.Alert" parent="CatTheme">
+        <item name="android:windowShowWallpaper">false</item>
+    </style>
+</resources>
