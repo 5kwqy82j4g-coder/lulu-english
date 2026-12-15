@@ -44,7 +44,7 @@ const TENTS=[[CX-280,CY-150],[CX+280,CY-150],[CX-300,CY+170],[CX+300,CY+170]];
 /* 알에서 태어나는 동물 친구: 아기→어린이→다 큼 */
 const PETK={chick:['🐣','🐥','🐔'],cat:['🐱','🐱','🐈'],dog:['🐶','🐶','🐕']};
 const NESTS=[[CX-130,CY+135],[CX,CY+160],[CX+130,CY+135]];
-const NEEDK=['hungry','sleepy','thirsty','sad'],NEED_E={hungry:'😋',sleepy:'😴',thirsty:'🥤',sad:'😢'};
+const NEEDK=['hungry','sleepy','thirsty','sad','cold'],NEED_E={hungry:'😋',sleepy:'😴',thirsty:'🥤',sad:'😢',cold:'🥶'};
 /* 냇가 징검다리(하루 한 번) */
 const CREEK={x:1700,y0:420,y1:980},STONE={x:1700,y:700};
 /* 캠프 꾸미기 장식: [영어 이름, 그림, 종류, 색] */
@@ -295,7 +295,7 @@ function stepPets(dt,P){const n=P.length;
  for(let i=0;i<G.pets.length;i++){const pt=G.pets[i];const o=n?P[i%n]:null;
   const tx=o?o.x+(i%2?-1:1)*(46+i*10):NESTS[i%3][0],ty=o?o.y+18+i*6:NESTS[i%3][1];const dx=tx-pt.x,dy=ty-pt.y,d=Math.hypot(dx,dy);
   if(d>500){pt.x=tx;pt.y=ty}else if(d>26){const sp=Math.min(230,d*2.6)*dt;pt.x+=dx/d*sp;pt.y+=dy/d*sp;if(Math.abs(dx)>4)pt.f=dx<0?-1:1}
-  if(G.ph==='day'||G.ph==='night'){if(!pt.need){pt.needT-=dt;if(pt.needT<=0)pt.need=NEEDK[Math.random()*NEEDK.length|0]}
+  if(G.ph==='day'||G.ph==='night'){if(!pt.need){pt.needT-=dt;if(pt.needT<=0){const l=NEEDK.filter(k=>k!==pt.ln);pt.need=pt.ln=l[Math.random()*l.length|0]}}
    if(pt.stage>=2&&G.ph==='day'){pt.helpT-=dt;if(pt.helpT<=0){pt.helpT=30;const g=Math.random()<.5?'berry':'wood';G.inv[g]=Math.min(99,G.inv[g]+1);fxAll({k:'pop',x:pt.x,y:pt.y-50,s:'+1 '+INV.find(x=>x[0]===g)[1]})}}}}}
 
 function step(dt){
