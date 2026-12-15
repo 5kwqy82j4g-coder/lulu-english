@@ -170,6 +170,58 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 @media (max-height:520px){#coach{top:70px;padding:6px 12px}#coach .ce{font-size:30px}#coach .ct{font-size:19px}}
 @media (orientation:portrait){.rot{display:block!important}}
 .rot{display:none;position:absolute;left:50%;top:76px;transform:translateX(-50%);background:rgba(255,255,255,.9);border-radius:14px;padding:4px 12px;font-size:15px;pointer-events:none}
+/* 2탄: 💗 돌보기·💬 신호·식당·게시판·도감·도전·집 짓기·마법 상자·낚시 */
+#careB,#sigB{width:96px;height:96px;border-radius:50%;border:0;color:#fff;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+#careB{background:#ff7aa8;box-shadow:0 6px 0 #d94d7d;animation:careP 1.2s ease-in-out infinite}#careB span{font-size:36px}
+#sigB{width:78px;height:78px;background:var(--sky,#5ab0f0);box-shadow:0 6px 0 #2f7fbf}#sigB span{font-size:32px}
+@keyframes careP{50%{transform:scale(1.07)}}
+#chalP,#bookB{pointer-events:auto;border:0;font:inherit;color:inherit}
+#sigM{position:fixed;inset:0;z-index:11;background:rgba(20,29,69,.45)}
+.sring{position:absolute;inset:0}
+.sg{position:absolute;transform:translate(-50%,-50%);width:118px;height:96px;border:0;border-radius:24px;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.sg span{font-size:34px;line-height:1}.sg b{font-weight:800;font-size:16px}
+.qsay.sm{display:inline-flex;padding:4px 12px;font-size:16px;vertical-align:middle;background:#eef3fb;box-shadow:0 3px 0 var(--line)}
+.en.big{font-size:24px;text-align:center;margin:6px 0}
+.ph{color:var(--soft);text-align:center;margin:8px 0;font-size:17px}
+.ords{display:flex;flex-direction:column;gap:8px}
+.ord{display:flex;align-items:center;gap:10px;background:#fff7dd;border-radius:18px;padding:8px 12px;box-shadow:0 4px 0 #ecd9a0;font-size:20px}
+.oe{font-size:38px;line-height:1}
+.pot{display:flex;gap:10px;justify-content:center;background:#6b6f80;border-radius:0 0 60px 60px;padding:14px 22px;width:max-content;margin:6px auto}
+.pslot{width:64px;height:64px;border-radius:50%;border:3px dashed rgba(255,255,255,.7);background:rgba(255,255,255,.15);font-size:38px;color:#fff}
+.foods{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.food{width:80px;height:84px;border:0;border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px}
+.food span{font-size:38px;line-height:1.1}.food.no{opacity:.4}
+.food.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bdone{background:#d9fbef;border-radius:14px;padding:6px 12px;margin:4px 0;font-size:18px}.bdone small{color:var(--soft)}
+.bslots{display:flex;flex-direction:column;gap:8px}
+.bslot{border:3px solid transparent;background:#fff;border-radius:16px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-size:20px;box-shadow:0 3px 0 var(--line)}
+.bslot.on{border-color:var(--pink)}.bslot.full{background:#d9fbef}
+.bks{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.bk{border:0;background:#fff;border-radius:18px;padding:8px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;align-items:center;gap:2px}
+.bk .emo{font-size:46px;line-height:1.1}.bk b{font-size:20px}.bk small{color:var(--soft);font-size:13px;text-align:center}
+.bk.no{background:#eef3fb;opacity:.75}
+.chs{display:flex;flex-direction:column;gap:8px}
+.chi{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:8px 14px;box-shadow:0 3px 0 var(--line);font-size:20px}
+.chi span{font-size:34px}.chi b{flex:1}.chi small{color:var(--soft);font-size:18px}.chi.ok{background:#fff3c4}
+.hwrap{width:240px;margin:8px auto}
+.hroof{width:0;height:0;margin:0 auto;border-left:120px solid transparent;border-right:120px solid transparent;border-bottom:70px solid rgba(31,42,90,.15);cursor:pointer}
+.hgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#e9d29c;padding:6px;border-radius:0 0 10px 10px}
+.hc{height:52px;border:2px dashed rgba(31,42,90,.25);background:#fffaf0;border-radius:8px;font-size:30px;padding:0}
+.hpal{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.hp{border:3px solid transparent;background:#fff;border-radius:16px;padding:6px 10px;box-shadow:0 3px 0 var(--line);display:flex;flex-direction:column;align-items:center;font-size:15px;min-width:74px}
+.hp span{font-size:28px;line-height:1.1}.hp.on{border-color:var(--pink)}
+.rsw{display:block;width:34px;height:22px;border-radius:6px}
+.wiggle{animation:wig .5s 2}@keyframes wig{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.mshape{font-size:min(12vw,84px);line-height:1;-webkit-text-stroke:2px rgba(31,42,90,.25)}
+.mprog{font-size:30px;color:#fff}
+.qo.mbk{width:min(22vw,150px);height:min(22vw,150px)}
+.mnote{background:#fff7dd;border-radius:22px;padding:12px 20px;text-align:center;font-size:24px}
+.npics .mshape{font-size:44px}
+.pond{width:min(70vw,360px);height:150px;border-radius:50%;background:radial-gradient(#8fd3f5,#4fa6d8);display:grid;place-items:center}
+.bob{font-size:64px;transition:transform .15s}.bob.bite{animation:bite .3s infinite}@keyframes bite{50%{transform:translateY(14px) rotate(10deg)}}
+.catch{font-size:90px}
+.qb.qclose{border:0;border-radius:999px;background:rgba(255,255,255,.9);padding:6px 18px;font-size:18px}
+@media (max-height:520px){#careB,#sigB{width:76px;height:76px}#careB span,#sigB span{font-size:28px}.sg{width:100px;height:80px}}
 </style>
 </head>
 <body>
@@ -211,6 +263,8 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
   <div class="tbox" style="flex-basis:120px;max-width:180px"><span class="pill">🔥 <span>Lv<span id="fireL">1</span></span> · <span id="fireV">100</span></span><div class="bwrap"><div class="bar" id="fireBar"></div></div></div>
   <div class="inv" id="inv"></div>
   <span class="pill" id="mate"></span>
+  <button type="button" class="pill" id="chalP" hidden></button>
+  <button type="button" class="pill" id="bookB" aria-label="숲 도감">📖</button>
   <button type="button" class="pill" id="hintP" hidden></button>
   <button type="button" id="skipB" hidden>바로 밤으로 🌙</button>
   <button type="button" id="mus" aria-label="배경 음악 켜고 끄기"></button>
@@ -218,7 +272,9 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
  </div>
  <div class="rot">태블릿을 가로로 돌리면 더 넓게 보여요</div>
  <div class="hint">왼쪽을 눌러 움직여요</div>
- <div class="acts"><button type="button" id="craftB"><span>🔨</span>만들기</button><button type="button" id="actB"><span class="ai">✋</span>행동</button></div>
+ <div class="acts"><button type="button" id="sigB" aria-label="영어 신호"><span>💬</span>신호</button><button type="button" id="careB" hidden><span>💗</span>돌보기</button><button type="button" id="craftB"><span>🔨</span>만들기</button><button type="button" id="actB"><span class="ai">✋</span>행동</button></div>
+ <div class="panel" id="play" hidden><div class="pbox"></div></div>
+ <div id="sigM" hidden><div class="sring"></div></div>
  <div class="panel" id="craft" hidden><div class="pbox"><h2>🔨 무엇을 만들까요? <small style="color:var(--soft)">(영어 문제 1개)</small></h2><div class="rcs" id="craftList"></div><button type="button" class="x" id="craftX">닫기</button></div></div>
  <div id="coach" hidden><span class="ce"></span><div class="cx"><b class="ct" style="font-weight:400"></b><span class="cs"></span></div><div class="cb"><button type="button" id="coachN">다음 ▶</button><button type="button" id="coachX">건너뛰기</button></div></div>
  <div class="panel" id="pauseP" hidden style="z-index:13"><div class="pbox" style="text-align:center;width:min(480px,94vw)">
@@ -253,15 +309,16 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 <div class="quiz" id="quiz" hidden></div>
 <div id="banner"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="shared/content.js?v=20261215-122522"></script>
-<script src="shared/chars.js?v=20261215-122522"></script>
-<script src="shared/voice.js?v=20261215-122522"></script>
-<script src="shared/music.js?v=20261215-122522"></script>
+<script src="shared/content.js?v=20261215-131621"></script>
+<script src="shared/chars.js?v=20261215-131621"></script>
+<script src="shared/voice.js?v=20261215-131621"></script>
+<script src="shared/music.js?v=20261215-131621"></script>
 <script>/* 꾸민 모습만 읽기 전용으로(앱 기록 lulu-progress 에는 쓰지 않음) */
 let state={};try{const s=JSON.parse(localStorage.getItem('lulu-progress')||'{}');if(s&&typeof s==='object')state={me:s.me,luluLook:s.luluLook,game:s.game&&{equip:s.game.equip}}}catch(e){}</script>
-<script src="camp/net.js?v=20261215-122522"></script>
-<script src="camp/words.js?v=20261215-122522"></script>
-<script src="camp/game.js?v=20261215-122522"></script>
+<script src="camp/net.js?v=20261215-131621"></script>
+<script src="camp/play.js?v=20261215-131621"></script>
+<script src="camp/words.js?v=20261215-131621"></script>
+<script src="camp/game.js?v=20261215-131621"></script>
 <script>document.title='루루 캠프: 10밤 버티기'</script>
 </body>
 </html>
