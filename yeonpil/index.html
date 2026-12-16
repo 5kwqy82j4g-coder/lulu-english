@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>연필 삼총사</title>
+<meta name="claude:search" content="아이가 연필을 바르게 잡도록 돕는 연필 잡기 교정 앱입니다. 엄지, 검지, 중지 손가락 친구 '연필 삼총사'와 고양이 귀 연필 마스코트 연필냥이 나오고, 하루 5분 손가락 준비운동, 콕 집고 휙 뒤집는 연필 잡기 마법, 쉬는 손가락이 휴지 보석을 쥐는 연습, 종이 위 무늬 그리기, 스스로 자세 체크, 앞 카메라로 손을 비춰 그림과 비교하는 거울 화면, 스티커판, 숙제할 때 몇 분마다 알려 주는 숙제 친구, 부모 메뉴의 잡는 모양별 맞춤 팁과 인쇄용 연습지가 있습니다.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffd23f">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff7df;--card:#fffdf6;--line:#f0e1b8;--ink:#3d3326;--soft:#86735a;--yellow:#ffd23f;--pink:#ff7f9f;--mint:#5cc8a8;--blue:#6f9ad6;--purple:#8a62c9;--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg) radial-gradient(circle at 12px 12px,#f6e8bf 2px,transparent 2.5px) 0 0/34px 34px;color:var(--ink);font:17px/1.5 "Gowun Dodum","Jua",system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+h1,h2,h3,button,.jua{font-family:"Jua","Gowun Dodum",system-ui,sans-serif;font-weight:400}
+h2{font-size:28px;line-height:1.2;margin:0 0 12px}
+h3{font-size:21px;margin:0 0 8px}
+p{margin:0 0 10px}
+button{font-size:19px;color:inherit;border:0;cursor:pointer;touch-action:manipulation;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+input,select{font:inherit;font-size:18px;color:var(--ink);background:#fff;border:3px solid var(--line);border-radius:16px;padding:12px 14px;width:100%;user-select:text;-webkit-user-select:text}
+#app{max-width:1100px;margin:0 auto;min-height:100%;padding:0 14px calc(98px + var(--safe-b))}
+header.top{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 0 10px}
+header.top .grow{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:3px solid var(--line);border-radius:999px;padding:6px 14px;font-family:Jua,sans-serif;font-size:19px;white-space:nowrap}
+.iconbtn{width:52px;height:52px;border-radius:50%;background:var(--card);border:3px solid var(--line);display:grid;place-items:center;flex:none}
+.iconbtn svg{width:26px;height:26px}
+.view[hidden]{display:none}
+.card{background:var(--card);border:3px solid var(--line);border-radius:26px;padding:16px 18px}
+.muted{color:var(--soft);font-size:15px}
+.center{text-align:center}
+.stack{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.mid{justify-content:center}
+.btn{border-radius:20px;padding:14px 20px;min-height:58px;background:#fff;border:3px solid var(--line);box-shadow:0 5px 0 var(--line);font-size:20px;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:0 5px 0 #e05f80}
+.btn.mint{background:var(--mint);border-color:var(--mint);color:#fff;box-shadow:0 5px 0 #3fa688}
+.btn.purple{background:var(--purple);border-color:var(--purple);color:#fff;box-shadow:0 5px 0 #6a45a6}
+.btn.small{min-height:46px;padding:8px 14px;font-size:17px;border-radius:16px}
+.btn[disabled]{opacity:.4;box-shadow:none}
+.btn[aria-pressed=true]{background:#e8fff6;border-color:var(--mint);box-shadow:0 5px 0 #a9e6d3}
+svg.art{width:100%;height:auto;display:block}
+/* home */
+.home{display:grid;gap:16px}
+@media(min-width:860px){.home{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.hero{position:relative;background:linear-gradient(#e7f7ff,#f5fbff 70%,#ecdcb8 70%);border:4px solid #d6ecf7;border-radius:32px;padding:18px 16px 12px;display:flex;align-items:flex-end;gap:12px;min-height:300px;overflow:hidden}
+svg.mascot{width:100%;height:auto;display:block}
+.hero #homeMascot{width:min(40%,200px);flex:none;cursor:pointer}
+.hero svg.mascot{transform-origin:50% 95%;animation:bob 2.6s ease-in-out infinite}
+.stage .pic svg.mascot{max-width:230px;margin:0 auto}
+.bubble{position:relative;background:#fff;border-radius:24px;padding:14px 18px;font-family:Jua,sans-serif;font-size:clamp(19px,2.6vw,24px);line-height:1.35;box-shadow:0 6px 0 #d9ebf5;margin-bottom:auto;margin-top:6px;flex:1}
+.bubble::after{content:"";position:absolute;left:-14px;bottom:26px;border:10px solid transparent;border-right-color:#fff;border-left:0;border-width:10px 14px 10px 0}
+.go{width:100%;min-height:92px;border-radius:30px;background:var(--pink);color:#fff;font-size:clamp(25px,3.6vw,32px);box-shadow:0 8px 0 #e05f80;display:flex;align-items:center;justify-content:center;gap:12px}
+.go:active{transform:translateY(5px);box-shadow:0 3px 0 #e05f80}
+.go small{display:block;font-size:16px;opacity:.9;font-family:"Gowun Dodum",sans-serif}
+.go.done{background:var(--mint);box-shadow:0 8px 0 #3fa688}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats b{display:block;font-family:Jua,sans-serif;font-size:32px;font-weight:400;line-height:1.1}
+.stats span{font-size:14px;color:var(--soft)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.act{min-height:104px;border-radius:24px;background:#fff;border:3px solid var(--line);box-shadow:0 6px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:19px;padding:8px}
+.act .ico{font-size:36px;line-height:1}
+.week{display:flex;gap:6px;justify-content:space-between}
+.week div{flex:1;text-align:center;font-size:14px;color:var(--soft)}
+.week i{display:grid;place-items:center;margin:2px auto 0;width:38px;height:38px;border-radius:50%;background:#f6ecd2;font-style:normal;font-size:20px}
+.week .on i{background:#ffe9a6}
+.week .today i{outline:3px solid var(--pink);outline-offset:1px}
+/* tabs */
+nav.tabs[hidden]{display:none}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:6px;padding:8px 10px calc(8px + var(--safe-b));background:rgba(255,253,246,.97);border-top:3px solid var(--line)}
+nav.tabs button{flex:1;max-width:180px;min-height:64px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:16px;color:var(--soft)}
+nav.tabs button .ico{font-size:26px;line-height:1.1}
+nav.tabs button[aria-current=page]{background:#fff0c2;color:var(--ink)}
+/* practice */
+.pbar{display:flex;gap:6px;margin:4px 0 14px}
+.pbar i{flex:1;height:12px;border-radius:999px;background:#f1e5c4}
+.pbar i.on{background:var(--yellow)}
+.pbar i.now{background:var(--pink)}
+.stage{display:grid;gap:16px;align-items:center}
+@media(min-width:820px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.stage .pic{background:#fff;border:3px solid var(--line);border-radius:28px;padding:12px}
+.stage h2{font-size:clamp(28px,4vw,38px);margin-bottom:6px}
+.big{font-family:Jua,sans-serif;font-size:clamp(21px,2.8vw,26px);line-height:1.4}
+.speak{display:inline-flex;align-items:center;gap:6px;color:var(--soft);font-size:16px;padding:6px 10px;border-radius:12px;background:#fff6dc}
+.ring{position:relative;width:150px;height:150px;margin:6px auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:Jua,sans-serif;font-size:44px;font-weight:400}
+.nav2{display:flex;gap:12px;justify-content:space-between;margin-top:18px}
+.nav2 .btn{flex:1;max-width:260px}
+.pat{width:100%;height:auto;display:block;background:repeating-linear-gradient(#fff 0 32px,#e8f3ff 32px 34px);border-radius:18px;border:3px solid var(--line);padding:10px}
+.q{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--line);border-radius:22px;padding:10px 12px}
+.q p{flex:1;margin:0;font-family:Jua,sans-serif;font-size:21px;line-height:1.3}
+.q .yn{display:flex;gap:8px}
+.q .yn button{min-width:78px;min-height:54px;border-radius:16px;border:3px solid var(--line);background:#fff;font-size:18px}
+.q .yn button[aria-pressed=true].y{background:#e8fff6;border-color:var(--mint)}
+.q .yn button[aria-pressed=true].n{background:#fff0f4;border-color:var(--pink)}
+.hold{position:relative;overflow:hidden}
+.hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(92,200,168,.3);pointer-events:none}
+.hold.going i{width:100%;transition:width 2s linear}
+/* stickers */
+.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cell{aspect-ratio:1;border-radius:18px;background:#fff;border:3px dashed #ead9ab;display:grid;place-items:center;position:relative;font-size:clamp(26px,5vw,44px);line-height:1}
+.cell.got{border-style:solid;border-color:#ffd98a;background:#fffaf0;animation:pop .4s ease-out}
+.cell .n{position:absolute;left:6px;top:3px;font-size:12px;color:#c4ad7e;font-family:Jua,sans-serif}
+.cell .h{position:absolute;right:2px;bottom:0;font-size:clamp(14px,2vw,18px)}
+.cert{text-align:center;background:#fff;border:6px double #e7c46a;border-radius:24px;padding:20px}
+.cert h2{font-size:34px}
+/* guide */
+.tipgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.tip{background:#fff;border:3px solid var(--line);border-radius:22px;padding:12px 14px}
+.tip b{font-family:Jua,sans-serif;font-weight:400;font-size:20px;display:block;margin-bottom:2px}
+/* homework */
+.hwtime{font-family:Jua,sans-serif;font-size:clamp(60px,12vw,110px);line-height:1;text-align:center}
+.alarm{position:fixed;inset:0;z-index:60;background:rgba(255,247,223,.97);display:grid;place-items:center;padding:20px}
+.alarm[hidden]{display:none}
+.alarm .box{max-width:520px;width:100%;text-align:center}
+.alarm svg.mascot{animation:wiggle .6s ease-in-out 3}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(61,51,38,.45);display:grid;place-items:end center;padding:10px}
+@media(min-width:700px){.modal{place-items:center}}
+.modal[hidden]{display:none}
+.sheet{background:var(--card);border-radius:28px;width:100%;max-width:720px;max-height:92vh;overflow:auto;padding:20px 20px calc(20px + var(--safe-b));position:relative}
+.sheet .x{position:absolute;right:12px;top:12px}
+hr{border:0;border-top:3px dashed var(--line);margin:18px 0}
+.grips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grip{background:#fff;border:3px solid var(--line);border-radius:20px;padding:8px;text-align:center;font-size:16px;line-height:1.3}
+.grip svg{width:100%;height:auto;display:block}
+.grip[aria-pressed=true]{border-color:var(--mint);background:#e8fff6;box-shadow:0 0 0 3px #a9e6d3}
+.ptext{font-size:16px;line-height:1.6}
+.ptext li{margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%);z-index:70;background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-family:Jua,sans-serif;font-size:19px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.confetti i{position:absolute;top:-30px;width:14px;height:18px;border-radius:4px;animation:fall 1.8s ease-in forwards}
+/* mirror */
+.mwrap{display:grid;gap:14px}
+@media(min-width:820px){.mwrap{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+.mirror{position:relative;background:#3d3326;border-radius:28px;overflow:hidden;aspect-ratio:4/3;border:4px solid var(--line)}
+.mirror video{width:100%;height:100%;object-fit:cover;display:block}
+.mirror.flip video{transform:scaleX(-1)}
+.mguide{position:absolute;left:18%;right:18%;top:12%;bottom:12%;border:4px dashed rgba(255,255,255,.85);border-radius:42%;pointer-events:none}
+.mtag{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:999px;padding:4px 14px;font-family:Jua,sans-serif;font-size:17px;white-space:nowrap}
+.mmsg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#fff;font-family:Jua,sans-serif;font-size:20px;line-height:1.4}
+.mchk{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:20px;padding:10px 12px;font-size:19px;min-height:58px}
+.mchk span.b{flex:none;width:34px;height:34px;border-radius:10px;border:3px solid var(--line);display:grid;place-items:center;font-size:20px}
+.mchk[aria-pressed=true]{border-color:var(--mint);background:#e8fff6}
+.mchk[aria-pressed=true] span.b{background:var(--mint);border-color:var(--mint);color:#fff}
+#print{display:none}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
+@keyframes wiggle{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff}
+ #app,nav.tabs,.modal,.toast,.alarm{display:none!important}
+ #print{display:block}
+ #print h1{font-family:Jua,sans-serif;font-weight:400;font-size:24px;margin:0 0 4mm}
+ #print .r{border-bottom:1px solid #ccc;padding:2mm 0;break-inside:avoid}
+ #print .r small{font-family:Jua,sans-serif;font-size:14px;color:#555}
+ #print svg{width:100%;height:auto;display:block}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <header class="top">
+  <span class="chip" id="chipName">연필 삼총사</span>
+  <span class="grow"></span>
+  <span class="chip" title="모은 스티커"><span aria-hidden="true">⭐</span><span id="chipStk">0</span></span>
+  <button class="iconbtn" data-act="parent" aria-label="부모 메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="#86735a" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.6 4.6l1.9 1.9M17.5 17.5l1.9 1.9M2.5 12h2.6M18.9 12h2.6M4.6 19.4l1.9-1.9M17.5 6.5l1.9-1.9"/></svg></button>
+ </header>
+ <section class="view" id="v-home"></section>
+ <section class="view" id="v-practice" hidden></section>
+ <section class="view" id="v-guide" hidden></section>
+ <section class="view" id="v-homework" hidden></section>
+ <section class="view" id="v-stickers" hidden></section>
+ <section class="view" id="v-mirror" hidden></section>
+</div>
+<nav class="tabs" id="tabs">
+ <button data-tab="home" aria-current="page"><span class="ico" aria-hidden="true">🏠</span>홈</button>
+ <button data-tab="guide"><span class="ico" aria-hidden="true">✏️</span>잡는 법</button>
+ <button data-tab="homework"><span class="ico" aria-hidden="true">⏰</span>숙제 친구</button>
+ <button data-tab="stickers"><span class="ico" aria-hidden="true">⭐</span>스티커</button>
+</nav>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="iconbtn x" data-act="close" aria-label="닫기"><svg viewBox="0 0 24 24" stroke="#86735a" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="modalBody"></div></div></div>
+<div class="alarm" id="alarm" hidden><div class="box" id="alarmBody"></div></div>
+<div class="toast" id="toast"></div>
+<div id="print"></div>
+<script>
+/* ---------- 그림 (모두 SVG) ---------- */
+const SKIN='#ffdcc6',SKINL='#e9a98a';
+function pencil(x,y,ang,len,w){ // (x,y)=지우개 끝, ang=도(0=오른쪽), 끝이 뾰족
+  const h=w/2,L=len;
+  return `<g transform="translate(${x} ${y}) rotate(${ang})">
+  <rect x="0" y="${-h}" width="16" height="${w}" rx="${Math.min(6,h)}" fill="#ff9fb6"/>
+  <rect x="14" y="${-h}" width="10" height="${w}" fill="#c9ced8"/><rect x="16" y="${-h}" width="2" height="${w}" fill="#aeb4c0"/><rect x="20" y="${-h}" width="2" height="${w}" fill="#aeb4c0"/>
+  <rect x="24" y="${-h}" width="${L-58}" height="${w}" fill="#ffd23f"/>
+  <rect x="24" y="${-h}" width="${L-58}" height="${w/3}" fill="#ffe27a"/>
+  <rect x="24" y="${h-w/3}" width="${L-58}" height="${w/3}" fill="#f2b92a"/>
+  <path d="M${L-34} ${-h}L${L-6} -2.5L${L-6} 2.5L${L-34} ${h}Z" fill="#f4cf9e"/>
+  <path d="M${L-14} -4L${L} 0L${L-14} 4Z" fill="#4a4a55"/>
+  </g>`;
+}
+function face(cx,cy,r,o={}){ // 손가락 친구 얼굴
+  const e=r*.32,sleep=o.sleep;
+  return `<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="${o.fill||SKIN}" stroke="${SKINL}" stroke-width="3"/>
+  ${o.nail?`<ellipse cx="${cx+o.nail[0]}" cy="${cy+o.nail[1]}" rx="${r*.38}" ry="${r*.28}" fill="#fff1ea" stroke="#f2c3ad" stroke-width="2"/>`:''}
+  ${sleep?`<path d="M${cx-e-5} ${cy-2}q5 4 10 0M${cx+e-5} ${cy-2}q5 4 10 0" stroke="#4a2a1e" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+  :`<circle cx="${cx-e}" cy="${cy-r*.08}" r="${r*.1}" fill="#3b2418"/><circle cx="${cx+e}" cy="${cy-r*.08}" r="${r*.1}" fill="#3b2418"/>`}
+  <circle cx="${cx-e-r*.18}" cy="${cy+r*.22}" r="${r*.13}" fill="#ffa8b8" opacity=".8"/><circle cx="${cx+e+r*.18}" cy="${cy+r*.22}" r="${r*.13}" fill="#ffa8b8" opacity=".8"/>
+  <path d="M${cx-r*.16} ${cy+r*.2}q${r*.16} ${r*.18} ${r*.32} 0" stroke="#4a2a1e" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  </g>`;
+}
+function label(x,y,t,c){return `<g><rect x="${x-t.length*11-10}" y="${y-17}" width="${t.length*22+20}" height="34" rx="17" fill="${c||'#fff'}" stroke="#e7d7b6" stroke-width="2.5"/><text x="${x}" y="${y+7}" text-anchor="middle" font-family="Jua,sans-serif" font-size="20" fill="#3d3326">${t}</text></g>`}
+function wrap(vb,inner,cls){return `<svg class="${cls||'art'}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img">${inner}</svg>`}
+
+const ART={
+ mascot(){ // 연필냥: 고양이 귀가 달린 연필
+  return wrap('0 0 200 260',`
+  <ellipse cx="100" cy="248" rx="54" ry="8" fill="#000" opacity=".08"/>
+  <path d="M58 40L50 6L86 28Z" fill="#ff9fb6" stroke="#e57c97" stroke-width="4" stroke-linejoin="round"/><path d="M60 32L57 17L74 27Z" fill="#ffd3de"/>
+  <path d="M142 40L150 6L114 28Z" fill="#ff9fb6" stroke="#e57c97" stroke-width="4" stroke-linejoin="round"/><path d="M140 32L143 17L126 27Z" fill="#ffd3de"/>
+  <rect x="48" y="22" width="104" height="44" rx="20" fill="#ff9fb6" stroke="#e57c97" stroke-width="4"/>
+  <rect x="48" y="60" width="104" height="22" fill="#c9ced8" stroke="#9aa1ae" stroke-width="4"/>
+  <path d="M48 82H152V176H48Z" fill="#ffd23f" stroke="#e0a91e" stroke-width="4"/>
+  <path d="M83 84V174M117 84V174" stroke="#f2b92a" stroke-width="4"/>
+  <path d="M48 176L100 242L152 176Z" fill="#f4cf9e" stroke="#d6a66b" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M86 224L100 242L114 224Z" fill="#4a4a55"/>
+  <circle cx="80" cy="118" r="7" fill="#3b2418"/><circle cx="120" cy="118" r="7" fill="#3b2418"/><circle cx="82.5" cy="115.5" r="2.4" fill="#fff"/><circle cx="122.5" cy="115.5" r="2.4" fill="#fff"/>
+  <path d="M90 132q5 6 10 0q5 6 10 0" stroke="#3b2418" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <circle cx="66" cy="134" r="8" fill="#ff8fa8" opacity=".55"/><circle cx="134" cy="134" r="8" fill="#ff8fa8" opacity=".55"/>
+  <path d="M40 124l22 3M40 136l22-2M160 124l-22 3M160 136l-22-2" stroke="#b07d33" stroke-width="3" stroke-linecap="round"/>
+  <path d="M48 150q-20 6-18 24" stroke="#e0a91e" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M152 150q20 -10 22 -30" stroke="#e0a91e" stroke-width="9" fill="none" stroke-linecap="round"/>`,'mascot');
+ },
+ trio(){ // 연필 삼총사: 세 친구가 연필을 잡고, 쉬는 친구들이 보석을 쥐어요
+  return wrap('0 0 420 340',`
+  <rect x="10" y="286" width="400" height="30" rx="12" fill="#e9dcc0"/>
+  ${pencil(300,18,112,300,30)}
+  <path d="M276 190 C330 170 372 200 368 250 C364 292 316 306 270 296 Z" fill="${SKIN}" stroke="${SKINL}" stroke-width="3"/>
+  ${face(306,258,24,{sleep:1})}${face(342,226,20,{sleep:1})}
+  <circle cx="326" cy="288" r="12" fill="#ff7fb0" stroke="#e0578e" stroke-width="3"/><path d="M320 284l4 -4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  ${face(236,256,28,{nail:[6,10]})}${face(190,212,30,{nail:[-12,-4]})}${face(262,196,30,{nail:[10,-10]})}
+  ${label(118,212,'엄지')}${label(292,146,'검지')}${label(236,318,'중지')}${label(352,320,'쉬는 친구',"#ffeaf2")}`);
+ },
+ triangle(){ // 위에서 본 모습: 세 친구가 삼각형으로
+  return wrap('0 0 260 230',`
+  <polygon points="130,92 152,105 152,131 130,144 108,131 108,105" fill="#ffd23f" stroke="#e0a91e" stroke-width="4"/>
+  <circle cx="130" cy="118" r="9" fill="#4a4a55"/>
+  <path d="M84 78L176 78L130 158Z" fill="none" stroke="#ff7f9f" stroke-width="3" stroke-dasharray="8 8"/>
+  ${face(72,74,30)}${face(188,74,30)}${face(130,184,30)}
+  ${label(72,28,'엄지')}${label(188,28,'검지')}${label(130,222,'중지')}`);
+ },
+ table(){ // 1단계: 뾰족한 끝이 나를 보게
+  return wrap('0 0 300 240',`
+  <rect x="20" y="20" width="260" height="190" rx="20" fill="#f3e6c9" stroke="#e0caa0" stroke-width="4"/>
+  ${pencil(150,40,90,170,26)}
+  <path d="M150 226v-4" stroke="#ff7f9f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M110 222q40 18 80 0" stroke="#7a6a52" stroke-width="5" fill="none" stroke-linecap="round"/>
+  ${label(150,232,'나')}`);
+ },
+ pinch(){ // 2단계: 칠한 부분 끝을 콕 집기
+  return wrap('0 0 300 240',`
+  <rect x="20" y="20" width="260" height="190" rx="20" fill="#f3e6c9" stroke="#e0caa0" stroke-width="4"/>
+  ${pencil(150,30,90,170,26)}
+  ${face(112,148,26,{nail:[12,0]})}${face(188,148,26,{nail:[-12,0]})}
+  ${label(76,100,'엄지')}${label(224,100,'검지')}
+  <path d="M66 140l10 8l-10 8M234 140l-10 8l10 8" stroke="#ff7f9f" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
+ },
+ flip(){ // 3단계: 휙 뒤집기
+  return wrap('0 0 300 240',`
+  ${pencil(250,40,128,210,26)}
+  ${face(134,140,26,{nail:[10,6]})}${face(182,176,26,{nail:[-10,-6]})}
+  <path d="M268 176C296 112 270 52 214 34" stroke="#5cc8a8" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M226 18L208 34L228 48" stroke="#5cc8a8" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="62" y="70" text-anchor="middle" font-family="Jua,sans-serif" font-size="42" fill="#5cc8a8">휙!</text>`);
+ },
+ support(){ // 4단계: 중지가 아래에서 받쳐요
+  return wrap('0 0 320 240',`
+  <rect x="10" y="206" width="300" height="22" rx="10" fill="#e9dcc0"/>
+  ${pencil(236,22,118,214,26)}
+  ${face(182,186,24,{nail:[4,8]})}${face(140,138,26,{nail:[-10,-4]})}${face(201,151,26,{nail:[8,-8]})}
+  <path d="M244 192q-18 -12 -34 -4" stroke="#ff7f9f" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M216 180l-8 8l10 4" stroke="#ff7f9f" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  ${label(266,216,'받침!','#e8fff6')}`);
+ },
+ gem(){ // 휴지 보석
+  return wrap('0 0 300 220',`
+  <path d="M90 60C170 30 250 80 240 140C232 190 160 206 100 186C60 172 50 92 90 60Z" fill="${SKIN}" stroke="${SKINL}" stroke-width="3"/>
+  ${face(136,150,30,{sleep:1})}${face(196,136,26,{sleep:1})}
+  <circle cx="168" cy="102" r="22" fill="#ff7fb0" stroke="#e0578e" stroke-width="4"/><path d="M158 94l7 -7" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <text x="246" y="70" font-family="Jua,sans-serif" font-size="24" fill="#9a7bd0">z z</text>
+  ${label(150,24,'보석 꼭!','#ffeaf2')}`);
+ },
+ hands: { // 손가락 준비운동
+  kiss(){return wrap('0 0 300 200',`${face(70,120,34)}${[0,1,2,3].map(i=>face(150+i*36,70+i*16,20)).join('')}
+   <path d="M108 104q30 -40 64 -42" stroke="#ff7f9f" stroke-width="5" fill="none" stroke-dasharray="6 8" stroke-linecap="round"/>
+   <path d="M120 60c-6-10 6-16 10-6c4-10 16-4 10 6l-10 10z" fill="#ff7f9f"/>${label(70,178,'엄지')}`)},
+  spider(){return wrap('0 0 300 200',`${[0,1,2,3,4].map(i=>`<path d="M${60+i*45} 40v52" stroke="${SKINL}" stroke-width="22" stroke-linecap="round"/><path d="M${60+i*45} 40v52" stroke="${SKIN}" stroke-width="16" stroke-linecap="round"/><path d="M${60+i*45} 160v-52" stroke="${SKINL}" stroke-width="22" stroke-linecap="round"/><path d="M${60+i*45} 160v-52" stroke="${SKIN}" stroke-width="16" stroke-linecap="round"/>`).join('')}
+   <path d="M30 100h240" stroke="#ff7f9f" stroke-width="3" stroke-dasharray="6 6"/><text x="150" y="196" text-anchor="middle" font-family="Jua,sans-serif" font-size="22" fill="#5cc8a8">꾹 · 쭉 · 꾹 · 쭉</text>`)},
+  walk(){return wrap('0 0 300 200',`${pencil(40,100,0,230,24)}${face(110,64,22,{nail:[0,12]})}${face(110,136,22,{nail:[0,-12]})}
+   <path d="M150 50h80M222 42l10 8l-10 8" stroke="#5cc8a8" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+   <text x="190" y="176" text-anchor="middle" font-family="Jua,sans-serif" font-size="22" fill="#5cc8a8">살금살금 위로</text>`)},
+ },
+ grip:{ // 부모용: 위에서 본 잡는 모양
+  base(inner){return wrap('0 0 200 170',`<polygon points="100,70 118,80 118,100 100,110 82,100 82,80" fill="#ffd23f" stroke="#e0a91e" stroke-width="4"/><circle cx="100" cy="90" r="7" fill="#4a4a55"/>${inner}`,'gripart')},
+  pad(x,y,t,c){return `<circle cx="${x}" cy="${y}" r="19" fill="${c||SKIN}" stroke="${SKINL}" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="Jua,sans-serif" font-size="17" fill="#3d3326">${t}</text>`},
+ },
+};
+ART.gripType={
+ ok(){const p=ART.grip.pad;return ART.grip.base(p(60,62,'엄')+p(140,62,'검')+p(100,140,'중'))},
+ quad(){const p=ART.grip.pad;return ART.grip.base(p(56,74,'엄')+p(126,50,'검')+p(144,112,'중')+p(84,140,'약'))},
+ wrap(){const p=ART.grip.pad;return ART.grip.base(p(140,62,'검')+p(100,140,'중')+p(150,30,'엄','#ffc7b0')+`<path d="M60 70q20 -50 78 -48" stroke="#ff7f9f" stroke-width="4" fill="none" stroke-dasharray="5 6"/>`)},
+ fist(){const p=ART.grip.pad;return wrap('0 0 200 170',`<circle cx="100" cy="88" r="70" fill="${SKIN}" stroke="${SKINL}" stroke-width="3"/>${[0,1,2,3].map(i=>`<path d="M${52+i*32} 40q0 -18 16 -18q16 0 16 18" fill="none" stroke="${SKINL}" stroke-width="3"/>`).join('')}<polygon points="100,70 118,80 118,100 100,110 82,100 82,80" fill="#ffd23f" stroke="#e0a91e" stroke-width="4"/><circle cx="100" cy="90" r="7" fill="#4a4a55"/>${p(42,128,'엄')}`,'gripart')},
+ press(){const p=ART.grip.pad;return ART.grip.base(p(60,62,'엄')+p(140,62,'검','#ffe7e7')+p(100,140,'중')+`<path d="M164 30l10 -12M174 52l16 -4M150 22l2 -16" stroke="#ff5f7f" stroke-width="4" stroke-linecap="round"/><text x="172" y="96" font-family="Jua,sans-serif" font-size="20" fill="#ff5f7f">꾹!</text>`)},
+ close(){return wrap('0 0 200 170',`${pencil(14,52,22,176,22)}<path d="M140 82L126 118" stroke="#5cc8a8" stroke-width="5" stroke-linecap="round"/><circle cx="166" cy="104" r="13" fill="${SKIN}" stroke="${SKINL}" stroke-width="3"/><circle cx="178" cy="132" r="13" fill="${SKIN}" stroke="${SKINL}" stroke-width="3"/><text x="20" y="150" font-family="Jua,sans-serif" font-size="17" fill="#2e9d7f">초록 선 위가 좋아요</text>`,'gripart')},
+ unknown(){return wrap('0 0 200 170',`<circle cx="100" cy="84" r="56" fill="#fff" stroke="#e7d7b6" stroke-width="4"/><text x="100" y="106" text-anchor="middle" font-family="Jua,sans-serif" font-size="64" fill="#c9b48a">?</text>`,'gripart')},
+};
+/* 종이 미션 무늬 */
+const PATTERNS=[
+ {k:'loop',name:'구름 길',tip:'동글동글 고리를 이어서 오른쪽으로 가요.',d:()=>{let s='M20 70';for(let i=0;i<7;i++){const x=20+i*38;s+=` C${x+40} 70 ${x+44} 20 ${x+26} 20 C${x+8} 20 ${x+10} 70 ${x+38} 70`}return s}},
+ {k:'zig',name:'번개 길',tip:'뾰족뾰족 산을 넘어가요. 모서리에서 잠깐 멈춰요.',d:()=>{let s='M20 80';for(let i=0;i<7;i++)s+=` L${40+i*40} 20 L${60+i*40} 80`;return s}},
+ {k:'wave',name:'파도 길',tip:'출렁출렁 파도를 부드럽게 그려요.',d:()=>{let s='M20 50';for(let i=0;i<7;i++)s+=` q20 -40 40 0`;return s}},
+ {k:'dots',name:'사탕 동그라미',tip:'작은 동그라미를 줄 맞춰 열 개 그려요.',d:()=>{let s='';for(let i=0;i<8;i++)s+=`M${30+i*36} 50 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 `;return s}},
+ {k:'snail',name:'달팽이 집',tip:'가운데에서 시작해 빙글빙글 넓어져요.',d:()=>{let s='M160 50',r=4,a=0;for(let i=0;i<70;i++){a+=0.32;r+=0.62;s+=` L${(160+Math.cos(a)*r*1.6).toFixed(1)} ${(50+Math.sin(a)*r).toFixed(1)}`}return s}},
+ {k:'castle',name:'성벽 길',tip:'네모네모 성벽을 반듯하게 그려요.',d:()=>{let s='M20 80';for(let i=0;i<7;i++)s+=` V30 H${40+i*40} V80 H${60+i*40}`;return s}},
+];
+function patternSVG(p,cls){return `<svg class="${cls||'pat'}" viewBox="0 0 320 100" xmlns="http://www.w3.org/2000/svg"><path d="${p.d()}" fill="none" stroke="#7a6a52" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+if(typeof module!=='undefined')module.exports={ART,PATTERNS,patternSVG};
+'use strict';
+/* ---------- 기본 ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const dstr=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>dstr(new Date());
+const KEY='yeonpil-v1';
+const DEF={childName:'',grip:'unknown',tuck:true,mirror:true,paperMin:2,hwEvery:3,voice:true,days:{},stickers:0,stars:0,lastVisit:''};
+let storageOK=true;
+let S=(()=>{try{const j=JSON.parse(localStorage.getItem(KEY)||'null');return Object.assign(JSON.parse(JSON.stringify(DEF)),j||{})}catch(e){storageOK=false;return JSON.parse(JSON.stringify(DEF))}})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOK=false}}
+const kid=()=>S.childName||'친구';
+const day=(d=today())=>S.days[d]||(S.days[d]={});
+function streak(){let n=0;const d=new Date();if(!(S.days[dstr(d)]||{}).done)d.setDate(d.getDate()-1);while((S.days[dstr(d)]||{}).done){n++;d.setDate(d.getDate()-1)}return n}
+function hasBatchim(w){const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0}
+const ya=w=>w+(hasBatchim(w)?'아':'야');
+
+/* ---------- 소리 ---------- */
+let AC=null;
+function initAudio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
+function tone(f,t0,dur,type='sine',vol=.18){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime+t0);g.gain.linearRampToValueAtTime(vol,AC.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+dur);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+dur+.05)}
+const sfx={pop(){tone(660,0,.12,'triangle')},ding(){tone(880,0,.5);tone(1320,.08,.5,'sine',.1)},chime(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.45,'triangle'))},tick(){tone(1200,0,.05,'square',.05)},bell(){[988,784,988,784].forEach((f,i)=>tone(f,i*.22,.35,'sine',.22))}};
+let koVoice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();koVoice=v.find(x=>/ko[-_]KR/i.test(x.lang))||v.find(x=>/^ko/i.test(x.lang))||null}catch(e){}}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(t,force){if(!('speechSynthesis' in window)||(!S.voice&&!force))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[⭐💎✏️]/g,''));u.lang='ko-KR';if(koVoice)u.voice=koVoice;u.rate=.95;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+function hush(){try{speechSynthesis.cancel()}catch(e){}}
+
+/* ---------- 잡는 모양별 맞춤 ---------- */
+const GRIPS={
+ unknown:{name:'잘 모르겠어요',desc:'아직 어떤 모양인지 모를 때. 기본 연습으로 시작해요.',kidTip:'엄지랑 검지로 동그라미, 가운데 손가락은 받침!',
+  tips:['한 주 동안 숙제할 때 손을 옆에서 사진으로 찍어 두면, 어떤 모양인지 고르기 쉬워요.','아래 모양 중 가장 비슷한 것을 고르면 연습과 팁이 맞춰져요.']},
+ wrap:{name:'엄지가 검지를 감싸요',desc:'엄지가 연필 옆이 아니라 검지 위로 넘어가 덮는 모양.',kidTip:'엄지는 검지를 덮지 말고 연필 옆에 콕! 동그라미 구멍이 보이게!',
+  q:'엄지가 검지를 덮지 않고 연필 옆에 있었어?',
+  tips:['엄지와 검지 사이에 동그란 구멍(O)이 보이는지가 핵심이에요. "구멍 보여 줘" 같은 짧은 신호를 정해 두세요.','세모 연필이나 엄지 자리가 파인 연필 그립이 엄지 자리를 잡아 줘요.','엄지 끝과 검지 끝으로 작은 구슬·콩 집기 놀이가 도움이 돼요.']},
+ fist:{name:'주먹 쥐듯 잡아요',desc:'손가락 네 개가 연필을 감싸 쥐고 팔 전체로 쓰는 모양.',kidTip:'쉬는 친구들은 보석을 꼭! 연필은 세 친구만 잡아요.',
+  q:'넷째, 새끼손가락이 보석을 쥐고 쉬었어?',
+  tips:['짧은 연필(몽당연필, 반으로 부러뜨린 크레용)은 손가락 끝으로만 잡을 수밖에 없어서 효과가 커요.','휴지 보석 쥐기를 꼭 켜 두세요.','벽에 종이를 붙이거나 이젤처럼 세운 면에 그리면 손목이 자연스럽게 펴져요.']},
+ quad:{name:'손가락 네 개로 잡아요',desc:'엄지·검지·중지·약지가 함께 연필에 닿는 모양.',kidTip:'네 친구가 잡아도 괜찮아. 손이 아프지 않게 살살!',
+  q:'손이 아프지 않게 살살 잡았어?',
+  tips:['연구에서는 네 손가락 잡기도 세 손가락 잡기와 글씨 속도·알아보기 차이가 없었어요. 손이 아프지 않고 글씨가 괜찮다면 억지로 바꾸지 않아도 돼요.','힘 빼기와 바른 자세 위주로 연습하세요.']},
+ press:{name:'너무 세게 꾹 눌러요',desc:'검지 마디가 꺾이거나 손가락 끝이 하얘질 만큼 힘을 주는 모양.',kidTip:'깃털처럼 살살! 손가락이 하얘지면 힘을 빼요.',
+  q:'손가락 끝이 하얘지지 않게 살살 썼어?',
+  tips:['종이 밑에 휴지나 스펀지를 깔고 "구멍 안 나게 쓰기" 놀이를 해 보세요.','연필을 세게 쥐면 금방 지쳐요. 쓰다가 손을 털고 다시 잡는 쉬는 시간을 넣어 주세요.','진한 연필(2B 이상)은 살살 써도 잘 보여서 힘을 덜 줘요.']},
+ close:{name:'연필 끝에 너무 가까이 잡아요',desc:'뾰족한 나무 부분이나 심 바로 위를 잡아서 글씨가 손에 가려지는 모양.',kidTip:'뾰족한 나무 위, 초록 선을 잡아요!',
+  q:'연필 끝이 아니라 초록 선 위를 잡았어?',
+  tips:['연필 끝에서 2~3cm 위에 색 스티커나 고무줄로 "잡는 선"을 표시해 주세요. 앱에서는 초록 선이라고 불러요.','손가락이 미끄러져 내려가면 연필 그립을 그 선에 끼워 두는 것도 방법이에요.']},
+};
+function gripQ(){
+  const base=['엄지랑 검지가 동그라미(O)를 만들었어?','가운데 손가락이 아래에서 받쳐 줬어?','연필 끝에서 손가락 한 마디쯤 위를 잡았어?','손이 아프지 않게 살살 잡았어?'];
+  const g=GRIPS[S.grip]||GRIPS.unknown;if(!g.q)return base;
+  const idx={wrap:0,fist:2,press:3,close:2,quad:3}[S.grip];const q=base.slice();q[idx]=g.q;return q;
+}
+
+/* ---------- 화면 공통 ---------- */
+let tab='home';
+function showTab(t){
+  camStop();
+  if(practice&&t!=='practice'){stopPractice()}
+  tab=t;document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+t);
+  document.querySelectorAll('#tabs button').forEach(b=>b.toggleAttribute('aria-current',false));
+  const b=document.querySelector(`#tabs button[data-tab="${t}"]`);if(b)b.setAttribute('aria-current','page');
+  $('#tabs').hidden=t==='practice';
+  ({home:renderHome,guide:renderGuide,homework:renderHomework,stickers:renderStickers,mirror:()=>renderMirror('#v-mirror',false)}[t]||(()=>{}))();
+  renderTop();window.scrollTo(0,0);
+}
+function renderTop(){$('#chipName').textContent=S.childName?`${S.childName}의 연필 삼총사`:'연필 삼총사';$('#chipStk').textContent=S.stickers}
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)}
+function confetti(){const c=document.createElement('div');c.className='confetti';const cols=['#ff7f9f','#ffd23f','#5cc8a8','#6f9ad6','#8a62c9'];for(let i=0;i<40;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=pick(cols);p.style.animationDelay=Math.random()*.6+'s';c.append(p)}document.body.append(c);setTimeout(()=>c.remove(),2800)}
+let modalClose=null;
+function openModal(html,o={}){$('#modalBody').innerHTML=html;$('#modal').hidden=false;modalClose=o.onClose||null;$('#modal .sheet').scrollTop=0}
+function closeModal(){$('#modal').hidden=true;$('#modalBody').innerHTML='';const f=modalClose;modalClose=null;if(f)f()}
+
+/* ---------- 홈 ---------- */
+const STICKERS=['🐱','🌟','🍓','🦄','🌈','🍩','🐰','🎀','🍀','🐻','🍭','🦋','🐳','🌸','🍉','🐥','🎈','🧁','🐼','🍒','👑'];
+function renderHome(){
+  const d=S.days[today()]||{};const g=GRIPS[S.grip]||GRIPS.unknown;
+  const wk=[];const base=new Date();for(let i=6;i>=0;i--){const x=new Date(base);x.setDate(base.getDate()-i);const k=dstr(x),v=S.days[k]||{};wk.push(`<div class="${v.done?'on':''} ${i===0?'today':''}">${'일월화수목금토'[x.getDay()]}<i>${v.done?'⭐':(v.hw?'✏️':'')}</i></div>`)}
+  const hello=d.done?pick([`오늘 연습 끝! ${kid()} 최고!`,'삼총사가 오늘도 힘이 세졌어!','숙제할 때도 삼총사 잊지 마!']):pick([`${ya(kid())}, 오늘도 연필 삼총사 모여라!`,g.kidTip,'5분이면 돼! 같이 연습하자!']);
+  $('#v-home').innerHTML=`<div class="home">
+   <div class="stack">
+    <div class="hero"><div id="homeMascot" role="button" aria-label="연필냥">${ART.mascot()}</div><div class="bubble" id="homeBubble">${esc(hello)}</div></div>
+    <button class="go ${d.done?'done':''}" data-act="start"><span>${d.done?'한 번 더 연습하기':'오늘의 연필 연습'}<small>${d.done?'오늘 스티커는 받았어요':'손가락 준비운동부터 5분'}</small></span></button>
+   </div>
+   <div class="stack">
+    <div class="card"><div class="stats"><div><b>${streak()}</b><span>연속 연습</span></div><div><b>${S.stickers}</b><span>스티커</span></div><div><b>${S.stars}</b><span>숙제 별</span></div></div></div>
+    <div class="card"><h3>이번 주</h3><div class="week">${wk.join('')}</div></div>
+    <div class="acts">
+     <button class="act" data-act="tab" data-t="homework"><span class="ico" aria-hidden="true">⏰</span>숙제 친구</button>
+     <button class="act" data-act="tab" data-t="guide"><span class="ico" aria-hidden="true">✏️</span>잡는 법 보기</button>
+    </div>
+    <button class="act" style="width:100%;min-height:80px;flex-direction:row;gap:12px" data-act="tab" data-t="mirror"><span class="ico" aria-hidden="true">🪞</span>거울로 내 손 보기</button>
+    <div class="card"><b class="jua" style="font-size:19px">오늘의 한마디</b><p style="margin:4px 0 0">${esc(g.kidTip)}</p></div>
+   </div></div>`;
+  const m=$('#homeMascot');m.querySelector('svg').classList.add('mascot');
+}
+
+/* ---------- 오늘의 연습 ---------- */
+let practice=null,timerI=null;
+function steps(){
+  const p=PATTERNS[Math.floor(Date.now()/864e5)%PATTERNS.length];
+  const s=[
+   {t:'준비물 챙기기',art:ART.mascot(),say:'연필 하나랑 종이 한 장을 책상 위에 놓아 줘. 의자에 엉덩이를 쑥 넣고, 두 발은 바닥에 쿵!',text:'연필 한 자루와 종이 한 장을 준비해요.<br>의자에 엉덩이를 쑥, 두 발은 바닥에 쿵!'},
+   {t:'손가락 뽀뽀',art:ART.hands.kiss(),secs:20,say:'엄지가 다른 손가락 끝에 차례로 뽀뽀해요. 검지, 중지, 약지, 새끼. 그리고 다시 돌아와요.',text:'엄지가 손가락 끝에 차례로 뽀뽀!<br>검지 → 중지 → 약지 → 새끼, 다시 돌아오기.'},
+   {t:'거미 팔굽혀펴기',art:ART.hands.spider(),secs:20,say:'두 손 손가락 끝을 맞대고 꾹 눌렀다가 쭉 펴요. 거미처럼!',text:'두 손 손가락 끝을 맞대고<br>꾹 눌렀다, 쭉 폈다!'},
+   {t:'연필 걷기',art:ART.hands.walk(),secs:20,say:'연필 끝을 엄지랑 검지로 잡고, 손가락으로 살금살금 걸어서 반대쪽 끝까지 올라가요. 다른 손은 쓰지 않기!',text:'엄지와 검지로 연필 끝을 잡고<br>살금살금 걸어서 반대쪽 끝까지!'},
+   {t:'잡기 마법 1. 뾰족이가 나를 봐요',art:ART.table(),say:'연필을 책상에 놓아요. 뾰족한 끝이 나를 보게!',text:'연필을 책상에 눕혀요.<br>뾰족한 끝이 <b>나를</b> 보게!'},
+   {t:'잡기 마법 2. 콕 집어요',art:ART.pinch(),say:'엄지랑 검지로 색칠된 부분 끝, 뾰족한 나무 바로 위를 콕 집어요.',text:'엄지와 검지로 색칠된 부분 끝,<br>뾰족한 나무 바로 위를 <b>콕</b> 집어요.'},
+   {t:'잡기 마법 3. 휙 뒤집어요',art:ART.flip(),say:'집은 채로 연필을 휙 뒤집어요. 연필 뒤쪽이 내 손등 쪽으로 쏙 넘어가요.',text:'집은 채로 <b>휙!</b> 뒤집어요.<br>연필 뒤쪽이 손등 쪽으로 쏙 넘어가요.'},
+   {t:'잡기 마법 4. 중지가 받쳐요',art:ART.support(),say:'가운데 손가락이 연필 아래에서 받쳐 줘요. 엄지, 검지, 중지, 삼총사 완성!',text:'가운데 손가락이 아래에서 <b>받침!</b><br>엄지·검지·중지, 삼총사 완성!'},
+  ];
+  if(S.mirror)s.push({t:'거울로 확인',mirror:true,say:'연필을 잡은 손을 카메라 앞에 보여 줘. 그림이랑 똑같은지 하나씩 확인해 보자.'});
+  if(S.tuck)s.push({t:'쉬는 친구 보석',art:ART.gem(),say:'휴지를 작게 뭉쳐서 보석을 만들어요. 넷째 손가락이랑 새끼손가락이 보석을 손바닥에 꼭 쥐어요. 쉬는 친구들은 연필을 잡지 않아요.',text:'휴지를 작게 뭉친 보석을<br>넷째·새끼손가락으로 <b>꼭</b> 쥐어요.'});
+  s.push({t:'종이 미션: '+p.name,pat:p,secs:S.paperMin*60,say:`종이에 ${p.name}을 그려요. ${p.tip} 삼총사가 흩어지면 다시 콕 집고 휙!`,text:p.tip+'<br>중간중간 삼총사가 그대로인지 확인해요.'});
+  s.push({t:'스스로 체크',check:gripQ(),say:'잘했어! 이제 스스로 체크해 보자.'});
+  s.push({t:'끝!',fin:true});
+  return s;
+}
+function startPractice(){practice={i:0,s:steps(),ans:{}};showTab('practice');renderStep()}
+function stopPractice(){clearInterval(timerI);timerI=null;camStop();hush();practice=null}
+function renderStep(){
+  clearInterval(timerI);timerI=null;camStop();
+  const P=practice,st=P.s[P.i];const n=P.s.length;
+  const bar=`<div class="pbar">${P.s.map((_,i)=>`<i class="${i<P.i?'on':i===P.i?'now':''}"></i>`).join('')}</div>`;
+  const back=`<button class="btn small" data-act="quit">그만하기</button>`;
+  let html='';
+  if(st.fin){html=finishHTML()}
+  else if(st.mirror){html=`<h2>${esc(st.t)}</h2><div id="pMirror"></div><div class="nav2"><button class="btn" data-act="prev">이전</button><button class="btn pink" data-act="next">다음</button></div>`}
+  else if(st.check){
+    html=`<h2>${esc(st.t)}</h2><p class="big" style="margin-bottom:12px">방금 종이 미션 할 때 어땠어?</p><div class="stack">${st.check.map((q,i)=>`<div class="q"><p>${esc(q)}</p><div class="yn"><button class="y" data-act="ans" data-i="${i}" data-v="1" aria-pressed="${P.ans[i]===1}">응!</button><button class="n" data-act="ans" data-i="${i}" data-v="0" aria-pressed="${P.ans[i]===0}">아직</button></div></div>`).join('')}</div>
+    <div class="nav2"><button class="btn" data-act="prev">이전</button><button class="btn pink" data-act="next" ${Object.keys(P.ans).length<st.check.length?'disabled':''}>다 했어요</button></div>`;
+  }else{
+    const pic=st.pat?patternSVG(st.pat):st.art;
+    html=`<div class="stage"><div class="pic">${pic}</div><div>
+      <h2>${esc(st.t)}</h2><p class="big">${st.text}</p>
+      <button class="speak" data-act="say">🔊 다시 듣기</button>
+      ${st.secs?`<div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#f1e5c4" stroke-width="10"/><circle id="ringFg" cx="50" cy="50" r="44" fill="none" stroke="#5cc8a8" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="ringT">${fmt(st.secs)}</b></div><div class="row mid"><button class="btn mint" data-act="tgo" id="tgo">시작!</button></div>`:''}
+     </div></div>
+     <div class="nav2"><button class="btn" data-act="prev" ${P.i===0?'disabled':''}>이전</button><button class="btn pink" data-act="next">${st.secs?'다 했어요':'다음'}</button></div>`;
+  }
+  $('#v-practice').innerHTML=`<div class="row" style="justify-content:space-between;margin-top:4px"><span class="muted">${Math.min(P.i+1,n)} / ${n}</span>${st.fin?'':back}</div>${bar}${html}`;
+  if(st.mirror)renderMirror('#pMirror',true);
+  if(st.say)speak(st.say);
+  if(st.fin)onFinish();
+}
+const fmt=s=>s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:String(s);
+function runTimer(){
+  const st=practice.s[practice.i];let left=st.secs;const end=Date.now()+left*1000;
+  const g=$('#tgo');if(g){g.disabled=true;g.textContent='하는 중…'}
+  const paper=!!st.pat;let lastNudge=Date.now();
+  timerI=setInterval(()=>{
+    left=Math.max(0,Math.round((end-Date.now())/1000));
+    const t=$('#ringT'),f=$('#ringFg');if(!t){clearInterval(timerI);return}
+    t.textContent=fmt(left);f.setAttribute('stroke-dashoffset',(276.5*(1-left/st.secs)).toFixed(1));
+    if(paper&&left>5&&Date.now()-lastNudge>=30000){lastNudge=Date.now();sfx.ding();speak(pick(['삼총사 그대로야?','엄지 검지 동그라미 보여?','살살 잡고 있지?','가운데 손가락 받침 확인!']))}
+    if(left<=3&&left>0)sfx.tick();
+    if(left===0){clearInterval(timerI);timerI=null;sfx.chime();speak('잘했어! 다음으로 가자.');if(g){g.textContent='끝!'}}
+  },250);
+}
+function finishHTML(){
+  const P=practice,good=Object.values(P.ans).filter(v=>v===1).length,tot=Object.keys(P.ans).length||4;
+  const d=day();const first=!d.done;
+  const idx=first?S.stickers:S.stickers-1;const stk=STICKERS[((idx%21)+21)%21];
+  const msg=good===tot?'삼총사가 완벽했어!':good>=tot-1?'거의 다 됐어! 아주 잘했어!':'연습할수록 손가락이 기억해. 내일도 하자!';
+  return `<div class="center stack" style="max-width:560px;margin:0 auto">
+   <div style="font-size:110px;line-height:1">${first?stk:'👍'}</div>
+   <h2>${first?'오늘의 스티커!':'오늘 연습 한 번 더 끝!'}</h2>
+   <p class="big">${esc(msg)}</p>
+   <p class="muted">스스로 체크: ${tot}개 중 ${good}개 '응!'</p>
+   <div class="card"><p style="margin-bottom:8px">엄마나 아빠에게 연필 잡은 손을 보여 주세요.</p>
+    <button class="btn mint hold" data-hold="parentOK" id="holdBtn" ${d.parent?'disabled':''}><i></i>${d.parent?'어른이 확인했어요 💗':'어른이 꾹 눌러 확인 (2초)'}</button></div>
+   <div class="row mid"><button class="btn pink" data-act="home">홈으로</button><button class="btn" data-act="tab" data-t="stickers">스티커판 보기</button></div></div>`;
+}
+function onFinish(){
+  const P=practice,d=day();if(P.finished)return;P.finished=true;const good=Object.values(P.ans).filter(v=>v===1).length;
+  if(!d.done){d.done=true;S.stickers++;sfx.chime();confetti();speak(`${kid()} 오늘의 스티커를 받았어!`)}else{sfx.ding()}
+  d.count=(d.count||0)+1;d.good=Math.max(d.good||0,good);d.of=Object.keys(P.ans).length;save();renderTop();
+}
+
+/* ---------- 잡는 법 ---------- */
+function renderGuide(){
+  const g=GRIPS[S.grip]||GRIPS.unknown;
+  $('#v-guide').innerHTML=`<h2>연필 삼총사를 소개해요</h2>
+  <div class="stage"><div class="pic">${ART.trio()}</div><div class="stack">
+   <p class="big">연필은 <b>세 친구</b>가 잡아요.</p>
+   <div class="tip"><b>엄지 · 검지</b>연필을 양쪽에서 콕 집어요. 둘이 동그라미(O)를 만들어요.</div>
+   <div class="tip"><b>중지</b>연필 아래에서 받쳐 주는 받침 친구예요.</div>
+   <div class="tip"><b>쉬는 친구 (넷째·새끼)</b>손바닥 쪽으로 동그랗게 쉬어요. 보석을 쥐고 있어도 좋아요.</div>
+   <button class="speak" data-act="sayGuide">🔊 들어 보기</button>
+  </div></div>
+  <hr><h2>위에서 보면 삼각형!</h2>
+  <div class="stage"><div class="pic" style="max-width:340px;justify-self:center;width:100%">${ART.triangle()}</div><div class="stack">
+   <div class="tip"><b>힘은 살살</b>깃털을 잡듯이. 손가락 끝이 하얘지면 너무 세게 잡은 거예요.</div>
+   <div class="tip"><b>잡는 곳</b>뾰족한 나무 바로 위, 연필 끝에서 손가락 한 마디쯤 위를 잡아요.</div>
+   <div class="tip"><b>연필 기울기</b>연필 꼭대기가 내 어깨 쪽을 보게 살짝 눕혀요.</div>
+   <div class="tip"><b>손목</b>손목과 새끼손가락 옆면이 책상에 편하게 닿아요.</div>
+  </div></div>
+  <hr><h2>${esc(kid())}에게 딱 맞는 팁</h2><div class="card"><p class="big" style="margin:0">${esc(g.kidTip)}</p></div>
+  <hr><h2>손 힘 키우기 놀이</h2><p class="muted">연습 시간 말고도 이런 놀이가 손가락 힘을 길러 줘요.</p>
+  <div class="tipgrid">
+   <div class="tip"><b>집게 옮기기</b>빨래집게나 작은 집게로 폼폼, 콩을 옮겨요.</div>
+   <div class="tip"><b>찰흙 공</b>엄지·검지·중지로 콩알만 한 찰흙 공을 굴려요.</div>
+   <div class="tip"><b>분무기 물뿌리기</b>화분에 물을 칙칙! 손가락 힘이 세져요.</div>
+   <div class="tip"><b>구슬 꿰기</b>작은 구슬을 실에 꿰어 팔찌를 만들어요.</div>
+   <div class="tip"><b>동전 저금</b>동전을 한 손에 여러 개 쥐고 하나씩 저금통에 넣어요.</div>
+   <div class="tip"><b>엎드려 그리기</b>바닥에 엎드려 팔꿈치를 대고 그림을 그려요.</div>
+   <div class="tip"><b>벽에 그리기</b>벽에 종이를 붙이고 서서 그려요. 손목이 쭉 펴져요.</div>
+   <div class="tip"><b>몽당 크레용</b>짧은 크레용으로 색칠하면 손가락 끝으로만 잡게 돼요.</div>
+  </div>`;
+}
+
+/* ---------- 숙제 친구 ---------- */
+let hw=null;
+function renderHomework(){
+  if(hw){renderHwRun();return}
+  const t=S.days[today()]||{};
+  $('#v-homework').innerHTML=`<h2>숙제 친구</h2>
+  <div class="stage"><div class="pic" style="max-width:300px;justify-self:center;width:100%">${ART.mascot()}</div><div class="stack">
+   <p class="big">숙제나 일기를 쓸 때 켜 두면, 연필냥이 ${S.hwEvery}분마다 "삼총사 체크!" 하고 알려 줘요.</p>
+   <p class="muted">오늘 모은 숙제 별: ${t.hw||0}개 · 지금까지 ${S.stars}개</p>
+   <h3>얼마나 할까요?</h3>
+   <div class="row">${[10,15,20,30].map(m=>`<button class="btn" data-act="hwGo" data-m="${m}">${m}분</button>`).join('')}</div>
+  </div></div>`;
+  $('#v-homework .pic svg').classList.add('mascot');
+}
+async function wake(on){try{if(on&&'wakeLock' in navigator){hw.lock=await navigator.wakeLock.request('screen')}else if(!on&&hw&&hw.lock){hw.lock.release();hw.lock=null}}catch(e){}}
+function startHw(m){hw={end:Date.now()+m*60000,mins:m,next:Date.now()+S.hwEvery*60000,good:0,checks:0};wake(true);renderHwRun();timerHw();speak(`숙제 친구 시작! ${S.hwEvery}분마다 알려 줄게.`)}
+let hwI=null;
+function timerHw(){clearInterval(hwI);hwI=setInterval(()=>{if(!hw){clearInterval(hwI);return}
+  const now=Date.now();
+  if(now>=hw.end){endHw(true);return}
+  if(now>=hw.next&&$('#alarm').hidden){hw.next=now+S.hwEvery*60000;hwAlarm()}
+  const e=$('#hwLeft');if(e)e.textContent=fmt(Math.ceil((hw.end-now)/1000));
+  const n=$('#hwNext');if(n)n.textContent=fmt(Math.max(0,Math.ceil((hw.next-now)/1000)));
+},500)}
+function renderHwRun(){
+  $('#v-homework').innerHTML=`<div class="center stack" style="max-width:600px;margin:0 auto">
+   <p class="muted">숙제 시간이 얼마나 남았나</p><div class="hwtime" id="hwLeft">${fmt(Math.ceil((hw.end-Date.now())/1000))}</div>
+   <p class="big">다음 삼총사 체크까지 <span id="hwNext">-</span></p>
+   <p class="muted">체크 ${hw.checks}번 · 별 ${hw.good}개</p>
+   <div class="row mid"><button class="btn" data-act="hwCheckNow">지금 체크하기</button><button class="btn" data-act="hwStop">숙제 끝!</button></div></div>`;
+}
+function hwAlarm(){
+  sfx.bell();speak('삼총사 체크! 연필 잡은 손을 봐!');
+  $('#alarmBody').innerHTML=`<div style="width:150px;margin:0 auto">${ART.mascot()}</div><h2 style="font-size:38px">삼총사 체크!</h2>
+   <p class="big">엄지·검지 동그라미, 중지 받침, 힘은 살살!</p>
+   <div class="row mid"><button class="btn mint" data-act="hwOK">잘 잡고 있어!</button><button class="btn" data-act="hwFix">다시 잡을게</button></div>`;
+  $('#alarmBody svg').classList.add('mascot');$('#alarm').hidden=false;
+}
+function hwAnswer(ok){
+  hw.checks++;if(ok){hw.good++;S.stars++;const d=day();d.hw=(d.hw||0)+1;save();sfx.chime();toast('숙제 별 +1')}
+  else{sfx.pop();toast('콕 집고 휙! 다시 잡으면 별이 와요');hw.next=Date.now()+60000}
+  $('#alarm').hidden=true;renderHwRun();renderTop();
+}
+function endHw(auto){
+  clearInterval(hwI);hwI=null;wake(false);const h=hw;hw=null;$('#alarm').hidden=true;
+  if(tab!=='homework')showTab('homework');
+  if(auto){sfx.chime();speak('숙제 시간 끝! 수고했어!')}
+  $('#v-homework').innerHTML=`<div class="center stack" style="max-width:560px;margin:0 auto"><div style="font-size:90px;line-height:1">✏️</div><h2>${auto?'숙제 시간 끝!':'수고했어!'}</h2><p class="big">이번에 모은 숙제 별 ${h.good}개</p><div class="row mid"><button class="btn pink" data-act="home">홈으로</button><button class="btn" data-act="tab" data-t="homework">다시 하기</button></div></div>`;
+}
+
+/* ---------- 스티커판 ---------- */
+function renderStickers(){
+  const n=S.stickers,round=Math.floor(n/21),inRound=n%21;
+  const doneDays=Object.keys(S.days).filter(k=>S.days[k].done).sort();
+  const cur=doneDays.slice(round*21,round*21+21);
+  const cells=[];for(let i=0;i<21;i++){const k=cur[i];
+    cells.push(`<div class="cell ${i<inRound?'got':''}"><span class="n">${i+1}</span>${i<inRound?STICKERS[i]:''}${i<inRound&&k&&S.days[k].parent?'<span class="h">💗</span>':''}</div>`)}
+  const certs=round>0?`<div class="cert"><div style="font-size:60px">🏅</div><h2>연필 삼총사 졸업장</h2><p class="big">${esc(kid())}, 21일 연습을 ${round}번 해냈어요!</p></div>`:'';
+  $('#v-stickers').innerHTML=`<h2>스티커판 (${round+1}번째 판)</h2>
+   <p class="muted">하루 연습을 마치면 스티커 한 장. 어른이 확인하면 하트가 붙어요. 21칸을 채우면 졸업장!</p>
+   <div class="board">${cells.join('')}</div>
+   <p class="center big" style="margin-top:14px">${inRound===0&&round===0?'첫 스티커를 기다리고 있어요!':`${21-inRound}칸 남았어요`}</p>
+   ${certs}`;
+}
+
+/* ---------- 거울 (카메라는 화면에만, 저장·전송 없음) ---------- */
+let cam=null,camFacing='user';
+function camStop(){if(cam){try{cam.getTracks().forEach(t=>t.stop())}catch(e){}cam=null}}
+function mirrorMsg(t){const b=$('#mBox');if(!b)return;const v=$('#mVid');if(v)v.hidden=true;let m=b.querySelector('.mmsg');if(!m){m=document.createElement('div');m.className='mmsg';b.append(m)}m.textContent=t}
+async function camStart(f){
+  camStop();camFacing=f||camFacing;
+  document.querySelectorAll('[data-act=mFace]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===camFacing));
+  const box=$('#mBox');if(!box)return;box.classList.toggle('flip',camFacing==='user');
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){mirrorMsg('이 화면에서는 카메라를 쓸 수 없어요. 태블릿에 설치한 앱에서 열어 주세요.');return}
+  mirrorMsg('카메라를 켜는 중이에요…');
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing,width:{ideal:1280},height:{ideal:960}},audio:false});
+    if(!$('#mBox')){s.getTracks().forEach(t=>t.stop());return}
+    cam=s;const v=$('#mVid');v.srcObject=s;v.hidden=false;const m=box.querySelector('.mmsg');if(m)m.remove();
+    await v.play().catch(()=>{});
+  }catch(e){
+    const n=e&&e.name;
+    mirrorMsg(n==='NotAllowedError'||n==='SecurityError'?'카메라가 막혀 있어요. 처음 물어볼 때 허용을 눌러 주세요. 미리보기 화면에서는 카메라가 안 되고, 태블릿에 설치한 앱에서 돼요.':n==='NotFoundError'||n==='OverconstrainedError'?'이 카메라를 찾지 못했어요. 다른 카메라 버튼을 눌러 보세요.':'카메라를 켜지 못했어요. 다른 앱이 카메라를 쓰고 있는지 확인해 주세요.');
+  }
+}
+function renderMirror(sel,inPractice){
+  const el=$(sel);if(!el)return;
+  const q=gripQ();
+  el.innerHTML=`${inPractice?'':'<h2>거울로 내 손 보기</h2>'}<div class="mwrap">
+   <div class="stack"><div class="mirror flip" id="mBox"><video id="mVid" playsinline muted autoplay></video><div class="mguide"></div><span class="mtag">연필 잡은 손을 여기에!</span></div>
+    <div class="row mid"><button class="btn small" data-act="mFace" data-f="user" aria-pressed="${camFacing==='user'}">앞 카메라 (거울)</button><button class="btn small" data-act="mFace" data-f="environment" aria-pressed="${camFacing==='environment'}">뒤 카메라 (어른이 비춰 주기)</button><button class="btn small" data-act="mPause">멈춰 보기</button></div>
+    <p class="muted center" style="margin:0">카메라 화면은 보기만 하고 저장하지 않아요.</p></div>
+   <div class="stack"><div class="pic card" style="padding:8px">${ART.trio()}</div>
+    ${q.map((t,i)=>`<button class="mchk" data-act="mChk" aria-pressed="false"><span class="b"></span>${esc(t)}</button>`).join('')}</div></div>`;
+  camStart(camFacing);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)camStop();else if($('#mBox')&&!cam)camStart(camFacing)});
+
+/* ---------- 부모 메뉴 ---------- */
+function openGate(){
+  let a;do{a=13+Math.floor(Math.random()*37)}while(a%10===0||a%11===0);
+  const b=4+Math.floor(Math.random()*6);
+  openModal(`<h2>부모 메뉴</h2><p>어른만 들어갈 수 있어요. ${a} × ${b} 는?</p><input id="gateIn" inputmode="numeric" autocomplete="off"><p class="muted" id="gateMsg"></p><button class="btn purple" data-act="gateGo" data-ans="${a*b}">들어가기</button>`);
+  setTimeout(()=>{const g=$('#gateIn');g&&g.focus()},100);
+}
+function recent(){const out=[];const d=new Date();for(let i=0;i<14;i++){const k=dstr(d),v=S.days[k];if(v&&(v.done||v.hw))out.push(`<tr><td>${Number(k.slice(5,7))}/${Number(k.slice(8))}</td><td>${v.done?`연습 ${v.count||1}번, 체크 ${v.good||0}/${v.of||4}`:'-'}</td><td>${v.hw?`숙제 별 ${v.hw}`:''}</td><td>${v.parent?'💗':''}</td></tr>`);d.setDate(d.getDate()-1)}return out.join('')||'<tr><td colspan="4" class="muted">아직 기록이 없어요</td></tr>'}
+function openParent(){
+  const g=GRIPS[S.grip]||GRIPS.unknown;
+  openModal(`<h2>부모 메뉴</h2>
+  <div class="stack"><div><label for="pChild" class="muted">아이 이름 (앱 안에서만 쓰여요)</label><input id="pChild" maxlength="12" value="${esc(S.childName)}" placeholder="예) 우리 딸"></div><button class="btn small purple" data-act="pName">이름 저장</button></div>
+  <hr><h3>목표 모양</h3><div class="row" style="align-items:center;flex-wrap:nowrap"><div class="grip" style="width:140px;flex:none">${ART.gripType.ok()}</div><p class="ptext" style="margin:0">위에서 내려다보면 엄지·검지·중지 세 손가락이 연필을 삼각형으로 둘러싸요. 넷째·새끼손가락은 손바닥 쪽으로 구부려 쉬어요.</p></div>
+  <hr><h3>지금 어떤 모양으로 잡나요?</h3><p class="muted">위에서 내려다본 모습이에요. 가장 비슷한 것을 고르면 연습 질문과 팁이 맞춰져요.</p>
+  <div class="grips">${Object.entries(GRIPS).map(([k,v])=>`<button class="grip" data-act="pGrip" data-k="${k}" aria-pressed="${S.grip===k}">${ART.gripType[k]()}<b class="jua" style="font-size:17px;font-weight:400">${esc(v.name)}</b><br><span class="muted">${esc(v.desc)}</span></button>`).join('')}</div>
+  <div class="card" style="margin-top:12px"><b class="jua" style="font-size:19px;font-weight:400">${esc(g.name)}: 이렇게 도와주세요</b><ul class="ptext">${g.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+  <hr><h3>연습 설정</h3>
+  <div class="stack">
+   <div class="row"><span style="flex:1">거울로 확인 단계 (카메라)</span><button class="btn small" data-act="pMirror" aria-pressed="${S.mirror}">${S.mirror?'켜짐':'꺼짐'}</button></div>
+   <div class="row"><span style="flex:1">휴지 보석 쥐기 단계</span><button class="btn small" data-act="pTuck" aria-pressed="${S.tuck}">${S.tuck?'켜짐':'꺼짐'}</button></div>
+   <div class="row"><span style="flex:1">종이 미션 시간</span>${[1,2,3].map(m=>`<button class="btn small" data-act="pPaper" data-m="${m}" aria-pressed="${S.paperMin===m}">${m}분</button>`).join('')}</div>
+   <div class="row"><span style="flex:1">숙제 친구 알림 간격</span>${[2,3,5].map(m=>`<button class="btn small" data-act="pEvery" data-m="${m}" aria-pressed="${S.hwEvery===m}">${m}분</button>`).join('')}</div>
+   <div class="row"><span style="flex:1">읽어 주는 목소리</span><button class="btn small" data-act="pVoice" aria-pressed="${S.voice}">${S.voice?'켜짐':'꺼짐'}</button></div>
+  </div>
+  <hr><h3>연습지 인쇄</h3><p class="muted">종이 미션 무늬 6가지를 따라 그리는 A4 한 장이에요.</p><button class="btn small" data-act="pPrint">연습지 인쇄하기</button>
+  <hr><h3>최근 2주 기록</h3><table class="ptext" style="width:100%;border-collapse:collapse"><tbody>${recent()}</tbody></table>
+  <hr><h3>부모님이 알아 두면 좋은 것</h3>
+  <ul class="ptext">
+   <li><b>목표 모양:</b> 엄지·검지 끝으로 집고 중지가 아래에서 받치는 세 손가락 잡기. 연필 끝에서 2~3cm 위를 잡고, 연필은 어깨 쪽으로 기울고, 손목은 책상에 편하게 닿아요.</li>
+   <li><b>모양보다 중요한 것:</b> 초등 4학년 74명을 조사한 연구(Schwellnus 외, 2012, 미국작업치료학회지)에서 세 손가락 잡기 두 가지와 네 손가락 잡기 두 가지 사이에 글씨 속도·알아보기 차이가 없었어요. 그래서 손이 아픈지, 금방 지치는지, 글씨를 알아보기 어려운지를 먼저 보세요.</li>
+   <li><b>효과 있는 방법:</b> 하루 5분 짧게, 그리고 실제 숙제할 때 짧은 신호로 알려 주기. 잔소리 대신 "삼총사!" 같은 약속한 말을 쓰면 아이가 덜 지쳐요. 습관이 바뀌는 데는 몇 주가 걸려서 스티커판을 21칸으로 했어요.</li>
+   <li><b>거울 화면:</b> 카메라 영상은 화면에 보여 주기만 하고 저장하거나 어디로 보내지 않아요. 앞 카메라 앞에 손을 들어 보여 주거나, 어른이 뒤 카메라로 책상 위 손을 비춰 주세요. 처음 한 번은 카메라 허용을 눌러야 하고, Family Link에서 크롬 카메라 권한이 꺼져 있으면 켜 주세요.</li>
+   <li><b>도구:</b> 몽당연필·짧은 크레용, 세모 연필이나 연필 그립, 연필에 잡는 선 표시, 세운 면(벽·이젤)에 그리기.</li>
+   <li><b>전문가 상담:</b> 손이 자주 아프다고 하거나, 쓰기를 피하거나, 또래보다 많이 느리거나, 글씨를 알아보기 어려운 상태가 계속되면 소아 작업치료(소아재활의학과, 발달 클리닉) 상담을 권해요.</li>
+  </ul>
+  <hr><h3>모두 지우기</h3><p class="muted">스티커와 기록이 모두 지워져요. 되돌릴 수 없어요.</p>
+  <div class="row"><input id="pWipe" placeholder="지우기 라고 써 주세요" style="flex:1;min-width:160px"><button class="btn small" data-act="pWipe">모두 지우기</button></div>
+  <p class="muted">${storageOK?'기록은 이 기기 안에만 저장돼요.':'이 화면에서는 기록이 저장되지 않을 수 있어요. 설치한 앱에서 써 주세요.'}</p>`,{onClose:()=>{if(tab!=='practice')showTab(tab);renderTop()}});
+}
+function printSheet(){
+  $('#print').innerHTML=`<h1>${esc(S.childName?S.childName+'의 ':'')}연필 삼총사 연습지 <small style="font-size:14px">이름: ________ 날짜: ________</small></h1>`+PATTERNS.map(p=>`<div class="r"><small>${esc(p.name)} · ${esc(p.tip)}</small><svg viewBox="0 0 320 100"><path d="${p.d()}" fill="none" stroke="#bbb" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/></svg><svg viewBox="0 0 320 60"><path d="M0 58H320" stroke="#ddd"/></svg></div>`).join('');
+  setTimeout(()=>{try{window.print()}catch(e){toast('이 화면에서는 인쇄가 안 돼요')}},150);
+}
+
+/* ---------- 꾹 누르기 (어른 확인) ---------- */
+let holdT=null;
+function holdStart(el){if(el.disabled)return;el.classList.add('going');holdT=setTimeout(()=>{holdT=null;el.classList.remove('going');
+  const d=day();d.parent=true;save();el.disabled=true;el.innerHTML='<i></i>어른이 확인했어요 💗';sfx.chime();confetti();speak('엄마 아빠도 확인했어! 하트 받았어!')},2000)}
+function holdEnd(el){if(holdT){clearTimeout(holdT);holdT=null;el.classList.remove('going')}}
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-hold]');if(h){initAudio();holdStart(h)}});
+['pointerup','pointerleave','pointercancel'].forEach(t=>document.addEventListener(t,e=>{const h=e.target.closest&&e.target.closest('[data-hold]');if(h)holdEnd(h)},true));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-hold]'))e.preventDefault()});
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('#tabs button');if(tb){initAudio();showTab(tb.dataset.tab);return}
+  if(e.target.id==='modal'){closeModal();return}
+  if(e.target.closest('#homeMascot')){initAudio();sfx.pop();const b=$('#homeBubble');const t=pick(['콕 집고 휙!','엄지 검지 동그라미!','가운데 손가락은 받침!','힘은 깃털처럼 살살!',GRIPS[S.grip].kidTip]);if(b)b.textContent=t;speak(t);const m=$('#homeMascot svg');m.style.animation='wiggle .6s';setTimeout(()=>m.style.animation='',650);return}
+  const el=e.target.closest('[data-act]');if(!el||el.disabled)return;initAudio();
+  const a=el.dataset.act;
+  switch(a){
+   case 'close':closeModal();break;
+   case 'tab':showTab(el.dataset.t);break;
+   case 'home':showTab('home');break;
+   case 'start':startPractice();break;
+   case 'quit':showTab('home');break;
+   case 'prev':if(practice.i>0){practice.i--;renderStep()}break;
+   case 'next':if(practice.i<practice.s.length-1){practice.i++;sfx.pop();renderStep()}break;
+   case 'tgo':runTimer();break;
+   case 'say':{const st=practice&&practice.s[practice.i];if(st)speak(st.say,true);break}
+   case 'sayGuide':speak('연필은 세 친구가 잡아요. 엄지랑 검지가 양쪽에서 콕 집고, 가운데 손가락이 아래에서 받쳐 줘요. 넷째랑 새끼손가락은 손바닥 쪽으로 동그랗게 쉬어요.',true);break;
+   case 'ans':{practice.ans[+el.dataset.i]=+el.dataset.v;sfx.pop();renderStepKeep();break}
+   case 'hwGo':startHw(+el.dataset.m);break;
+   case 'hwStop':endHw(false);break;
+   case 'hwCheckNow':hw.next=Date.now()+S.hwEvery*60000;hwAlarm();break;
+   case 'hwOK':hwAnswer(true);break;
+   case 'hwFix':hwAnswer(false);break;
+   case 'parent':openGate();break;
+   case 'gateGo':if($('#gateIn').value.trim()===el.dataset.ans)openParent();else{openGate();setTimeout(()=>{const m=$('#gateMsg');if(m)m.textContent='틀렸어요. 새 문제예요.'},0)}break;
+   case 'pName':S.childName=$('#pChild').value.trim().slice(0,12);save();renderTop();toast('이름을 저장했어요');break;
+   case 'pGrip':S.grip=el.dataset.k;save();reopen();toast(GRIPS[S.grip].name);break;
+   case 'pTuck':S.tuck=!S.tuck;save();reopen();break;
+   case 'pMirror':S.mirror=!S.mirror;save();reopen();break;
+   case 'mFace':camStart(el.dataset.f);break;
+   case 'mPause':{const v=$('#mVid');if(v){if(v.paused){v.play().catch(()=>{});el.textContent='멈춰 보기'}else{v.pause();el.textContent='다시 움직이기'}}break}
+   case 'mChk':{const on=el.getAttribute('aria-pressed')!=='true';el.setAttribute('aria-pressed',on);el.querySelector('.b').textContent=on?'✓':'';if(on)sfx.pop();if(document.querySelectorAll('.mchk[aria-pressed=true]').length===document.querySelectorAll('.mchk').length){sfx.chime();speak('삼총사 완벽해!');toast('삼총사 완벽!')}break}
+   case 'pPaper':S.paperMin=+el.dataset.m;save();reopen();break;
+   case 'pEvery':S.hwEvery=+el.dataset.m;save();reopen();break;
+   case 'pVoice':S.voice=!S.voice;save();if(!S.voice)hush();reopen();break;
+   case 'pPrint':printSheet();break;
+   case 'pWipe':if($('#pWipe').value.trim()==='지우기'){S=JSON.parse(JSON.stringify(DEF));S.lastVisit=today();save();modalClose=null;closeModal();showTab('home');toast('모두 지웠어요')}else toast('"지우기"라고 써 주세요');break;
+  }
+});
+function reopen(){const sc=$('#modal .sheet').scrollTop;const keep=modalClose;openParent();modalClose=keep;$('#modal .sheet').scrollTop=sc}
+function renderStepKeep(){const sc=window.scrollY;renderStepNoSpeak();window.scrollTo(0,sc)}
+function renderStepNoSpeak(){const v=S.voice;S.voice=false;renderStep();S.voice=v}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal();if(e.key==='Enter'&&e.target.id==='gateIn')document.querySelector('[data-act=gateGo]').click()});
+
+/* ---------- 시작 ---------- */
+S.lastVisit=today();save();
+showTab('home');
+if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname!=='claude.ai'&&!/claude/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{})}catch(e){}}
+</script>
+</body>
+</html>
