@@ -283,7 +283,11 @@ function renderListen() {
 /* ---------- 그리기 판 ---------- */
 const cv = {}; let size = 400; let dpr = 1; let mode = 'ink'; let tool = 'pen'; let paintColor = '#ff8fb0';
 let active = null; let penSeen = false; let hintTimer = 0;
-const SIZES = { ink: [4, 7, 12], paint: [14, 26, 42] }; const sizeIx = { ink: 1, paint: 1 };
+const SIZES = { ink: [2, 4, 7, 12], paint: [7, 14, 26, 42] }; const sizeIx = { ink: 2, paint: 2 };
+const SIZE_NAMES = ['아주 가늘게', '가늘게', '보통', '굵게'];
+function sizesHTML() {
+  return `<span class="sizes" role="group" aria-label="굵기">${SIZES[mode].map((w, i) => { const px = Math.max(4, Math.min(30, w * (mode === 'ink' ? 1.6 : 0.7))); return `<button class="size${sizeIx[mode] === i ? ' on' : ''}" data-sz="${i}" aria-label="${SIZE_NAMES[i]}" title="${SIZE_NAMES[i]}"><i style="width:${px}px;height:${px}px${mode === 'paint' ? ';background:' + paintColor : ''}"></i></button>`; }).join('')}</span>`;
+}
 const PAINTS = ['#ff5d5d', '#ff9f43', '#ffd93d', '#6bd66b', '#4cc3ff', '#7c5cff', '#ff8fb0', '#a0703e', '#9aa3b5'];
 const INK = '#2d2440';
 ['cvGuide', 'cvPaint', 'cvInk', 'cvFx'].forEach((id) => { cv[id] = $(id); });
@@ -412,7 +416,7 @@ function renderTools() {
     t.innerHTML = `
       <button class="tool${tool === 'pen' ? ' on' : ''}" data-t="pen">${IC.pen}연필</button>
       <button class="tool${tool === 'erase' ? ' on' : ''}" data-t="erase">${IC.eraser}지우개</button>
-      <span class="sizes" role="group" aria-label="굵기">${SIZES[mode].map((w, i) => `<button class="size${sizeIx[mode] === i ? ' on' : ''}" data-sz="${i}" aria-label="${['가늘게', '보통', '굵게'][i]}"><i style="width:${Math.min(30, w * (mode === 'ink' ? 1.6 : 0.7))}px;height:${Math.min(30, w * (mode === 'ink' ? 1.6 : 0.7))}px${mode === 'paint' ? ';background:' + paintColor : ''}"></i></button>`).join('')}</span>
+      ${sizesHTML()}
       <button class="tool" data-a="undo">${IC.undo}되돌리기</button>
       <button class="tool" data-a="clear">${IC.trash}다 지우기</button>
       ${run.level === 4 ? `<button class="tool" data-a="hint">${IC.eye}힌트</button>` : ''}
@@ -422,7 +426,7 @@ function renderTools() {
     t.innerHTML = `
       <button class="tool${tool === 'pen' ? ' on' : ''}" data-t="pen">${IC.brush}붓</button>
       <button class="tool${tool === 'erase' ? ' on' : ''}" data-t="erase">${IC.eraser}지우개</button>
-      <span class="sizes" role="group" aria-label="굵기">${SIZES[mode].map((w, i) => `<button class="size${sizeIx[mode] === i ? ' on' : ''}" data-sz="${i}" aria-label="${['가늘게', '보통', '굵게'][i]}"><i style="width:${Math.min(30, w * (mode === 'ink' ? 1.6 : 0.7))}px;height:${Math.min(30, w * (mode === 'ink' ? 1.6 : 0.7))}px${mode === 'paint' ? ';background:' + paintColor : ''}"></i></button>`).join('')}</span>
+      ${sizesHTML()}
       <button class="tool" data-a="undo">${IC.undo}되돌리기</button>
       <button class="btn ghost small" data-a="skip">건너뛰기</button>
       <button class="btn mint" data-a="painted">${IC.check} 다 칠했어요</button>`;
@@ -439,7 +443,13 @@ function renderTools() {
 function toolAction(a) {
   sfx.tap();
   if (a === 'undo') { list().pop(); redraw(mode); }
-  else if (a === 'clear') { run.ink = []; run.spoken.clear(); redraw('ink'); }
+  else if (a === 'clear') {
+    if (!run.ink.length) return;
+    modal(`<h2>다 지울까요?</h2><p>지금까지 그린 선이 모두 사라져요.</p><div class="row"><button class="btn ghost" id="clrNo">그대로 두기</button><button class="btn pink" id="clrYes">다 지우기</button></div>`, () => {
+      $('clrNo').onclick = closeModal;
+      $('clrYes').onclick = () => { closeModal(); run.ink = []; run.spoken.clear(); redraw('ink'); };
+    });
+  }
   else if (a === 'hint') { clearTimeout(hintTimer); drawGuide(true); hintTimer = setTimeout(() => drawGuide(), 2000); }
   else if (a === 'done') finishDrawing();
   else if (a === 'skip' || a === 'painted') startQuiz();
