@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>쓱쓱 영어 미술관</title>
+<meta name="theme-color" content="#7c5cff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <section id="home" class="screen on"></section>
+  <section id="listen" class="screen"></section>
+  <section id="draw" class="screen">
+    <header class="bar">
+      <button class="icon back" id="drawBack" aria-label="뒤로">‹</button>
+      <div class="bar-mid"><b id="drawWord"></b><span id="drawLevel"></span></div>
+      <button class="icon" id="sayAgain" aria-label="단어 다시 듣기">🔊</button>
+    </header>
+    <p class="helper" id="drawHelp"></p>
+    <div class="board" id="board">
+      <canvas id="cvGuide"></canvas>
+      <canvas id="cvPaint"></canvas>
+      <canvas id="cvInk"></canvas>
+      <canvas id="cvFx"></canvas>
+      <div class="partpop" id="partPop"></div>
+    </div>
+    <div class="palette" id="palette"></div>
+    <footer class="tools" id="tools"></footer>
+  </section>
+  <section id="quiz" class="screen"></section>
+  <section id="speak" class="screen"></section>
+  <section id="title" class="screen"></section>
+  <section id="gallery" class="screen"></section>
+  <section id="parent" class="screen"></section>
+</div>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<div class="confetti" id="confetti"></div>
+<svg id="measure" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
