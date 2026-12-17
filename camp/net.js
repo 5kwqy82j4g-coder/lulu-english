@@ -10,7 +10,7 @@ const Q=new URLSearchParams(location.search);
 const LOCAL=Q.has('local');
 const BROKERS=Q.get('mqtt')?Q.get('mqtt').split(','):['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const DIRECT=!Q.has('nodirect');
-const ROOT='lulucamp/v2/';
+const ROOT=(typeof NET_ROOT==='string'&&NET_ROOT)||'lulucamp/v2/';  // 다른 게임(tower.html)은 NET_ROOT 로 자기 방 번호 공간을 씀
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
 const rnd=n=>Math.random().toString(36).slice(2,2+n);
 const err=(code,diag)=>({code,diag:diag||''});

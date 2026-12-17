@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>냥냥 별사탕 지키기</title>
+<meta name="theme-color" content="#ffb3cf">
+<link rel="icon" href="icons/icon-192.png">
+<script>/* 설치한 Lulu 앱 창 안에서 열렸을 때 시작 화면에서 멈추지 않게: camp.html 과 같은 처리 */
+(function(){var sa=function(){return !!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)};
+var paint=function(){requestAnimationFrame(function(){document.documentElement.style.outline=document.documentElement.style.outline?'':'0 solid transparent'})};
+document.addEventListener('visibilitychange',function(){if(document.hidden){if(sa())setTimeout(function(){if(document.hidden)window.close()},50);return}paint()});
+window.addEventListener('pageshow',paint);window.addEventListener('load',paint)})();
+/* 다른 게임과 방 번호가 섞이지 않게 이 게임만의 중계 주제를 씀 (camp/net.js) */
+var NET_ROOT='lulutower/v1/';</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* 냥냥 별사탕 지키기 (docs/TOWER.md) — 태블릿 두 대 협동 타워디펜스. Lulu와 영어 놀이와는 별개 게임 */
+:root{--ink:#3a2456;--soft:#7a6a92;--pink:#ff6f9f;--blue:#4f8dff;--sun:#ffc23a;--mint:#3cc9a0;--card:#fff;--line:#ecd9f2}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{background:linear-gradient(#ffe3ef,#fff4e0 60%,#d8f3c8);color:var(--ink);font:18px/1.5 "Jua","Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+body.playing{overflow:hidden;touch-action:none;background:#5c9c48}
+.en{font-family:"Baloo 2","Jua",sans-serif;font-weight:800}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+.scr{max-width:900px;margin:0 auto;padding:16px max(3vw,14px) 40px}
+h1{font-size:clamp(30px,5.5vw,46px);font-weight:400;margin:8px 0 0;text-align:center;line-height:1.15}
+.sub{text-align:center;color:var(--soft);margin:2px 0 14px}
+h2{font-size:21px;font-weight:400;margin:16px 0 8px;text-align:center}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.btn{border:0;border-radius:22px;background:var(--pink);color:#fff;padding:12px 26px;min-height:64px;font-size:24px;box-shadow:0 5px 0 #d94d7d}
+.btn.sun{background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #d9a020}
+.btn.mint{background:var(--mint);box-shadow:0 5px 0 #2a9e7c}
+.btn.blue{background:var(--blue);box-shadow:0 5px 0 #2f62c4}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.btn:disabled{opacity:.45}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:620px;margin:0 auto}
+.wh{background:var(--card);border:5px solid transparent;border-radius:24px;padding:12px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;align-items:center;gap:2px}
+.wh .ic{font-size:52px;line-height:1.1}.wh b{font-weight:400;font-size:24px}.wh small{color:var(--soft);font-size:15px}
+.wh.on.L{border-color:var(--pink);background:#ffe1ec}.wh.on.R{border-color:var(--blue);background:#e1ecff}
+.go{margin-top:22px}
+.note{text-align:center;color:var(--soft);font-size:16px;min-height:1.5em;margin-top:10px}
+.best{text-align:center;font-size:22px;margin-top:14px;color:#e0a100}
+.corner{position:fixed;right:12px;top:10px;border:0;background:rgba(255,255,255,.75);border-radius:16px;padding:6px 12px;font-size:16px;color:var(--soft)}
+.code{font-size:min(22vw,150px);letter-spacing:.12em;text-align:center;line-height:1.1;margin:10px 0;color:var(--pink)}
+.msg{text-align:center;font-size:20px;min-height:3em}
+.diag{display:block;margin-top:6px;font-size:12px;opacity:.55}
+.jcode{display:flex;gap:12px;justify-content:center;margin:12px 0}
+.jcode span{width:74px;height:90px;border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--line);display:grid;place-items:center;font-size:56px;color:var(--pink)}
+.keys{display:grid;grid-template-columns:repeat(3,96px);gap:10px;justify-content:center}
+.k{height:72px;border:0;border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--line);font-size:32px}
+.k:active{transform:translateY(3px)}
+/* 게임 화면: 10밤 버티기(camp.html)와 같은 풀밭·흰 알약 */
+#game{position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:8px 10px calc(8px);flex-wrap:wrap;pointer-events:none;z-index:3}
+.top .grow{flex:1}
+.pill{background:rgba(255,255,255,.88);border-radius:999px;padding:3px 12px;box-shadow:0 3px 0 rgba(31,42,90,.18);display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:19px}
+.pill.big{font-size:24px}
+#nightB{pointer-events:auto;min-height:52px;font-size:21px;padding:6px 18px;border-radius:999px;background:#5b5fc7;box-shadow:0 4px 0 #3c3f99}
+#nightB.sure{background:#ff6f9f;box-shadow:0 4px 0 #d94d7d}
+.bot{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:3}
+.bot .btn{min-height:58px;font-size:21px;padding:8px 18px}
+#spellB.ready{animation:glow 1s infinite alternate}
+@keyframes glow{from{box-shadow:0 5px 0 #d9a020,0 0 0 rgba(255,194,58,0)}to{box-shadow:0 5px 0 #d9a020,0 0 22px rgba(255,194,58,.95)}}
+#pzB,#mapB{min-width:58px;padding:8px 12px}
+#banner{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;z-index:9;background:rgba(255,255,255,.95);border-radius:28px;padding:14px 30px;text-align:center;transition:all .3s;box-shadow:0 8px 0 rgba(31,42,90,.18)}
+#banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner b{display:block;font-weight:400;font-size:clamp(26px,4.5vw,40px)}#banner small{display:block;font-size:19px;color:var(--soft)}
+.chars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:620px;margin:0 auto}
+.ch{background:var(--card);border:4px solid transparent;border-radius:22px;padding:6px 4px 8px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;align-items:center}
+.ch svg{width:100%;max-width:110px;height:auto;aspect-ratio:160/190}
+.ch.on{border-color:var(--pink);background:#ffe1ec}
+/* 창 */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(40,20,60,.5);display:flex;align-items:center;justify-content:center;padding:14px}
+.card{background:#fff;border-radius:28px;padding:18px 20px 22px;max-width:620px;width:100%;box-shadow:0 8px 0 rgba(0,0,0,.15);text-align:center}
+.card h3{font-weight:400;font-size:26px;margin:0 0 8px}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 12px}
+.pick{border:0;border-radius:20px;background:#fff6fb;box-shadow:0 4px 0 var(--line);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pick.lock{opacity:.55}
+.pick .ic{font-size:46px;line-height:1.1;height:56px;display:grid;place-items:center}.pick small{color:var(--soft);font-size:14px}.pick .cost{font-size:20px;color:#d98a00}
+.pick:disabled{opacity:.4}
+.stars{font-size:64px;letter-spacing:6px;color:#ffc23a;text-shadow:0 3px 0 #e09a00}
+.stars .off{color:#e6dde9;text-shadow:none}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:30;background:rgba(58,36,86,.92);color:#fff;border-radius:18px;padding:10px 20px;font-size:21px;max-width:90vw;text-align:center;pointer-events:none}
+.set label{display:block;text-align:left;margin:10px 0 4px;color:var(--soft);font-size:16px}
+.set input{width:100%;font:inherit;font-size:22px;border:3px solid var(--line);border-radius:14px;padding:8px 12px}
+.seg{display:flex;gap:8px}.seg button{flex:1;border:3px solid var(--line);background:#fff;border-radius:14px;padding:8px;font-size:19px}.seg button.on{border-color:var(--pink);background:#ffe1ec}
+/* 문제 창 (tower/quiz.js) */
+.qz{position:fixed;inset:0;z-index:25;background:rgba(40,20,60,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+.qbox{position:relative;background:#fff;border-radius:28px;padding:16px 18px 18px;max-width:700px;width:100%;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.qx{position:absolute;right:10px;top:8px;border:0;background:none;font-size:26px;color:var(--soft)}
+.qt{font-size:22px;margin-bottom:6px}.qtt{font-size:17px;color:#d98a00}
+.qa{display:flex;flex-direction:column;align-items:center;gap:4px}
+.qa .big{font-size:84px;line-height:1.1}.qa .ko{color:var(--soft);font-size:17px}
+.qa .math{font-size:56px;margin:6px 0 10px}
+.spk{border:0;border-radius:18px;background:#e9f2ff;color:var(--blue);padding:6px 16px;font-size:18px;display:flex;align-items:center;gap:6px}
+.qc{display:grid;gap:10px;margin-top:12px}.qc.ch3{grid-template-columns:repeat(3,1fr)}.qc.ch4{grid-template-columns:repeat(4,1fr)}
+.qo{border:0;border-radius:20px;background:#fff6fb;box-shadow:0 4px 0 var(--line);min-height:86px;font-size:34px}
+.qo .em{font-size:60px}.qo .letter{font-size:52px}
+.qo.good{background:#c9f5e4}.qo.bad{background:#ffd3dd}
+.qc.tiles{display:flex;flex-wrap:wrap;justify-content:center}
+.tile{width:70px;height:74px;border:0;border-radius:16px;background:#fff6fb;box-shadow:0 5px 0 var(--line);font-size:40px}
+.tile:disabled{opacity:.3}.tile.del{font-size:30px;background:#f1ecf5}
+.tile.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.slots{display:flex;gap:8px;justify-content:center;margin-top:6px}
+.slots span{width:56px;height:62px;border-bottom:5px solid var(--pink);font:800 42px "Baloo 2",sans-serif;display:grid;place-items:center}
+.qf{min-height:1.6em;font-size:22px;margin-top:10px}.qf.ok{color:#1f9c6f}.qf.no{color:#d94d7d}
+@media (max-height:620px){.qa .big{font-size:60px}.qo{min-height:70px}.bot .btn{min-height:50px;font-size:18px}.pill{font-size:17px}}
+</style>
+</head>
+<body>
+<!-- 처음 화면 -->
+<section id="home" class="scr">
+ <button class="corner" id="parentB">⚙️ 부모 메뉴</button>
+ <h1>🐱 냥냥 별사탕 지키기 🍬</h1>
+ <p class="sub">낮에는 마당을 다니며 선물 상자 문제를 풀고 타워를 지어요. 밤에는 함께 먼지 구름을 막아요!</p>
+ <h2>내 캐릭터</h2><div class="chars" id="chars"></div>
+ <h2>이 태블릿의 문제</h2>
+ <div class="who">
+  <button class="wh L" data-who="kid"><span class="ic">🧒</span><b>아이</b><small>쉬운 문제</small></button>
+  <button class="wh R" data-who="adult"><span class="ic">🧑</span><b>어른</b><small>어려운 문제</small></button>
+ </div>
+ <div class="row go">
+  <button class="btn" id="hostB">🏠 방 만들기</button>
+  <button class="btn blue" id="joinB">🚪 방 들어가기</button>
+  <button class="btn alt" id="soloB">🐾 혼자 하기</button>
+ </div>
+ <div class="best" id="best"></div>
+ <p class="note">태블릿 두 대로 할 때는 한 대에서 방을 만들고, 다른 한 대에서 방 번호를 넣어요.</p>
+</section>
+
+<!-- 방 만들기: 기다리기 -->
+<section id="wait" class="scr" hidden>
+ <h2>방 번호</h2>
+ <div class="code en" id="code">····</div>
+ <div class="msg" id="waitMsg">방을 만들고 있어요…</div>
+ <div class="row"><button class="btn mint" id="startB" disabled>▶ 시작하기</button><button class="btn alt" id="waitBack">돌아가기</button></div>
+</section>
+
+<!-- 방 들어가기 -->
+<section id="join" class="scr" hidden>
+ <h2>친구 태블릿에 나온 방 번호를 눌러요</h2>
+ <div class="jcode en" id="jcode"><span></span><span></span><span></span><span></span></div>
+ <div class="keys" id="keys"></div>
+ <div class="msg" id="joinMsg"></div>
+ <div class="row"><button class="btn alt" id="joinBack">돌아가기</button></div>
+</section>
+
+<!-- 게임 -->
+<section id="game" hidden>
+ <canvas id="cv"></canvas>
+ <div class="top">
+  <span class="pill big" id="hN">☀️ 1번째 낮</span>
+  <span class="pill" id="hJar">🫙 10/10</span>
+  <span class="pill big" id="hCandy">🍬 16</span>
+  <span class="pill" id="hInfo"></span>
+  <span class="grow"></span>
+  <button class="btn" id="nightB">🌙 밤 시작</button>
+ </div>
+ <div class="bot">
+  <button class="btn sun" id="spellB">✨ 마법 0/6</button>
+  <button class="btn alt" id="mapB" aria-label="마당 전체 보기">🗺</button>
+  <button class="btn alt" id="pzB" aria-label="멈춤">⏸</button>
+ </div>
+</section>
+
+<!-- 짓기·키우기 -->
+<div class="modal" id="pop" hidden><div class="card" id="popC"></div></div>
+<!-- 멈춤 -->
+<div class="modal" id="pause" hidden><div class="card"><h3>잠깐 멈췄어요</h3><div class="row"><button class="btn mint" id="resumeB">▶ 계속하기</button><button class="btn alt" id="quitB">그만하기</button></div><p class="note" id="quitNote"></p></div></div>
+<!-- 실패 -->
+<div class="modal" id="lost" hidden><div class="card"><h3>앗, 별사탕 병이 비었어요!</h3><p>괜찮아요. 해 질 녘으로 돌아가서 다시 해 봐요.<br>응원 별사탕 🍬 8개와 새 선물 상자를 줄게요.</p><div class="row"><button class="btn" id="retryB">↻ 이번 밤 다시 하기</button></div></div></div>
+<!-- 끝 -->
+<div class="modal" id="end" hidden><div class="card"><h3>별사탕 병을 지켜 냈어요! 🎉</h3><div class="stars" id="endStars"></div><p id="endInfo"></p><div class="row"><button class="btn" id="againB">↻ 다시 하기</button><button class="btn alt" id="homeB">처음으로</button></div></div></div>
+<!-- 아침 선물 고르기 -->
+<div class="modal" id="morn" hidden><div class="card" id="mornC"></div></div>
+<!-- 연결 끊김(손님) -->
+<div class="modal" id="gone" hidden><div class="card"><h3>친구 태블릿과 연결이 끊겼어요</h3><p>방을 만든 태블릿에서 게임이 아직 열려 있으면, 같은 방 번호로 다시 들어올 수 있어요.</p><div class="row"><button class="btn" id="goneB">처음으로</button></div></div></div>
+<!-- 부모 메뉴 -->
+<div class="modal" id="parent" hidden><div class="card" id="parentC"></div></div>
+<div class="toast" id="toast" hidden></div>
+<div id="banner"></div>
+
+<script src="shared/content.js?v=20261217-110808"></script>
+<script src="shared/chars.js?v=20261217-110808"></script>
+<script src="shared/voice.js?v=20261217-110808"></script>
+<script>/* 캐릭터 그림(shared/chars.js)이 쓰는 꾸미기 정보: Lulu와 영어 놀이 저장에서 읽기만 함(camp.html 과 같음). 이 게임은 lulu-progress 에 쓰지 않는다 */
+let state={};try{const s=JSON.parse(localStorage.getItem('lulu-progress')||'{}');if(s&&typeof s==='object')state={me:s.me,luluLook:s.luluLook,game:s.game&&{equip:s.game.equip}}}catch(e){}</script>
+<script src="camp/net.js?v=20261217-110808"></script>
+<script src="tower/sim.js?v=20261217-110808"></script>
+<script src="tower/quiz.js?v=20261217-110808"></script>
+<script src="tower/game.js?v=20261217-110808"></script>
+</body>
+</html>
