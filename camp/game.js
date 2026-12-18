@@ -272,12 +272,14 @@ function craft(pid,rid){const p=G.players[pid];const R=RECIPES.find(r=>r.id===ri
  if(R.id==='torch'&&nT>=R.max||R.id==='lamp'&&nL>=R.max||(R.id==='fence'||R.id==='bigfence')&&G.fences.length>=FENCE_MAX){msgTo(pid,`${R.n}는 더 세울 수 없어요`);return}
  quiz(pid,{k:'craft',r:rid},`${R.e} ${R.n} 만들기`)}
 function quiz(pid,ctx,title,opt){const p=G.players[pid];if(!p||p.quiz)return;const qid=nid();p.quiz=true;G.quizzes[qid]={pid,ctx};
- if(pid===myId){$('craft').hidden=true;CAMPD.close();CAMPW.ask(ME.level,title,opt).then(r=>quizDone(qid,r.ok,r.word))}else send({t:'quiz',qid,title,opt});return qid}
-function quizDone(qid,ok,word){const q=G.quizzes[qid];if(!q)return;delete G.quizzes[qid];const p=G.players[q.pid];if(p)p.quiz=false;
+ if(pid===myId){$('craft').hidden=true;CAMPD.close();CAMPW.ask(ME.level,title,opt).then(r=>quizDone(qid,r.ok,r.word,r.cancel))}else send({t:'quiz',qid,title,opt});return qid}
+function quizDone(qid,ok,word,cancel){const q=G.quizzes[qid];if(!q)return;delete G.quizzes[qid];const p=G.players[q.pid];if(p)p.quiz=false;
  /* 금색 단어 카드: 같은 단어를 3번 맞히면 (addWord) */
  if(ok)addWord(word,q.pid);
  const c=q.ctx;
  if(c.k==='mb'||c.k==='mbn'){mbDone(qid,c.k,ok,q.pid);return}
+ /* ✖ 그만하기: 보상도 벌도 없이 닫기. 같은 곳에서 다시 누르면 또 할 수 있어요 */
+ if(cancel){msgTo(q.pid,'괜찮아요! 다시 하고 싶으면 또 눌러요');return}
  if(c.k==='fish'){if(ok){catchCrit(c.c,q.pid);if(c.c==='fish'){add('fish',1);msgTo(q.pid,'🐟 물고기 +1 · 식당에서 써요')}else{add('ammo',3);msgTo(q.pid,'🏹 +3')}chalBump('fish')}return}
  if(c.k==='isle'){if(!ok){msgTo(q.pid,'아쉬워요! 다시 해 봐요');return}if(!G.br||G.br.got)return;G.br.got=true;const R={wood:5,stone:4,berry:3,ammo:8};addAll(R);fxAll({k:'pop',x:ISLE.x,y:ISLE.y-70,s:'💎 '+giftS(R)});bannerAll('💎 섬 보물!',giftS(R),3000);sfxAll('up');return}
  if(!ok){msgTo(q.pid,c.k==='fireq'?'아쉬워요! 모닥불 옆에서 다시 풀어요':c.k==='weather'?'괜찮아요! 다음에 맞혀요':'아쉬워요! 다시 해 봐요');return}
@@ -931,7 +933,7 @@ function hostMsg(m){if(fsMsg(m))return;if(!G&&m.t!=='hello')return;const p=G&&G.
  if(m.t==='in'){if(!p.down&&!p.quiz){p.x=Math.max(30,Math.min(W-30,+m.x||0));p.y=Math.max(60,Math.min(H-20,+m.y||0));p.face=m.f<0?-1:1}}
  else if(m.t==='act')act(1);
  else if(m.t==='craft')craft(1,m.r);
- else if(m.t==='qr')quizDone(m.qid,!!m.ok,m.w);
+ else if(m.t==='qr')quizDone(m.qid,!!m.ok,m.w,!!m.c);
  else if(m.t==='care'||m.t==='sig'||m.t==='pot'||m.t==='board'||m.t==='hs')hostAct(1,m)
  else if(m.t==='skip'){if(G.ph==='day')G.t=Math.min(G.t,3)}}
 function onGuestLeave(){link=null;const bye=guestBye;guestBye=false;if(G&&G.players[1]){const p=G.players[1];p.on=false;p.quiz=false;Object.keys(G.quizzes).forEach(k=>{if(G.quizzes[k].pid===1)delete G.quizzes[k]});if(G.pz===2)G.pz=1;toast(bye?'친구가 그만했어요. 같은 방 번호로 다시 들어올 수 있어요':'친구 연결이 끊겼어요. 같은 방 번호로 다시 들어올 수 있어요')}else waitUI()}
@@ -967,7 +969,7 @@ function guestMsg(m){
  else if(m.t==='sfx')sfx(m.k);
  else if(m.t==='msg')toast(m.m);
  else if(m.t==='ban')banner(m.m,m.s,m.ms);
- else if(m.t==='quiz'){$('craft').hidden=true;CAMPW.ask(ME.level,m.title,m.opt&&typeof m.opt==='object'?m.opt:{}).then(r=>link&&link.send({t:'qr',qid:m.qid,ok:r.ok,w:r.word}))}
+ else if(m.t==='quiz'){$('craft').hidden=true;CAMPW.ask(ME.level,m.title,m.opt&&typeof m.opt==='object'?m.opt:{}).then(r=>link&&link.send({t:'qr',qid:m.qid,ok:r.ok,w:r.word,c:r.cancel?1:0}))}
  else if(m.t==='end')showEnd(m)
  else if(m.t==='qx')CAMPW.close(typeof m.m==='string'?m.m.slice(0,60):'')
  else if(m.t==='say'){try{CAMPW.speak(String(m.s||'').slice(0,200))}catch(e){}}
@@ -978,7 +980,7 @@ function guestMsg(m){
 let END=null;
 const peer=o=>{if(link)link.send(o)};
 function showEnd(d){show('end');if(HAS_MUS)try{musSong('campDay')}catch(e){}try{chime(true)}catch(e){}
- $('quiz').hidden=true;$('coach').hidden=true;CAMPD.close();$('sigM').hidden=true;
+ $('quiz').hidden=true;$('qX').hidden=true;$('coach').hidden=true;CAMPD.close();$('sigM').hidden=true;
  END={words:Array.isArray(d.words)?d.words.filter(w=>typeof w==='string'):[],gold:Array.isArray(d.gold)?d.gold:[],saved:Array.isArray(d.saved)?d.saved.filter(k=>FRIENDS.some(f=>f[0]===k)):[],
   theme:THEMES[d.theme|0]||THEMES[0],cst:Math.max(0,d.cst|0),dresser:d.dresser|0,solo:!!d.solo||ROLE==='solo',wear:{},done:false,stars:0};
  $('fsS').hidden=false;$('endS').hidden=true;fsDraw();

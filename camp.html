@@ -220,6 +220,8 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 .pond{width:min(70vw,360px);height:150px;border-radius:50%;background:radial-gradient(#8fd3f5,#4fa6d8);display:grid;place-items:center}
 .bob{font-size:64px;transition:transform .15s}.bob.bite{animation:bite .3s infinite}@keyframes bite{50%{transform:translateY(14px) rotate(10deg)}}
 .catch{font-size:90px}
+#qX{position:fixed;z-index:13;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));border:0;border-radius:999px;background:rgba(255,255,255,.95);color:var(--ink);padding:10px 20px;font-size:20px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#qX:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .qb.qclose{border:0;border-radius:999px;background:rgba(255,255,255,.9);padding:6px 18px;font-size:18px}
 @media (max-height:520px){#careB,#sigB{width:76px;height:76px}#careB span,#sigB span{font-size:28px}.sg{width:100px;height:80px}}
 </style>
@@ -307,18 +309,19 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
  </div>
 </section>
 <div class="quiz" id="quiz" hidden></div>
+<button type="button" id="qX" hidden aria-label="문제 그만하기">✖ 그만하기</button>
 <div id="banner"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="shared/content.js?v=20261218-120902"></script>
-<script src="shared/chars.js?v=20261218-120902"></script>
-<script src="shared/voice.js?v=20261218-120902"></script>
-<script src="shared/music.js?v=20261218-120902"></script>
+<script src="shared/content.js?v=20261218-134623"></script>
+<script src="shared/chars.js?v=20261218-134623"></script>
+<script src="shared/voice.js?v=20261218-134623"></script>
+<script src="shared/music.js?v=20261218-134623"></script>
 <script>/* 꾸민 모습만 읽기 전용으로(앱 기록 lulu-progress 에는 쓰지 않음) */
 let state={};try{const s=JSON.parse(localStorage.getItem('lulu-progress')||'{}');if(s&&typeof s==='object')state={me:s.me,luluLook:s.luluLook,game:s.game&&{equip:s.game.equip}}}catch(e){}</script>
-<script src="camp/net.js?v=20261218-120902"></script>
-<script src="camp/play.js?v=20261218-120902"></script>
-<script src="camp/words.js?v=20261218-120902"></script>
-<script src="camp/game.js?v=20261218-120902"></script>
+<script src="camp/net.js?v=20261218-134623"></script>
+<script src="camp/play.js?v=20261218-134623"></script>
+<script src="camp/words.js?v=20261218-134623"></script>
+<script src="camp/game.js?v=20261218-134623"></script>
 <script>document.title='루루 캠프: 10밤 버티기'</script>
 </body>
 </html>
