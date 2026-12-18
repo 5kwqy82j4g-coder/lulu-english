@@ -61,13 +61,16 @@ function ask(level,title,opt){
   const pickNeed=false,answer=w;if(TESTQ){window.__qa=answer;window.__qm=cq&&cq.mode}
   const sayLine=ty==='weather'&&level==='easy'?WEATHER[w][0]:cq?(cq.mode==='give'||cq.mode==='feel'||cq.mode==='spellNeed'?`I'm ${cq.need}!`:`I want ${aWord(cq.item)}!`):w;
   /* o.silent: 맞힌/틀린 글을 따로 안 씀, o.ms: 닫히기까지 시간 */
-  const finish=(ok,o)=>{if(done)return;done=true;closeFn=null;o=o||{};
+  /* ✖ 그만하기: 어느 문제든 보상 없이 닫고, 다시 눌러서 또 할 수 있어요 */
+  const qx=document.getElementById('qX');
+  const finish=(ok,o)=>{if(done)return;done=true;closeFn=null;o=o||{};if(qx)qx.hidden=true;
    if(!o.silent){if(ok){try{chime(false)}catch(e){}if(miss[w]){miss[w]--}}else{miss[w]=(miss[w]||0)+1}
     speak(cq&&cq.mode==='give'?answer:sayLine);
     const r=box.querySelector('.qres');if(r)r.innerHTML=ok?`<b class="good">맞았어요! ⭐</b>${o.extra||''}`:`<b class="bad">정답은 <span class="en">${esc(answer)}</span> ${pic(answer)}</b>`}
-   setTimeout(()=>{box.hidden=true;box.className='quiz';box.innerHTML='';res({ok,word:w})},o.ms!=null?o.ms:ok?900:1900)};
+   setTimeout(()=>{box.hidden=true;box.className='quiz';box.innerHTML='';res({ok,word:w,cancel:!!o.cancel})},o.ms!=null?o.ms:ok?900:1900)};
   closeFn=m=>{if(done)return;if(m){const r=box.querySelector('.qres');if(r)r.innerHTML=`<b class="good">${esc(m)}</b>`}finish(false,{silent:true,ms:m?1400:0})};
   box.className='quiz';box.hidden=false;
+  if(qx){qx.hidden=false;qx.onclick=e=>{e.stopPropagation();if(!done)finish(false,{silent:true,ms:0,cancel:true})}}
   const head=`<div class="qt">${esc(title)}</div>`;
   const pickBtns=(opts,label)=>`<div class="qopts">${opts.map(o=>`<button type="button" class="qo pic" data-w="${esc(o.w)}"><span class="emo">${o.e}</span>${label?`<span class="en qlab">${esc(o.w)}</span>`:''}</button>`).join('')}</div><div class="qres"></div>`;
   const wirePick=()=>box.querySelectorAll('.qo').forEach(b=>b.addEventListener('click',()=>{if(done)return;const ok=b.dataset.w===answer;b.classList.add(ok?'right':'wrong');if(!ok){const r=box.querySelector(`.qo[data-w="${CSS.escape(answer)}"]`);if(r)r.classList.add('right')}finish(ok)}));
@@ -161,14 +164,13 @@ function sound(c){if(TESTQ)window.__snd=(window.__snd||[]).concat(c);try{hush();
 const NOISE={cat:'Meow!',dog:'Woof!',pig:'Oink!',cow:'Moo!',duck:'Quack!',hen:'Cluck!',sheep:'Baa!',goat:'Maa!',frog:'Ribbit!',bee:'Buzz!',lion:'Roar!',bird:'Tweet!',owl:'Hoot!',horse:'Neigh!',snake:'Hiss!',tiger:'Roar!',monkey:'Ooh ooh!',bus:'Beep beep!',car:'Vroom!',van:'Beep!',bell:'Ding dong!',drum:'Boom boom!',ship:'Toot toot!',boat:'Splash!',fox:'Yip!',whale:'Splash!'};
 /* 지금 열린 문제를 닫아요(방을 만든 쪽이 정함: 마법 쪽지 등). m 이 있으면 잠깐 보여 주고 닫아요 */
 let closeFn=null;function close(m){if(closeFn)closeFn(m)}
-const qbClose=(box,finish,label)=>{box.insertAdjacentHTML('beforeend',`<button type="button" class="qb qclose">${label||'닫기'}</button>`);box.querySelector('.qclose').addEventListener('click',()=>finish(false,{silent:true,ms:0}))};
 const shape=(c,s)=>`<span class="mshape" style="color:${CAMPD.MCOL[c]}">${CAMPD.MSH[s]}</span>`;
 /* 마법 상자 자물쇠: 쪽지대로 색깔 모양을 차례로 눌러요. 틀리면 처음부터, 시간 제한 없음 */
 function lock(box,head,opt,level,finish){const seq=opt.seq,line=CAMPD.mbLine(seq);let i=0;
  const draw=msg=>{box.innerHTML=head+(opt.solo?`<div class="qq"><span class="en">${esc(line)}</span></div><button class="qsay" type="button">${SPK} 다시 듣기</button>`
    :`<div class="qq">🔮 친구가 쪽지를 읽어 줘요<br><span class="ko">잘 듣고 차례로 눌러요</span></div>`)+
   `<div class="mprog">${seq.map((_,k)=>k<i?'🔓':'🔒').join(' ')}</div><div class="qopts">${opt.opts.map(([c,s])=>`<button type="button" class="qo mbk" data-c="${c}" data-s="${s}">${shape(c,s)}</button>`).join('')}</div><div class="qres">${msg||''}</div>`;
-  qbClose(box,finish);const sb=box.querySelector('.qsay');if(sb)sb.addEventListener('click',()=>speak(line));
+  const sb=box.querySelector('.qsay');if(sb)sb.addEventListener('click',()=>speak(line));
   box.querySelectorAll('.mbk').forEach(b=>b.addEventListener('click',()=>{if(done())return;const [c,s]=seq[i];speak(b.dataset.c+' '+b.dataset.s);
    if(b.dataset.c===c&&b.dataset.s===s){i++;try{sfxHop()}catch(e){}if(i>=seq.length){draw('<b class="good">🔮 열렸어요! 🎉</b>');finish(true,{silent:true,ms:1300})}else draw('<b class="good">좋아요! 다음 ▶</b>')}
    else{i=0;draw('<b class="bad">다시 처음부터 해 봐요 🔄</b>')}}))};
@@ -178,11 +180,11 @@ function lock(box,head,opt,level,finish){const seq=opt.seq,line=CAMPD.mbLine(seq
 function note(box,head,opt,level,finish){const line=CAMPD.mbLine(opt.seq);
  box.innerHTML=head+`<div class="mnote"><div class="en">${esc(line)}</div>${level==='easy'?`<div class="npics">${opt.seq.map(([c,s])=>shape(c,s)).join(' ➜ ')}</div>`:''}</div>
   <button class="qsay" type="button">${SPK} 들어 보기</button><div class="qq">📢 친구에게 소리 내 읽어 줘요!</div><div class="qres"></div>`;
- qbClose(box,finish,'그만하기');box.querySelector('.qsay').addEventListener('click',()=>speak(line))}
+ box.querySelector('.qsay').addEventListener('click',()=>speak(line))}
 /* 낚시: 찌가 흔들릴 때 '지금!' */
 function fish(box,head,opt,finish){const c=CAMPD.CR(opt.c)||CAMPD.CRIT[0];let bite=false,fin=false,tm=0;
  box.innerHTML=head+`<div class="pond"><span class="bob">🎣</span></div><div class="qq">찌가 흔들리면 <b>지금!</b> 을 눌러요</div><button type="button" class="btn mint qnow">지금!</button><div class="qres"></div>`;
- const f0=finish;finish=(ok,o)=>{fin=true;clearTimeout(tm);f0(ok,o)};qbClose(box,finish,'그만하기');
+ const f0=finish;finish=(ok,o)=>{fin=true;clearTimeout(tm);f0(ok,o)};
  const bob=box.querySelector('.bob'),r=box.querySelector('.qres');
  const gone=()=>fin||!box.contains(bob);
  const wait=()=>{bite=false;bob.classList.remove('bite');tm=setTimeout(()=>{if(gone())return;bite=true;bob.classList.add('bite');try{sfxHop()}catch(e){}
