@@ -13,16 +13,25 @@
     }
     return d + ' Z';
   };
+  // 물결: 높이 y에서 x0부터 x1까지, 한 물결 폭 step, 높이 amp
+  const wave = (y, x0, x1, step, amp) => {
+    let d = `M${x0},${y}`;
+    for (let x = x0; x < x1; x += step) d += ` Q${x + step / 2},${y - amp} ${x + step},${y}`;
+    return d;
+  };
+  const r = (x, y, w, h) => `M${x},${y} L${x + w},${y} L${x + w},${y + h} L${x},${y + h} Z`;
 
   const THEMES = [
     { id: 'animals', ko: '동물 친구들', en: 'Animals', badge: '동물 친구 배지' },
     { id: 'food', ko: '과일과 음식', en: 'Fruit & Food', badge: '냠냠 배지' },
     { id: 'ride', ko: '탈것', en: 'Vehicles', badge: '씽씽 배지' },
     { id: 'nature', ko: '풍경', en: 'Nature', badge: '풍경 화가 배지' },
-    { id: 'art', ko: '명화 따라 그리기', en: 'Masterpieces', badge: '꼬마 거장 배지' }
+    { id: 'art', ko: '명화 따라 그리기', en: 'Masterpieces', badge: '꼬마 거장 배지' },
+    { id: 'story', ko: '옛 동화 친구들', en: 'Storybook Friends', badge: '동화 친구 배지' },
+    { id: 'big', ko: '큰 도화지 풍경', en: 'Big Views', badge: '큰 그림 화가 배지' }
   ];
   // 그림 난이도: 1 쉬움, 2 보통, 3 어려움 (주제마다 기본값)
-  const THEME_DIFF = { animals: 1, food: 1, ride: 2, nature: 2, art: 3 };
+  const THEME_DIFF = { animals: 1, food: 1, ride: 2, nature: 2, art: 3, story: 2, big: 3 };
 
   const DRAWINGS = [
     { id: 'cat', theme: 'animals', word: 'cat', ko: '고양이', phrase: 'a little cat', sentence: 'The cat says meow.', strokes: [
@@ -281,6 +290,198 @@
       { d: 'M20,78 Q100,38 168,70' },
       { d: 'M232,70 Q300,38 380,78', part: 'sky' },
       { d: 'M300,370 L380,250', part: 'bridge' }
+    ] },
+
+    // 옛 동화책 그림 속 친구들 (저작권이 끝난 원작 그림을 단순하게 바꾼 밑그림, 요즘 만화판 모습 아님)
+    { id: 'peter', theme: 'story', word: 'rabbit', ko: '토끼', phrase: 'a rabbit in a jacket', sentence: 'Peter is a little rabbit.',
+      art: { kind: '동화', who: '피터 래빗', ko: '피터 래빗 이야기', en: 'The Tale of Peter Rabbit', by: '베아트릭스 포터', year: 1902 }, strokes: [
+      { d: e(200, 132, 52, 46), part: 'head' },
+      { d: 'M172,96 C150,44 158,12 178,20 C194,30 194,70 190,90' },
+      { d: 'M212,90 C214,60 226,22 246,28 C262,36 248,74 230,98', part: 'ears' },
+      { d: c(182, 126, 6) },
+      { d: c(218, 126, 6), part: 'eyes' },
+      { d: 'M194,146 L206,146 L200,154 Z', part: 'nose' },
+      { d: 'M150,180 C140,220 140,280 160,300 L240,300 C260,280 260,220 250,180 Z', part: 'jacket' },
+      { d: 'M170,180 L200,206 L230,180' },
+      { d: c(200, 232, 5) },
+      { d: c(200, 262, 5), part: 'buttons' },
+      { d: 'M152,196 C126,214 118,240 124,258' },
+      { d: 'M248,196 C274,214 282,240 276,258', part: 'arms' },
+      { d: 'M172,300 L166,350 C150,356 150,366 174,364' },
+      { d: 'M228,300 L234,350 C250,356 250,366 226,364', part: 'feet' }
+    ] },
+    { id: 'alice', theme: 'story', word: 'girl', ko: '소녀', phrase: 'a girl in a dress', sentence: 'Alice is a curious girl.',
+      art: { kind: '동화', who: '앨리스', ko: '이상한 나라의 앨리스', en: "Alice's Adventures in Wonderland", by: '존 테니얼 그림', year: 1865 }, strokes: [
+      { d: c(200, 110, 40), part: 'face' },
+      { d: 'M162,112 C148,48 252,48 238,112 C248,152 258,190 248,214' },
+      { d: 'M162,112 C152,152 142,190 152,214', part: 'hair' },
+      { d: 'M164,86 Q200,62 236,86', part: 'headband' },
+      { d: c(186, 112, 5) },
+      { d: c(214, 112, 5), part: 'eyes' },
+      { d: 'M188,130 Q200,140 212,130', part: 'mouth' },
+      { d: 'M172,160 L228,160 L282,300 L118,300 Z', part: 'dress' },
+      { d: 'M182,182 L218,182 L238,290 L162,290 Z', part: 'apron' },
+      { d: e(164, 172, 18, 14) },
+      { d: e(236, 172, 18, 14), part: 'sleeves' },
+      { d: 'M152,184 L136,240' },
+      { d: 'M248,184 L264,240', part: 'arms' },
+      { d: 'M178,300 L178,350 L160,354' },
+      { d: 'M222,300 L222,350 L240,354', part: 'legs' }
+    ] },
+    { id: 'cheshire', theme: 'story', word: 'grin', ko: '활짝 웃음', phrase: 'a big grin', sentence: 'The cat has a big grin.',
+      art: { kind: '동화', who: '체셔 고양이', ko: '이상한 나라의 앨리스', en: "Alice's Adventures in Wonderland", by: '존 테니얼 그림', year: 1865 }, strokes: [
+      { d: 'M24,304 C120,284 260,292 380,268', part: 'branch' },
+      { d: 'M250,290 L290,240' },
+      { d: e(200, 246, 82, 48), part: 'body' },
+      { d: c(200, 150, 62), part: 'head' },
+      { d: 'M150,114 L150,64 L188,92' },
+      { d: 'M212,92 L250,64 L250,114', part: 'ears' },
+      { d: e(176, 136, 11, 16) },
+      { d: e(224, 136, 11, 16), part: 'eyes' },
+      { d: 'M142,164 Q200,236 258,164', part: 'grin' },
+      { d: 'M150,172 Q200,196 250,172', part: 'teeth' },
+      { d: 'M280,256 C324,270 334,320 302,352', part: 'tail' }
+    ] },
+    { id: 'whiterabbit', theme: 'story', word: 'watch', ko: '시계', phrase: 'a pocket watch', sentence: 'Oh no, the rabbit is late!',
+      art: { kind: '동화', who: '흰 토끼', ko: '이상한 나라의 앨리스', en: "Alice's Adventures in Wonderland", by: '존 테니얼 그림', year: 1865 }, strokes: [
+      { d: e(160, 122, 44, 40), part: 'head' },
+      { d: 'M140,88 C128,32 140,10 154,20 C166,32 164,64 158,84' },
+      { d: 'M176,84 C184,50 198,18 212,26 C224,38 204,70 190,90', part: 'ears' },
+      { d: c(146, 116, 6) },
+      { d: c(176, 116, 6), part: 'eyes' },
+      { d: c(161, 136, 5), part: 'nose' },
+      { d: 'M122,166 C110,230 110,290 130,320 L210,320 C226,290 226,230 206,166 Z', part: 'coat' },
+      { d: 'M140,170 L166,240 L190,170', part: 'vest' },
+      { d: 'M206,192 C234,202 250,196 262,186', part: 'arm' },
+      { d: c(292, 168, 36), part: 'watch' },
+      { d: 'M292,168 L292,144' },
+      { d: 'M292,168 L310,178' },
+      { d: 'M142,320 L132,360 L106,362' },
+      { d: 'M194,320 L202,360 L228,362', part: 'feet' }
+    ] },
+    { id: 'humpty', theme: 'story', word: 'wall', ko: '담', phrase: 'an egg on a wall', sentence: 'Humpty Dumpty sat on a wall.',
+      art: { kind: '동화', who: '험프티 덤프티', ko: '거울 나라의 앨리스', en: 'Through the Looking-Glass', by: '존 테니얼 그림', year: 1871 }, strokes: [
+      { d: r(40, 250, 320, 130), part: 'wall' },
+      { d: 'M40,300 L360,300' },
+      { d: 'M40,340 L360,340' },
+      { d: 'M120,250 L120,300' },
+      { d: 'M280,250 L280,300' },
+      { d: 'M200,300 L200,340', part: 'bricks' },
+      { d: e(200, 150, 78, 100), part: 'egg' },
+      { d: c(176, 128, 8) },
+      { d: c(224, 128, 8), part: 'eyes' },
+      { d: 'M164,166 Q200,194 236,166', part: 'smile' },
+      { d: 'M172,200 L200,214 L172,228 Z' },
+      { d: 'M228,200 L200,214 L228,228 Z', part: 'bow tie' },
+      { d: 'M126,168 C98,188 94,212 106,228' },
+      { d: 'M274,168 C302,188 306,212 294,228', part: 'arms' },
+      { d: 'M178,250 L172,300 L152,306' },
+      { d: 'M222,250 L228,300 L248,306', part: 'legs' }
+    ] },
+    { id: 'pinocchio', theme: 'story', word: 'nose', ko: '코', phrase: 'a long nose', sentence: 'His nose grows long.',
+      art: { kind: '동화', who: '피노키오', ko: '피노키오의 모험', en: 'The Adventures of Pinocchio', by: '카를로 콜로디', year: 1883 }, strokes: [
+      { d: c(200, 150, 44), part: 'face' },
+      { d: 'M162,126 L200,30 L238,126', part: 'hat' },
+      { d: 'M156,126 Q200,140 244,126' },
+      { d: 'M238,146 L332,138 L238,160', part: 'nose' },
+      { d: c(182, 140, 6) },
+      { d: c(214, 140, 6), part: 'eyes' },
+      { d: 'M184,172 Q200,182 216,172', part: 'mouth' },
+      { d: 'M168,196 L232,196 L240,280 L160,280 Z', part: 'shirt' },
+      { d: 'M168,206 L128,262' },
+      { d: 'M232,206 L272,262', part: 'arms' },
+      { d: 'M180,280 L176,360 L156,362' },
+      { d: 'M220,280 L224,360 L244,362', part: 'legs' }
+    ] },
+
+    // 큰 도화지 풍경 (가로 640 × 세로 400)
+    { id: 'river', theme: 'big', w: 640, h: 400, word: 'river', ko: '강', phrase: 'a river in the mountains', sentence: 'A river runs between the mountains.', strokes: [
+      { d: 'M0,250 L110,110 L190,200 L290,70 L400,210 L470,130 L640,250', part: 'mountains' },
+      { d: 'M264,104 L278,112 L290,100 L302,112 L316,104', part: 'snow' },
+      { d: c(552, 70, 34), part: 'sun' },
+      { d: 'M300,250 C258,300 380,322 330,400' },
+      { d: 'M342,250 C322,300 446,322 420,400', part: 'river' },
+      { d: 'M90,330 L120,268 L150,330 Z' },
+      { d: 'M120,330 L120,352' },
+      { d: 'M500,322 L530,262 L560,322 Z' },
+      { d: 'M530,322 L530,344', part: 'trees' },
+      { d: 'M150,70 Q162,58 174,70 Q186,58 198,70', part: 'birds' }
+    ] },
+    { id: 'beach', theme: 'big', w: 640, h: 400, word: 'beach', ko: '바닷가', phrase: 'a sunny beach', sentence: 'We play on the beach.', strokes: [
+      { d: c(530, 86, 40), part: 'sun' },
+      { d: 'M0,190 L640,190', part: 'sea' },
+      { d: 'M296,180 L352,180 L342,192 L306,192 Z' },
+      { d: 'M324,180 L324,136 L350,176 Z', part: 'boat' },
+      { d: wave(228, 0, 640, 80, 20), part: 'waves' },
+      { d: 'M0,270 C160,250 400,294 640,262', part: 'sand' },
+      { d: 'M120,318 Q180,256 240,318 Z' },
+      { d: 'M180,318 L180,390', part: 'umbrella' },
+      { d: 'M400,370 L400,326 L420,326 L420,338 L440,338 L440,326 L460,326 L460,370 Z', part: 'sandcastle' },
+      { d: 'M200,104 Q212,92 224,104 Q236,92 248,104', part: 'seagull' }
+    ] },
+    { id: 'island', theme: 'big', w: 640, h: 400, word: 'island', ko: '섬', phrase: 'a little island', sentence: 'There is a little island in the sea.', strokes: [
+      { d: c(110, 90, 40), part: 'sun' },
+      { d: 'M470,92 C468,70 500,64 512,80 C522,62 558,66 556,90 C574,92 572,112 552,112 L480,112 C460,112 456,94 470,92 Z', part: 'cloud' },
+      { d: 'M0,250 L640,250', part: 'sea' },
+      { d: 'M196,250 Q320,166 444,250', part: 'island' },
+      { d: 'M330,214 C324,170 336,130 350,100', part: 'palm tree' },
+      { d: 'M350,100 C320,80 290,90 270,112' },
+      { d: 'M350,100 C380,76 412,84 432,108' },
+      { d: 'M350,100 C340,70 352,50 374,46', part: 'leaves' },
+      { d: c(344, 114, 7), part: 'coconut' },
+      { d: 'M500,236 L580,236 L568,250 L512,250 Z' },
+      { d: 'M540,236 L540,184 L574,230 Z', part: 'boat' },
+      { d: wave(300, 40, 600, 80, 16) },
+      { d: wave(352, 0, 640, 80, 16), part: 'waves' }
+    ] },
+    { id: 'farm', theme: 'big', w: 640, h: 400, word: 'farm', ko: '농장', phrase: 'a big farm', sentence: 'I see a red barn on the farm.', strokes: [
+      { d: c(100, 80, 36), part: 'sun' },
+      { d: 'M0,250 Q150,180 372,238', part: 'hills' },
+      { d: 'M380,330 L380,240 L440,196 L500,240 L500,330 Z', part: 'barn' },
+      { d: 'M420,330 L420,280 L460,280 L460,330' },
+      { d: 'M420,280 L460,330', part: 'door' },
+      { d: 'M40,300 L340,300' },
+      { d: 'M40,330 L340,330' },
+      { d: 'M60,288 L60,346' },
+      { d: 'M140,288 L140,346' },
+      { d: 'M220,288 L220,346' },
+      { d: 'M300,288 L300,346', part: 'fence' },
+      { d: 'M570,334 L570,272' },
+      { d: c(570, 238, 40), part: 'tree' },
+      { d: 'M0,362 L640,362', part: 'ground' }
+    ] },
+    { id: 'camping', theme: 'big', w: 640, h: 400, word: 'tent', ko: '텐트', phrase: 'a tent under the stars', sentence: 'We sleep in a tent.', strokes: [
+      { d: 'M0,230 L130,120 L230,200 L340,90 L460,210 L560,140 L640,200', part: 'mountains' },
+      { d: 'M540,40 A36,36 0 1,0 572,104 A28,28 0 1,1 540,40 Z', part: 'moon' },
+      { d: c(80, 60, 7) },
+      { d: c(250, 50, 7) },
+      { d: c(420, 70, 7), part: 'stars' },
+      { d: 'M170,346 L266,214 L362,346 Z', part: 'tent' },
+      { d: 'M238,346 L266,276 L294,346', part: 'door' },
+      { d: 'M430,350 L506,328' },
+      { d: 'M430,328 L506,350', part: 'logs' },
+      { d: 'M448,328 C440,298 460,288 468,262 C476,288 496,298 488,328 Z', part: 'campfire' },
+      { d: 'M0,354 L640,354', part: 'ground' }
+    ] },
+    { id: 'city', theme: 'big', w: 640, h: 400, word: 'city', ko: '도시', phrase: 'a big city', sentence: 'The city has tall buildings.', strokes: [
+      { d: c(590, 64, 28), part: 'moon' },
+      { d: 'M40,334 L40,200 L120,200 L120,334' },
+      { d: 'M140,334 L140,120 L220,120 L220,334' },
+      { d: 'M240,334 L240,230 L330,230 L330,334' },
+      { d: 'M350,334 L350,150 L430,150 L430,334' },
+      { d: 'M450,334 L450,90 L520,90 L520,334' },
+      { d: 'M540,334 L540,210 L610,210 L610,334', part: 'buildings' },
+      { d: 'M485,90 L485,46', part: 'antenna' },
+      { d: r(160, 148, 40, 28) },
+      { d: r(160, 210, 40, 28) },
+      { d: r(370, 180, 40, 28) },
+      { d: r(465, 120, 40, 28), part: 'windows' },
+      { d: 'M0,334 L640,334' },
+      { d: 'M0,390 L640,390', part: 'road' },
+      { d: 'M60,362 L110,362' },
+      { d: 'M200,362 L250,362' },
+      { d: 'M340,362 L390,362' },
+      { d: 'M480,362 L530,362', part: 'lines' }
     ] }
   ];
   DRAWINGS.forEach((d) => { if (!d.diff) d.diff = THEME_DIFF[d.theme] || 1; });

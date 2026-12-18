@@ -45,7 +45,7 @@ function catSVG(mood) {
   </svg>`;
 }
 function picSVG(d, cls = 'pic') {
-  return `<svg class="${cls}" viewBox="0 0 400 400" aria-label="${esc(d.word)}"><g fill="none" stroke="#3a3157" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${d.strokes.map((s) => `<path d="${s.d}"/>`).join('')}</g></svg>`;
+  return `<svg class="${cls}" viewBox="0 0 ${d.w || 400} ${d.h || 400}" aria-label="${esc(d.word)}"><g fill="none" stroke="#3a3157" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${d.strokes.map((s) => `<path d="${s.d}"/>`).join('')}</g></svg>`;
 }
 
 /* ---------- 저장 (진행 기록은 localStorage, 작품은 IndexedDB) ---------- */
@@ -219,7 +219,7 @@ function renderHome() {
         return `<button class="card${gold ? ' gold' : ''}" data-d="${d.id}" ${lim ? 'disabled' : ''}>
           ${d.id === pick.id && !t.pick ? '<span class="today">오늘의 그림</span>' : ''}
           <span class="diff d${d.diff}">${DIFFS[d.diff]}</span>
-          ${picSVG(d)}<b>${esc(d.word)}</b><small>${esc(d.art ? d.art.ko : d.ko)} · ${maxLevel(d.id)}단계</small>
+          ${picSVG(d)}<b>${esc(d.word)}</b><small>${esc(d.art ? (d.art.who || d.art.ko) : d.ko)} · ${maxLevel(d.id)}단계</small>
           <div class="dots">${p.stars.map((s) => `<span class="s${s}"></span>`).join('')}</div></button>`;
       }).join('')}</div></div>`;
   }).join('');
@@ -267,7 +267,7 @@ function renderListen() {
         <div class="word">${esc(d.word)}</div>
         <div class="letters">${[...d.word].map((ch) => `<button data-ch="${esc(ch)}">${esc(ch)}</button>`).join('')}</div>
         <div class="ko">${esc(d.ko)}${level === 4 ? ` · <span style="color:var(--pink)">${esc(d.phrase)}</span>` : ''}</div>
-        ${d.art ? `<div class="artinfo">명화 <b>${esc(d.art.ko)}</b> <span>${esc(d.art.en)} · ${esc(d.art.by)} · ${d.art.year}년</span></div>` : ''}
+        ${d.art ? `<div class="artinfo">${esc(d.art.kind || '명화')} <b>${esc(d.art.ko)}</b> <span>${esc(d.art.en)} · ${esc(d.art.by)} · ${d.art.year}년</span></div>` : ''}
         <div class="sent"><button id="lsSay" aria-label="문장 듣기">${IC.speaker}</button><span>${esc(d.sentence)}</span></div>
         <button class="btn pink" id="lsGo">${IC.pen} 그리러 가기</button>
       </div>
@@ -281,7 +281,7 @@ function renderListen() {
 }
 
 /* ---------- 그리기 판 ---------- */
-const cv = {}; let size = 400; let dpr = 1; let mode = 'ink'; let tool = 'pen'; let paintColor = '#ff8fb0';
+const cv = {}; let size = 400; let BW = 400, BH = 400; let dpr = 1; let mode = 'ink'; let tool = 'pen'; let paintColor = '#ff8fb0';
 let active = null; let penSeen = false; let hintTimer = 0;
 const SIZES = { ink: [2, 4, 7, 12], paint: [7, 14, 26, 42] }; const sizeIx = { ink: 2, paint: 2 };
 const SIZE_NAMES = ['아주 가늘게', '가늘게', '보통', '굵게'];
@@ -295,23 +295,24 @@ const ctx = (id) => cv[id].getContext('2d');
 
 function fitBoard() {
   const board = $('board'); const wrap = $('draw');
-  const availW = Math.min(wrap.clientWidth - 36, 820);
+  const availW = Math.min(wrap.clientWidth - 36, BW > BH ? 1240 : 820);
   board.style.width = '10px'; board.style.height = '10px';
   const top = board.getBoundingClientRect().top + window.scrollY;
   const below = $('tools').offsetHeight + ($('palette').classList.contains('on') ? $('palette').offsetHeight + 12 : 0) + 56;
   const availH = window.innerHeight - top - below;
-  size = Math.max(260, Math.floor(Math.min(availW, availH)));
-  board.style.width = size + 'px'; board.style.height = size + 'px';
+  const k = Math.max(260 / Math.max(BW, BH), Math.min(availW / BW, availH / BH)); // 화면 픽셀 / 그림 좌표
+  const bw = Math.floor(BW * k), bh = Math.floor(BH * k); size = bw;
+  board.style.width = bw + 'px'; board.style.height = bh + 'px';
   dpr = window.devicePixelRatio || 1;
-  for (const id in cv) { cv[id].width = Math.round(size * dpr); cv[id].height = Math.round(size * dpr); const c = ctx(id); c.setTransform(size * dpr / 400, 0, 0, size * dpr / 400, 0, 0); }
+  for (const id in cv) { cv[id].width = Math.round(bw * dpr); cv[id].height = Math.round(bh * dpr); const c = ctx(id); c.setTransform(bw * dpr / BW, 0, 0, bh * dpr / BH, 0, 0); }
   drawGuide(); redraw('ink'); redraw('paint');
 }
 function drawGuide(full) {
-  const c = ctx('cvGuide'); c.clearRect(0, 0, 400, 400);
+  const c = ctx('cvGuide'); c.clearRect(0, 0, BW, BH);
   if (mode !== 'ink' || !run) return;
   const { d } = run; const level = full ? 1 : run.level;
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-  if (run.level === 4 && !full) { c.beginPath(); c.rect(0, 0, 200, 400); c.clip(); }
+  if (run.level === 4 && !full) { c.beginPath(); c.rect(0, 0, BW / 2, BH); c.clip(); }
   const marks = [];
   d.strokes.forEach((s, i) => {
     const pts = samplePath(s.d);
@@ -332,7 +333,7 @@ function drawGuide(full) {
       if (level !== 2) { c.fillStyle = '#fff'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(n), pt[0], pt[1] + 0.5); }
     }
   } else {
-    for (const [pt] of marks) if (pt[0] < 200) { c.fillStyle = '#2cc6a0'; c.beginPath(); c.arc(pt[0], pt[1], 7, 0, Math.PI * 2); c.fill(); }
+    for (const [pt] of marks) if (pt[0] < BW / 2) { c.fillStyle = '#2cc6a0'; c.beginPath(); c.arc(pt[0], pt[1], 7, 0, Math.PI * 2); c.fill(); }
   }
   c.restore();
 }
@@ -351,10 +352,10 @@ function drawSeg(c, s, i) {
 function paintStrokes(c, strokes) { for (const s of strokes) for (let i = 0; i < s.pts.length; i++) drawSeg(c, s, i); }
 function redraw(which) {
   if (!run) return;
-  const id = which === 'ink' ? 'cvInk' : 'cvPaint'; const c = ctx(id); c.clearRect(0, 0, 400, 400);
+  const id = which === 'ink' ? 'cvInk' : 'cvPaint'; const c = ctx(id); c.clearRect(0, 0, BW, BH);
   paintStrokes(c, which === 'ink' ? run.ink : run.paint);
 }
-function posOf(e) { const r = $('board').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 400, e.pressure || 0]; }
+function posOf(e) { const r = $('board').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * BW, (e.clientY - r.top) / r.height * BH, e.pressure || 0]; }
 function list() { return mode === 'ink' ? run.ink : run.paint; }
 
 const boardEl = $('board');
@@ -457,10 +458,11 @@ function toolAction(a) {
 function startDraw() {
   mode = 'ink'; tool = 'pen';
   run.ink = []; run.paint = []; run.spoken.clear();
+  BW = run.d.w || 400; BH = run.d.h || 400; $('board').classList.toggle('wide', BW > BH);
   $('drawWord').textContent = run.d.word;
   $('drawLevel').textContent = `${run.level}단계 · ${LEVELS[run.level - 1].ko}`;
   $('sayAgain').innerHTML = IC.speaker;
-  ctx('cvFx').clearRect(0, 0, 400, 400);
+  ctx('cvFx').clearRect(0, 0, BW, BH);
   show('draw'); renderTools();
   requestAnimationFrame(fitBoard);
 }
@@ -479,7 +481,7 @@ function finishDrawing() {
   if (!r) { setHelp('아직 그림이 거의 없어요. 조금 더 그려 볼까?', 'calm'); sfx.no(); return; }
   run.result = r;
   // 놓친 부분 반짝이
-  const fx = ctx('cvFx'); fx.clearRect(0, 0, 400, 400); fx.fillStyle = 'rgba(255,93,143,.55)';
+  const fx = ctx('cvFx'); fx.clearRect(0, 0, BW, BH); fx.fillStyle = 'rgba(255,93,143,.55)';
   r.missed.forEach((pt, i) => { if (i % 3 === 0) { fx.beginPath(); fx.arc(pt[0], pt[1], 5, 0, Math.PI * 2); fx.fill(); } });
   // 기록
   const p = prog(d.id); const before = maxLevel(d.id);
@@ -511,15 +513,16 @@ function finishDrawing() {
 }
 function startPaint() {
   mode = 'paint'; tool = 'pen';
-  ctx('cvFx').clearRect(0, 0, 400, 400);
+  ctx('cvFx').clearRect(0, 0, BW, BH);
   drawGuide(); renderTools(); requestAnimationFrame(fitBoard);
 }
 
 /* ---------- 퀴즈 ---------- */
 function composite(px = 600) {
-  const make = (strokes) => { const c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d'); x.scale(px / 400, px / 400); paintStrokes(x, strokes); return c; };
-  const out = document.createElement('canvas'); out.width = out.height = px; const o = out.getContext('2d');
-  o.fillStyle = '#fff'; o.fillRect(0, 0, px, px); o.drawImage(make(run.paint), 0, 0); o.drawImage(make(run.ink), 0, 0);
+  const k = px / Math.min(BW, BH); const W = Math.round(BW * k), H = Math.round(BH * k);
+  const make = (strokes) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.scale(k, k); paintStrokes(x, strokes); return c; };
+  const out = document.createElement('canvas'); out.width = W; out.height = H; const o = out.getContext('2d');
+  o.fillStyle = '#fff'; o.fillRect(0, 0, W, H); o.drawImage(make(run.paint), 0, 0); o.drawImage(make(run.ink), 0, 0);
   return out.toDataURL('image/jpeg', 0.88);
 }
 function startQuiz() {
@@ -630,7 +633,7 @@ function viewArt(i) {
   const a = galleryList[i]; if (!a) return;
   modal(`<div class="view"><div class="frame ${esc(a.frame)}"><img src="${a.image}" alt="${esc(a.title)}"></div>
     <h2>${esc(a.title)}</h2><p>${esc(a.date)} · ${a.level}단계 · ${'★'.repeat(a.stars)}</p>
-    ${byId(a.drawing) && byId(a.drawing).art ? `<p class="artinfo">따라 그린 명화: ${esc(byId(a.drawing).art.ko)} · ${esc(byId(a.drawing).art.by)}</p>` : ''}
+    ${byId(a.drawing) && byId(a.drawing).art ? `<p class="artinfo">따라 그린 ${esc(byId(a.drawing).art.kind || '명화')}: ${esc(byId(a.drawing).art.ko)} · ${esc(byId(a.drawing).art.by)}</p>` : ''}
     <div class="row">
       <button class="btn small" id="vwSay">${IC.speaker} ${esc(a.word)}</button>
       ${a.audio ? `<button class="btn pink small" id="vwVoice">${IC.play} 내 목소리</button>` : ''}
