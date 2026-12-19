@@ -16,6 +16,8 @@ const IC = {
   undo: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>',
   eraser: '<svg class="ic" viewBox="0 0 24 24"><path d="m15 4 5 5-10 10H5l-2-2z"/><path d="m9 10 5 5M12 19h9"/></svg>',
   pen: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="m14 7 3 3"/></svg>',
+  mix: '<svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="10" r="6"/><circle cx="15" cy="14" r="6"/></svg>',
+  cover: '<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="11" height="11" rx="2"/><rect x="10" y="10" width="11" height="11" rx="2" fill="currentColor"/></svg>',
   brush: '<svg class="ic" viewBox="0 0 24 24"><path d="M14 4l6 6-7 7-6-6z"/><path d="M7 11c-3 1-3 4-4 8 4-1 7-1 8-4"/></svg>',
   trash: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
   eye: '<svg class="ic" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -49,7 +51,7 @@ function picSVG(d, cls = 'pic') {
 }
 
 /* ---------- 저장 (진행 기록은 localStorage, 작품은 IndexedDB) ---------- */
-const DEFAULT = () => ({ v: 1, name: '', drops: 0, settings: { lenient: 'easy', dailyLimit: 0, rate: 'normal', sfx: true, penOnly: false }, prog: {}, daily: {}, unlock: {} });
+const DEFAULT = () => ({ v: 1, name: '', drops: 0, settings: { lenient: 'easy', dailyLimit: 0, rate: 'normal', sfx: true, penOnly: false, mix: true }, prog: {}, daily: {}, unlock: {} });
 let S = DEFAULT();
 try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); S = Object.assign(DEFAULT(), o); S.settings = Object.assign(DEFAULT().settings, o.settings || {}); } } catch (err) { /* 저장소 없음 */ }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (err) { /* 무시 */ } }
@@ -294,6 +296,7 @@ const INK = '#2d2440';
 const ctx = (id) => cv[id].getContext('2d');
 
 function fitBoard() {
+  if (active && active.mix) active.mix = null; // 크기가 바뀌면 그리던 붓질은 보통으로 이어 칠해요
   const board = $('board'); const wrap = $('draw');
   const availW = Math.min(wrap.clientWidth - 36, BW > BH ? 1240 : 820);
   board.style.width = '10px'; board.style.height = '10px';
@@ -349,7 +352,97 @@ function drawSeg(c, s, i) {
   c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0] + (i === 0 ? 0.01 : 0), b[1]); c.stroke();
   c.globalCompositeOperation = 'source-over';
 }
-function paintStrokes(c, strokes) { for (const s of strokes) for (let i = 0; i < s.pts.length; i++) drawSeg(c, s, i); }
+/* ---------- 물감 섞기: 겹쳐 칠하면 물감처럼 색이 섞여요 (노랑+파랑=초록) ---------- */
+const hexRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+function rgb2ryb(r, g, b) {
+  const w = Math.min(r, g, b); r -= w; g -= w; b -= w;
+  const mg = Math.max(r, g, b); let y = Math.min(r, g); r -= y; g -= y;
+  if (b > 0 && g > 0) { b /= 2; g /= 2; }
+  y += g; b += g;
+  const my = Math.max(r, y, b); if (my > 0) { const n = mg / my; r *= n; y *= n; b *= n; }
+  return [r, y, b, w];
+}
+function ryb2rgb(r, y, b) {
+  const my = Math.max(r, y, b); let g = Math.min(y, b); y -= g; b -= g;
+  if (b > 0 && g > 0) { b *= 2; g *= 2; }
+  r += y; g += y;
+  const mg = Math.max(r, g, b); if (mg > 0) { const n = my / mg; r *= n; g *= n; b *= n; }
+  return [r, g, b];
+}
+const clamp255 = (v) => Math.max(0, Math.min(255, Math.round(v)));
+const kmK = (v) => { const R = Math.max(0.001, v / 255); return (1 - R) * (1 - R) / (2 * R); };
+const kmR = (k) => 255 * (1 + k - Math.sqrt(k * k + 2 * k));
+function paintMix(a, c) {
+  // 색은 RYB(빨강·노랑·파랑) 원리로, 밝기는 물감 흡수(Kubelka-Munk)로 정해요
+  const A = rgb2ryb(a[0], a[1], a[2]), C = rgb2ryb(c[0], c[1], c[2]);
+  let m = [0, 1, 2].map((i) => (A[i] + C[i]) / 2);
+  const target = (Math.max(A[0], A[1], A[2]) + Math.max(C[0], C[1], C[2])) / 2, mm = Math.max(m[0], m[1], m[2]);
+  if (mm > 0) m = m.map((v) => v * target / mm);
+  const w = Math.min(A[3], C[3]);
+  const hue = ryb2rgb(m[0], m[1], m[2]).map((v) => v + w);
+  const km = [0, 1, 2].map((i) => kmR((kmK(a[i]) + kmK(c[i])) / 2));
+  const L = (v) => 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2];
+  const k = Math.min(1, L(km) / Math.max(1, L(hue)));
+  return hue.map((v) => clamp255(v * k));
+}
+// base(원래 칠), mask(이번 붓질 모양)로 out 을 만들어요. 모두 RGBA 배열.
+function mixPixels(out, base, mask, col, memo) {
+  for (let i = 0; i < mask.length; i += 4) {
+    const t = mask[i + 3] / 255; const bA = base[i + 3] / 255;
+    if (!t) { out[i] = base[i]; out[i + 1] = base[i + 1]; out[i + 2] = base[i + 2]; out[i + 3] = base[i + 3]; continue; }
+    let T = col;
+    if (bA > 0) {
+      const key = (base[i] << 16) | (base[i + 1] << 8) | base[i + 2];
+      let m = memo.get(key); if (!m) { m = paintMix([base[i], base[i + 1], base[i + 2]], col); memo.set(key, m); }
+      T = [col[0] + (m[0] - col[0]) * bA, col[1] + (m[1] - col[1]) * bA, col[2] + (m[2] - col[2]) * bA];
+    }
+    const oA = t + bA * (1 - t);
+    for (let k = 0; k < 3; k++) out[i + k] = (T[k] * t + base[i + k] * bA * (1 - t)) / oA;
+    out[i + 3] = oA * 255;
+  }
+}
+let mixCanvas = null; const mixMemo = new Map(); // 붓 색 → (밑색 → 섞인 색)
+const memoFor = (color) => { let m = mixMemo.get(color); if (!m) { m = new Map(); mixMemo.set(color, m); } return m; };
+function mixMaskFor(c) {
+  const W = c.canvas.width, H = c.canvas.height;
+  if (!mixCanvas) mixCanvas = document.createElement('canvas');
+  if (mixCanvas.width !== W || mixCanvas.height !== H) { mixCanvas.width = W; mixCanvas.height = H; }
+  const m = mixCanvas.getContext('2d'); const sc = W / BW;
+  m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, W, H); m.setTransform(sc, 0, 0, sc, 0, 0);
+  return m;
+}
+function regionOf(c, pts, w) {
+  const sc = c.canvas.width / BW; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+  const pad = w / 2 + 2;
+  const X0 = Math.max(0, Math.floor((x0 - pad) * sc)), Y0 = Math.max(0, Math.floor((y0 - pad) * sc));
+  const X1 = Math.min(c.canvas.width, Math.ceil((x1 + pad) * sc)), Y1 = Math.min(c.canvas.height, Math.ceil((y1 + pad) * sc));
+  return X1 > X0 && Y1 > Y0 ? [X0, Y0, X1 - X0, Y1 - Y0] : null;
+}
+function subImage(img, x, y, w, h) {
+  const out = new Uint8ClampedArray(w * h * 4);
+  for (let r = 0; r < h; r++) out.set(img.data.subarray(((y + r) * img.width + x) * 4, ((y + r) * img.width + x + w) * 4), r * w * 4);
+  return out;
+}
+// 붓질 하나를 섞어서 칠해요. base 가 있으면(그리는 중) 붓질 시작 전 그림을 기준으로 해요.
+function mixApply(c, s, m, pts, base, memo) {
+  const reg = regionOf(c, pts, strokeWidth(s, 0)); if (!reg) return true;
+  const [x, y, w, h] = reg;
+  const mk = m.getImageData(x, y, w, h); if (!mk || !mk.data) return false;
+  const bd = base ? subImage(base, x, y, w, h) : (c.getImageData(x, y, w, h) || {}).data; if (!bd) return false;
+  const out = c.createImageData(w, h);
+  mixPixels(out.data, bd, mk.data, hexRGB(s.color), memo);
+  c.putImageData(out, x, y);
+  return true;
+}
+function paintStrokes(c, strokes) {
+  for (const s of strokes) {
+    if (s.mix && s.t === 'pen' && s.color) {
+      try { const m = mixMaskFor(c); for (let i = 0; i < s.pts.length; i++) drawSeg(m, s, i); if (mixApply(c, s, m, s.pts, null, memoFor(s.color))) continue; } catch (err) { /* 섞기를 못 하면 그냥 칠해요 */ }
+    }
+    for (let i = 0; i < s.pts.length; i++) drawSeg(c, s, i);
+  }
+}
 function redraw(which) {
   if (!run) return;
   const id = which === 'ink' ? 'cvInk' : 'cvPaint'; const c = ctx(id); c.clearRect(0, 0, BW, BH);
@@ -373,15 +466,28 @@ boardEl.addEventListener('pointerdown', (e) => {
   if (mode === 'paint' && s.t === 'pen') s.color = paintColor;
   active = { id: e.pointerId, kind: e.pointerType, s };
   list().push(s);
-  drawSeg(ctx(mode === 'ink' ? 'cvInk' : 'cvPaint'), s, 0);
+  const c0 = ctx(mode === 'ink' ? 'cvInk' : 'cvPaint');
+  if (mode === 'paint' && s.t === 'pen' && S.settings.mix) {
+    try { const base = c0.getImageData(0, 0, c0.canvas.width, c0.canvas.height); if (base && base.data) { s.mix = true; active.mix = { base, m: mixMaskFor(c0), memo: memoFor(s.color) }; } } catch (err) { /* 섞기 없이 칠해요 */ }
+  }
+  liveSeg(c0, s, 0);
 });
 boardEl.addEventListener('pointermove', (e) => {
   if (!active || e.pointerId !== active.id) return;
   e.preventDefault();
   const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
   const c = ctx(mode === 'ink' ? 'cvInk' : 'cvPaint');
-  for (const ev of (evs.length ? evs : [e])) { active.s.pts.push(posOf(ev)); drawSeg(c, active.s, active.s.pts.length - 1); }
+  for (const ev of (evs.length ? evs : [e])) { active.s.pts.push(posOf(ev)); liveSeg(c, active.s, active.s.pts.length - 1); }
 });
+function liveSeg(c, s, i) {
+  const mx = active && active.s === s && active.mix;
+  if (mx) {
+    drawSeg(mx.m, s, i);
+    try { if (mixApply(c, s, mx.m, [s.pts[Math.max(0, i - 1)], s.pts[i]], mx.base, mx.memo)) return; } catch (err) { /* 아래처럼 칠해요 */ }
+    active.mix = null; s.mix = false;
+  }
+  drawSeg(c, s, i);
+}
 function endStroke(e) {
   if (!active || e.pointerId !== active.id) return;
   active = null;
@@ -428,12 +534,15 @@ function renderTools() {
       <button class="tool${tool === 'pen' ? ' on' : ''}" data-t="pen">${IC.brush}붓</button>
       <button class="tool${tool === 'erase' ? ' on' : ''}" data-t="erase">${IC.eraser}지우개</button>
       ${sizesHTML()}
+      <button class="tool${S.settings.mix ? ' on' : ''}" data-mx="1">${IC.mix}섞기</button>
+      <button class="tool${S.settings.mix ? '' : ' on'}" data-mx="0">${IC.cover}덮기</button>
       <button class="tool" data-a="undo">${IC.undo}되돌리기</button>
       <button class="btn ghost small" data-a="skip">건너뛰기</button>
       <button class="btn mint" data-a="painted">${IC.check} 다 칠했어요</button>`;
-    setHelp('좋아하는 색으로 칠해 봐! 선은 그대로 남아요.', 'happy');
+    setHelp(S.settings.mix ? '색을 겹쳐 칠하면 물감처럼 섞여요! 노랑 위에 파랑을 칠해 봐.' : '좋아하는 색으로 칠해 봐! 위에 칠한 색이 덮어요.', 'happy');
   }
   t.querySelectorAll('[data-sz]').forEach((b) => { b.onclick = () => { sizeIx[mode] = +b.dataset.sz; if (tool === 'erase') tool = 'pen'; sfx.tap(); renderTools(); }; });
+  t.querySelectorAll('[data-mx]').forEach((b) => { b.onclick = () => { S.settings.mix = b.dataset.mx === '1'; save(); if (tool === 'erase') tool = 'pen'; sfx.tap(); renderTools(); }; });
   t.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { tool = b.dataset.t; sfx.tap(); renderTools(); }; });
   t.querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => toolAction(b.dataset.a); });
   const pal = $('palette');
@@ -604,7 +713,7 @@ function startTitle() {
 }
 async function hangArt() {
   const { d, level } = run;
-  const slim = (arr) => arr.map((s) => ({ t: s.t, c: s.color || null, w: s.w || null, p: s.pts.map((q) => [Math.round(q[0]), Math.round(q[1])]) }));
+  const slim = (arr) => arr.map((s) => ({ t: s.t, c: s.color || null, w: s.w || null, m: s.mix ? 1 : 0, p: s.pts.map((q) => [Math.round(q[0]), Math.round(q[1])]) }));
   const art = { id: 'a' + Date.now(), drawing: d.id, word: d.word, sentence: d.sentence, phrase: d.phrase, level, stars: run.result ? run.result.stars : 1, score: run.result ? run.result.score : 0,
     title: titleText(), frame: run.frame, date: dayKey(), created: Date.now(), image: run.image, audio: run.audio || null, ink: slim(run.ink), paint: slim(run.paint) };
   await Art.put(art);
