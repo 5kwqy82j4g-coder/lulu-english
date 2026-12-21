@@ -151,6 +151,7 @@ function ask(level,title,opt){
    const sb=box.querySelector('.qsay');if(sb)sb.addEventListener('click',()=>speak(X.sayA&&!X.listen?X.sayA:X.say));
    if(X.listen)setTimeout(()=>speak(X.say),250);else if(X.sayA)setTimeout(()=>speak(X.sayA),250);
    return}
+  if(ty==='half'){half(box,head,w,opt,level,finish);return}
   if(ty==='stones'){stones(box,head,w,level,finish);return}
   if(ty==='lock'){lock(box,head,opt,level,finish);return}
   if(ty==='note'){note(box,head,opt,level,finish);return}
@@ -217,6 +218,21 @@ function ask(level,title,opt){
   const sb=box.querySelector('.qsay');if(sb)sb.addEventListener('click',()=>speak(sayLine));
  })}
 
+/* 🧩 반쪽 단어(둘이): 한 명은 그림만, 한 명은 글자만 봐요. 그림 쪽이 영어로 말해 주면 글자 쪽이 완성해요.
+   그림 쪽 창은 친구가 끝내면 방을 만든 쪽이 닫아요(close). 혼자 할 때는 보통 철자 문제로 나와요 */
+function half(box,head,w,opt,level,finish){
+ if(opt.side==='pic'){box.innerHTML=head+`<div class="qq">🧩 이 그림을 친구에게 영어로 말해 줘요</div><div class="qbig">${pic(w)}</div><button class="qsay" type="button">${SPK} 몰래 들어 보기</button><div class="qq"><span class="ko">친구가 글자를 다 맞히면 같이 끝나요</span></div><div class="qres"></div>`;
+  box.querySelector('.qsay').addEventListener('click',()=>speak(w));return}
+ if(level==='easy'){const o=shuffle([w,...others(w,2)]);
+  box.innerHTML=head+`<div class="qq">🧩 친구가 말해 주는 단어를 골라요</div><div class="qopts">${o.map(x=>`<button type="button" class="qo word en" data-w="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="qres"></div>`;
+  box.querySelectorAll('.qo').forEach(b=>b.addEventListener('click',()=>{const ok=b.dataset.w===w;b.classList.add(ok?'right':'wrong');finish(ok)}));return}
+ const ab='abcdefghijklmnopqrstuvwxyz'.split('').filter(c=>!w.includes(c));const tiles=shuffle([...w.split(''),...shuffle(ab).slice(0,2)]);let typed=[],fin=false;
+ box.innerHTML=head+`<div class="qq">🧩 친구가 말해 주는 단어를 써요 <span class="ko">(그림은 친구만 봐요)</span></div><div class="slots">${w.split('').map(()=>'<span class="sl"></span>').join('')}</div>
+  <div class="tiles">${tiles.map((c,i)=>`<button type="button" class="tile en" data-i="${i}">${c}</button>`).join('')}</div><div class="row qtools"><button type="button" class="qb qback">⌫ 지우기</button></div><div class="qres"></div>`;
+ const slots=[...box.querySelectorAll('.sl')],draw=()=>slots.forEach((s,i)=>{s.textContent=typed[i]?typed[i].c:'';s.classList.toggle('on',!!typed[i])});
+ box.querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>{if(fin||b.disabled||typed.length>=w.length)return;typed.push({c:b.textContent,b});b.disabled=true;draw();sound(b.textContent);
+  if(typed.length===w.length){fin=true;const s=typed.map(t=>t.c).join('');slots.forEach((sl,i)=>{sl.classList.add(sl.textContent===w[i]?'right':'wrong');sl.textContent=w[i]});finish(s===w)}}));
+ box.querySelector('.qback').addEventListener('click',()=>{if(fin)return;const t=typed.pop();if(t){t.b.disabled=false;draw()}})}
 /* 징검다리: 단어의 글자를 차례로 밟아 건너요. 틀리면 풍덩! 하고 그 돌(체크포인트)에서 다시. 실패는 없어요 */
 function stones(box,head,w,level,finish){
  let i=0;
