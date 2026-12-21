@@ -229,6 +229,9 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 #mini{position:absolute;right:max(10px,env(safe-area-inset-right));top:56px;width:168px;height:118px;border-radius:12px;pointer-events:none;box-shadow:0 3px 0 rgba(31,42,90,.25);z-index:2}
 #wpB{width:86px;height:86px;border-radius:50%;border:0;background:#8f7cf0;color:#fff;font-size:16px;box-shadow:0 6px 0 #6a58c8;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
 #wpB span{font-size:32px}#wpB small{font-size:11px;letter-spacing:-1px}
+#flB{width:86px;height:86px;border-radius:50%;border:0;background:#f5b630;color:#fff;font-size:15px;box-shadow:0 6px 0 #c88a10;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+#flB span{font-size:30px}#flB b{font-weight:normal}#flB.on{background:#ffe066;color:#1f2a5a;box-shadow:0 0 22px #ffe066,0 6px 0 #c88a10}
+#flB .bat{display:block;width:50px;height:7px;border-radius:4px;background:rgba(0,0,0,.25);margin-top:3px;overflow:hidden}#flB .bat>i{display:block;height:100%;width:100%;background:#7ee081}
 .qcount{font-size:44px;line-height:1.25;background:#fff;border-radius:22px;padding:6px 16px;max-width:min(560px,86vw);text-align:center;word-spacing:4px}
 .pscene{position:relative;display:inline-block;width:110px;height:110px}
 .pscene .pa,.pscene .pb{position:absolute;left:50%;transform:translateX(-50%);line-height:1}
@@ -238,7 +241,7 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 .mgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:min(640px,90vw)}
 .mcard{aspect-ratio:1;border:0;border-radius:18px;background:#8f7cf0;color:#fff;font-size:30px;box-shadow:0 5px 0 #6a58c8;display:flex;align-items:center;justify-content:center;padding:4px}
 .mcard.up{background:#fff;color:#1f2a5a}.mcard .emo{font-size:46px}.mcard .en{font-size:22px}.mcard.right{background:#d8f7e0;box-shadow:0 5px 0 #6fcf8a}
-@media (max-height:520px){#mini{width:130px;height:92px}#wpB{width:70px;height:70px}#wpB span{font-size:26px}.mgrid{width:min(560px,90vw)}.mcard .emo{font-size:34px}}
+@media (max-height:520px){#mini{width:130px;height:92px}#wpB{width:70px;height:70px}#wpB span{font-size:26px}#flB{width:70px;height:70px}#flB span{font-size:24px}.mgrid{width:min(560px,90vw)}.mcard .emo{font-size:34px}}
 
 /* 3탄 셋째 묶음: 미션 안내 · 무기 도감 */
 #mapP{pointer-events:auto;border:0;background:#ffe0ec;font-size:18px;cursor:pointer}#roleP{background:#e6defe}
@@ -301,7 +304,7 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
  <div class="rot">태블릿을 가로로 돌리면 더 넓게 보여요</div>
  <div class="hint">왼쪽을 눌러 움직여요</div>
  <canvas id="mini" aria-hidden="true"></canvas>
- <div class="acts"><button type="button" id="sigB" aria-label="영어 신호"><span>💬</span>신호</button><button type="button" id="wpB" hidden aria-label="무기 바꾸기"></button><button type="button" id="careB" hidden><span>💗</span>돌보기</button><button type="button" id="craftB"><span>🔨</span>만들기</button><button type="button" id="actB"><span class="ai">✋</span>행동</button></div>
+ <div class="acts"><button type="button" id="sigB" aria-label="영어 신호"><span>💬</span>신호</button><button type="button" id="flB" hidden aria-label="손전등"><span>🔦</span><b class="fbt">켜기</b><i class="bat"><i></i></i></button><button type="button" id="wpB" hidden aria-label="무기 바꾸기"></button><button type="button" id="careB" hidden><span>💗</span>돌보기</button><button type="button" id="craftB"><span>🔨</span>만들기</button><button type="button" id="actB"><span class="ai">✋</span>행동</button></div>
  <div class="panel" id="play" hidden><div class="pbox"></div></div>
  <div id="sigM" hidden><div class="sring"></div></div>
  <div class="panel" id="craft" hidden><div class="pbox"><h2>🔨 무엇을 만들까요? <small style="color:var(--soft)">(영어 문제 1개)</small></h2><div class="rcs" id="craftList"></div><button type="button" class="x" id="craftX">닫기</button></div></div>
@@ -340,16 +343,16 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 <button type="button" id="qX" hidden aria-label="문제 그만하기">✖ 그만하기</button>
 <div id="banner"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="shared/content.js?v=20261221-123506"></script>
-<script src="shared/chars.js?v=20261221-123506"></script>
-<script src="shared/voice.js?v=20261221-123506"></script>
-<script src="shared/music.js?v=20261221-123506"></script>
+<script src="shared/content.js?v=20261221-233555"></script>
+<script src="shared/chars.js?v=20261221-233555"></script>
+<script src="shared/voice.js?v=20261221-233555"></script>
+<script src="shared/music.js?v=20261221-233555"></script>
 <script>/* 꾸민 모습만 읽기 전용으로(앱 기록 lulu-progress 에는 쓰지 않음) */
 let state={};try{const s=JSON.parse(localStorage.getItem('lulu-progress')||'{}');if(s&&typeof s==='object')state={me:s.me,luluLook:s.luluLook,game:s.game&&{equip:s.game.equip}}}catch(e){}</script>
-<script src="camp/net.js?v=20261221-123506"></script>
-<script src="camp/play.js?v=20261221-123506"></script>
-<script src="camp/words.js?v=20261221-123506"></script>
-<script src="camp/game.js?v=20261221-123506"></script>
+<script src="camp/net.js?v=20261221-233555"></script>
+<script src="camp/play.js?v=20261221-233555"></script>
+<script src="camp/words.js?v=20261221-233555"></script>
+<script src="camp/game.js?v=20261221-233555"></script>
 <script>document.title='루루 캠프: 15밤 버티기'</script>
 </body>
 </html>
