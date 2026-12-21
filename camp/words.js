@@ -133,7 +133,7 @@ function ask(level,title,opt){
    if(!o.silent){if(ok){try{chime(false)}catch(e){}if(miss[w]){miss[w]--}}else{miss[w]=(miss[w]||0)+1}
     speak(xSay||(cq&&cq.mode==='give'?answer:sayLine));
     const r=box.querySelector('.qres');if(r)r.innerHTML=ok?`<b class="good">맞았어요! ⭐</b>${xShow&&ok?' '+xShow:''}${o.extra||''}`:xShow?`<b class="bad">정답은 ${xShow}</b>`:`<b class="bad">정답은 <span class="en">${esc(answer)}</span> ${pic(answer)}</b>`}
-   setTimeout(()=>{box.hidden=true;box.className='quiz';box.innerHTML='';res({ok,word:w,cancel:!!o.cancel})},o.ms!=null?o.ms:ok?900:1900)};
+   setTimeout(()=>{box.hidden=true;box.className='quiz';box.innerHTML='';res({ok,word:w,cancel:!!o.cancel,again:!!o.again})},o.ms!=null?o.ms:ok?900:1900)};
   closeFn=m=>{if(done)return;if(m){const r=box.querySelector('.qres');if(r)r.innerHTML=`<b class="good">${esc(m)}</b>`}finish(false,{silent:true,ms:m?1400:0})};
   box.className='quiz';box.hidden=false;
   if(qx){qx.hidden=false;qx.onclick=e=>{e.stopPropagation();if(!done)finish(false,{silent:true,ms:0,cancel:true})}}
@@ -186,38 +186,57 @@ function ask(level,title,opt){
      <div class="qopts">${opts.map(o=>`<button type="button" class="qo word en" data-w="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="qres"></div>`}
    wirePick();
   }else{
-   const audioOnly=!ty&&Math.random()<.4||cq&&cq.mode==='listenItem';
-   const ab='abcdefghijklmnopqrstuvwxyz'.split('').filter(c=>!w.includes(c));
-   const tiles=shuffle([...w.split(''),...shuffle(ab).slice(0,2)]);
-   let typed=[];
+   /* 철자 문제(3탄 이후 쉽게): 처음 보는 단어는 먼저 보여 주고, 글자를 하나씩 바로 확인해요. 틀려도 실패 없이 다시! 익숙해질수록 도움이 줄어요(spell 기록) */
+   const mst=spellM(w);
+   const audioOnly=mst>=2&&(!ty&&Math.random()<.4||cq&&cq.mode==='listenItem');
    const lead=cq&&cq.mode==='spellNeed'?`<div class="qq">${pet} <span class="en">I'm ___!</span> <span class="ko">(${esc(ko(w))})</span></div><div class="qbig sm">${pic(w)}</div>`
     :cq&&cq.mode==='spellItem'?`<div class="qq">${pet} <span class="en">I'm ${esc(cq.need)}! Give me ___</span> <span class="ko">(${esc(ko(w))})</span></div><div class="qbig sm">${pic(w)}</div>`
     :cq?`<div class="qq">${pet} 무엇을 달라고 할까요? 잘 듣고 철자를 써요</div>`+sayBtn
     :ty==='weather'?`<div class="qq">날씨 단어 <span class="ko">(${esc(ko(w))})</span></div><div class="qbig sm">${pic(w)}</div>`
     :audioOnly?`<div class="qq">잘 듣고 철자를 써요</div>`+sayBtn
     :`<div class="qq">철자를 완성해요 <span class="ko">(${esc(ko(w))})</span></div><div class="qbig sm">${pic(w)}</div>`;
-   box.innerHTML=head+lead+
-    `<div class="slots">${w.split('').map(()=>'<span class="sl"></span>').join('')}</div>
-     <div class="tiles">${tiles.map((c,i)=>`<button type="button" class="tile en" data-i="${i}">${c}</button>`).join('')}</div>
-     <div class="row qtools"><button type="button" class="qb qback">⌫ 지우기</button><button type="button" class="qb qhint">💡 힌트</button></div><div class="qres"></div>`;
+   box.innerHTML=head+lead+'<div class="spad"></div><div class="qres"></div>';
    if(audioOnly)setTimeout(()=>speak(w),250);
-   const slots=[...box.querySelectorAll('.sl')];
-   const draw=()=>slots.forEach((s,i)=>{s.textContent=typed[i]?typed[i].c:'';s.classList.toggle('on',!!typed[i])});
-   const tileBtns=[...box.querySelectorAll('.tile')];
-   tileBtns.forEach(b=>b.addEventListener('click',()=>{if(done||b.disabled||typed.length>=w.length)return;typed.push({c:b.textContent,b});b.disabled=true;draw();
-    if(typed.length<w.length)sound(b.textContent);
-    if(typed.length===w.length){const s=typed.map(t=>t.c).join('');slots.forEach((sl,i)=>sl.classList.add(s===w?'right':(sl.textContent===w[i]?'right':'wrong')));if(s!==w)slots.forEach((sl,i)=>sl.textContent=w[i]);
-     if(s===w){/* 다 맞추면 그림이 움직이고, 동물·탈것은 소리도 내요 */let big=box.querySelector('.qbig');if(!big){box.querySelector('.slots').insertAdjacentHTML('beforebegin',`<div class="qbig sm">${pic(w)}</div>`);big=box.querySelector('.qbig')}
-      big.classList.add('wiggle');const nz=NOISE[w];finish(true,{extra:nz?` <span class="en">${esc(nz)}</span>`:'',ms:nz?1900:1100});if(nz)setTimeout(()=>speak(nz),900)}
-     else finish(false)}}));
-   box.querySelector('.qback').addEventListener('click',()=>{if(done)return;const t=typed.pop();if(t){t.b.disabled=false;draw()}});
-   box.querySelector('.qhint').addEventListener('click',e=>{if(done)return;e.currentTarget.disabled=true;
-    if(!typed.length){const b=tileBtns.find(b=>!b.disabled&&b.textContent===w[0]);if(b)b.click()}else slots[0].classList.add('hinted');
-    const h=box.querySelector('.qq');h.insertAdjacentHTML('beforeend',` <span class="en hintc">${esc(w[0])}…</span>`)});
+   spellPad(box.querySelector('.spad'),w,{stage:mst,isDone:()=>done,onDone:(help)=>{
+    let big=box.querySelector('.qbig');if(!big){box.querySelector('.spad').insertAdjacentHTML('beforebegin',`<div class="qbig sm">${pic(w)}</div>`);big=box.querySelector('.qbig')}
+    big.classList.add('wiggle');const nz=NOISE[w];finish(true,{extra:(help?' <span class="ko">다음에 또 나와요 🔁</span>':'')+(nz?` <span class="en">${esc(nz)}</span>`:''),ms:nz?1900:1300,again:help});if(help)miss[w]=(miss[w]||0)+1;if(nz)setTimeout(()=>speak(nz),900)}});
   }
   const sb=box.querySelector('.qsay');if(sb)sb.addEventListener('click',()=>speak(sayLine));
  })}
 
+/* ✏️ 철자 판(spellPad): 처음 보는 단어(기록 0)는 👀 먼저 글자를 하나씩 보여 주고 첫 글자를 넣어 줘요. 기록 1은 짧게 보여 주기만, 2부터는 혼자.
+   글자를 누르면 바로 확인: 맞으면 칸에 들어가고 글자 소리, 틀리면 타일이 흔들리고 돌아와요. 같은 칸에서 두 번 틀리면 맞는 타일이 반짝여요.
+   👀 잠깐 보기(2번까지)로 언제든 단어를 다시 볼 수 있어요. 도움을 받았으면(틀림 2번 이상·잠깐 보기) 바로 '한 번 더!'(도움 없이) 쓰고 끝나요.
+   기록(lulu-camp-spell): 도움 없이 쓰면 +1, 많이 틀리면 0으로 돌아가 다시 보여 줘요 */
+const SPELLKEY='lulu-camp-spell';
+function spellLoad(){try{const o=JSON.parse(localStorage.getItem(SPELLKEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
+function spellM(w){return Math.max(0,Math.min(3,spellLoad()[w]|0))}
+function spellSet(w,n){try{const o=spellLoad();o[w]=Math.max(0,Math.min(3,n));localStorage.setItem(SPELLKEY,JSON.stringify(o))}catch(e){}}
+function spellPad(el,w,o){const st=o.stage|0,L=w.split('');let round=1,help=false,peeks=0,mist=0;
+ const run=()=>{const ab='abcdefghijklmnopqrstuvwxyz'.split('').filter(c=>!w.includes(c));
+  const give=round===1&&st===0&&!o.noPeek&&w.length>=3?1:0;
+  const tiles=shuffle([...L.slice(give),...shuffle(ab).slice(0,st===0&&round===1?1:2)]);let i=give,wrongHere=0,peekT=0;
+  el.innerHTML=(round>1?`<div class="qq again">🔁 한 번 더! 이번엔 혼자 써 봐요</div>`:'')+
+   `<div class="slots">${L.map((c,k)=>`<span class="sl${k<give?' on given':''}">${k<give?esc(c):''}</span>`).join('')}</div>
+   <div class="tiles">${tiles.map((c,k)=>`<button type="button" class="tile en" data-i="${k}">${c}</button>`).join('')}</div>
+   <div class="row qtools"><button type="button" class="qb qpeek">👀 잠깐 보기</button></div>`;
+  const slots=[...el.querySelectorAll('.sl')],tb=[...el.querySelectorAll('.tile')],pb=el.querySelector('.qpeek');
+  const show=(ms,slow)=>{clearTimeout(peekT);slots.forEach((s,k)=>{if(k>=i){s.textContent=L[k];s.classList.add('peek')}});
+   if(slow)L.forEach((c,k)=>setTimeout(()=>{if(slots[k]&&slots[k].classList.contains('peek'))slots[k].classList.add('lit')},k*350));
+   peekT=setTimeout(hide,ms)};
+  const hide=()=>{clearTimeout(peekT);slots.forEach((s,k)=>{s.classList.remove('peek','lit');if(k>=i)s.textContent=''})};
+  const glow=()=>{tb.forEach(b=>b.classList.remove('glow'));const b=tb.find(b=>!b.disabled&&b.textContent===L[i]);if(b)b.classList.add('glow')};
+  tb.forEach(b=>b.addEventListener('click',()=>{if(o.isDone()||b.disabled||i>=L.length)return;hide();
+   if(b.textContent===L[i]){b.disabled=true;b.classList.remove('glow');slots[i].textContent=L[i];slots[i].classList.add('on','right');i++;wrongHere=0;
+    if(i<L.length)sound(L[i-1]);else{if(TESTQ)window.__spell={round,help,mist};
+     if(round===1&&help){round=2;setTimeout(()=>{if(!o.isDone())run()},900);try{speak(w)}catch(e){}return}
+     spellSet(w,mist>=3?0:help||round>1?spellM(w):spellM(w)+1);o.onDone(help||round>1)}}
+   else{mist++;wrongHere++;b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');const sl=slots[i];sl.classList.add('wrong');setTimeout(()=>sl.classList.remove('wrong'),400);
+    if(wrongHere>=2){if(round===1)help=true;glow()}else if(mist>=2&&round===1)help=true}}));
+  pb.addEventListener('click',()=>{if(o.isDone())return;peeks++;if(round===1)help=true;show(1600,false);if(peeks>=2||round>1)pb.disabled=true});
+  if(round>1)pb.disabled=true;
+  if(round===1&&!o.noPeek&&st<=1){show(st===0?Math.max(1800,L.length*350+900):1500,st===0);if(st===0)setTimeout(()=>{try{speak(w)}catch(e){}},L.length*350+200)}};
+ run()}
 /* 🧩 반쪽 단어(둘이): 한 명은 그림만, 한 명은 글자만 봐요. 그림 쪽이 영어로 말해 주면 글자 쪽이 완성해요.
    그림 쪽 창은 친구가 끝내면 방을 만든 쪽이 닫아요(close). 혼자 할 때는 보통 철자 문제로 나와요 */
 function half(box,head,w,opt,level,finish){
@@ -226,13 +245,8 @@ function half(box,head,w,opt,level,finish){
  if(level==='easy'){const o=shuffle([w,...others(w,2)]);
   box.innerHTML=head+`<div class="qq">🧩 친구가 말해 주는 단어를 골라요</div><div class="qopts">${o.map(x=>`<button type="button" class="qo word en" data-w="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="qres"></div>`;
   box.querySelectorAll('.qo').forEach(b=>b.addEventListener('click',()=>{const ok=b.dataset.w===w;b.classList.add(ok?'right':'wrong');finish(ok)}));return}
- const ab='abcdefghijklmnopqrstuvwxyz'.split('').filter(c=>!w.includes(c));const tiles=shuffle([...w.split(''),...shuffle(ab).slice(0,2)]);let typed=[],fin=false;
- box.innerHTML=head+`<div class="qq">🧩 친구가 말해 주는 단어를 써요 <span class="ko">(그림은 친구만 봐요)</span></div><div class="slots">${w.split('').map(()=>'<span class="sl"></span>').join('')}</div>
-  <div class="tiles">${tiles.map((c,i)=>`<button type="button" class="tile en" data-i="${i}">${c}</button>`).join('')}</div><div class="row qtools"><button type="button" class="qb qback">⌫ 지우기</button></div><div class="qres"></div>`;
- const slots=[...box.querySelectorAll('.sl')],draw=()=>slots.forEach((s,i)=>{s.textContent=typed[i]?typed[i].c:'';s.classList.toggle('on',!!typed[i])});
- box.querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>{if(fin||b.disabled||typed.length>=w.length)return;typed.push({c:b.textContent,b});b.disabled=true;draw();sound(b.textContent);
-  if(typed.length===w.length){fin=true;const s=typed.map(t=>t.c).join('');slots.forEach((sl,i)=>{sl.classList.add(sl.textContent===w[i]?'right':'wrong');sl.textContent=w[i]});finish(s===w)}}));
- box.querySelector('.qback').addEventListener('click',()=>{if(fin)return;const t=typed.pop();if(t){t.b.disabled=false;draw()}})}
+ box.innerHTML=head+`<div class="qq">🧩 친구가 말해 주는 단어를 써요 <span class="ko">(그림은 친구만 봐요)</span></div><div class="spad"></div><div class="qres"></div>`;
+ let fin=false;spellPad(box.querySelector('.spad'),w,{stage:2,noPeek:1,isDone:()=>fin,onDone:help=>{fin=true;finish(true,{again:help});if(help)miss[w]=(miss[w]||0)+1}})}
 /* 징검다리: 단어의 글자를 차례로 밟아 건너요. 틀리면 풍덩! 하고 그 돌(체크포인트)에서 다시. 실패는 없어요 */
 function stones(box,head,w,level,finish){
  let i=0;

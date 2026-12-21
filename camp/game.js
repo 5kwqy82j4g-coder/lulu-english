@@ -368,11 +368,12 @@ function craft(pid,rid){const p=G.players[pid];const R=RECIPES.find(r=>r.id===ri
  if(R.id==='torch'&&nT>=R.max||R.id==='lamp'&&nL>=R.max||(R.id==='fence'||R.id==='bigfence')&&G.fences.length>=FENCE_MAX||R.trap&&G.traps.length>=TRAP_MAX){msgTo(pid,`${R.n}는 더 세울 수 없어요`);return}
  quiz(pid,{k:'craft',r:rid},`${R.e} ${R.n} 만들기`,R.trap?{pool:TRAPS[R.trap].pool}:undefined)}
 function quiz(pid,ctx,title,opt){const p=G.players[pid];if(!p||p.quiz)return;const qid=nid();p.quiz=true;G.quizzes[qid]={pid,ctx};
- if(pid===myId){$('craft').hidden=true;CAMPD.close();CAMPW.ask(ME.level,title,opt).then(r=>quizDone(qid,r.ok,r.word,r.cancel))}else send({t:'quiz',qid,title,opt});return qid}
-function quizDone(qid,ok,word,cancel){const q=G.quizzes[qid];if(!q)return;delete G.quizzes[qid];const p=G.players[q.pid];if(p)p.quiz=false;
+ if(pid===myId){$('craft').hidden=true;CAMPD.close();CAMPW.ask(ME.level,title,opt).then(r=>quizDone(qid,r.ok,r.word,r.cancel,r.again))}else send({t:'quiz',qid,title,opt});return qid}
+function quizDone(qid,ok,word,cancel,again){const q=G.quizzes[qid];if(!q)return;delete G.quizzes[qid];const p=G.players[q.pid];if(p)p.quiz=false;
  /* 금색 단어 카드: 같은 단어를 3번 맞히면 (addWord) */
  if(ok){addWord(word,q.pid);if(p)p.star=Math.min(3,(p.star|0)+1)}
- else if(!cancel&&typeof word==='string'&&CAMPW.known(word)&&!G.missed.includes(word)){G.missed.push(word);G.missed=G.missed.slice(-6)}
+ /* 틀렸거나, 철자를 도움 받아 썼으면 내일 📦 복습 상자에 */
+ if((!ok&&!cancel||ok&&again)&&typeof word==='string'&&CAMPW.known(word)&&!G.missed.includes(word)){G.missed.push(word);G.missed=G.missed.slice(-6)}
  const c=q.ctx;
  if(c.k==='mb'||c.k==='mbn'){mbDone(qid,c.k,ok,q.pid);return}
  if(c.k==='hwp'||c.k==='hwt'){hwDone(qid,c.k,ok,q.pid);return}
@@ -1344,7 +1345,7 @@ function hostMsg(m){if(fsMsg(m))return;if(!G&&m.t!=='hello')return;const p=G&&G.
  if(m.t==='in'){if(!p.down&&!p.quiz&&(m.tp==null||m.tp===p.tp)){p.x=Math.max(30,Math.min(W-30,+m.x||0));p.y=Math.max(60,Math.min(H-20,+m.y||0));p.face=m.f<0?-1:1;if(Number.isFinite(+m.a))p.la=Math.max(-315,Math.min(315,+m.a))/100}}
  else if(m.t==='act')act(1);
  else if(m.t==='craft')craft(1,m.r);
- else if(m.t==='qr')quizDone(m.qid,!!m.ok,m.w,!!m.c);
+ else if(m.t==='qr')quizDone(m.qid,!!m.ok,m.w,!!m.c,!!m.a);
  else if(m.t==='care'||m.t==='sig'||m.t==='pot'||m.t==='board'||m.t==='hs'||m.t==='wp'||m.t==='fl')hostAct(1,m)
  else if(m.t==='skip'){if(G.ph==='day')G.t=Math.min(G.t,3)}}
 function onGuestLeave(){link=null;const bye=guestBye;guestBye=false;if(G&&G.players[1]){const p=G.players[1];p.on=false;p.quiz=false;Object.keys(G.quizzes).forEach(k=>{if(G.quizzes[k].pid===1)delete G.quizzes[k]});if(G.pz===2)G.pz=1;toast(bye?'친구가 그만했어요. 같은 방 번호로 다시 들어올 수 있어요':'친구 연결이 끊겼어요. 같은 방 번호로 다시 들어올 수 있어요')}else waitUI()}
@@ -1380,7 +1381,7 @@ function guestMsg(m){
  else if(m.t==='sfx')sfx(m.k);
  else if(m.t==='msg')toast(m.m);
  else if(m.t==='ban')banner(m.m,m.s,m.ms);
- else if(m.t==='quiz'){$('craft').hidden=true;CAMPW.ask(ME.level,m.title,m.opt&&typeof m.opt==='object'?m.opt:{}).then(r=>link&&link.send({t:'qr',qid:m.qid,ok:r.ok,w:r.word,c:r.cancel?1:0}))}
+ else if(m.t==='quiz'){$('craft').hidden=true;CAMPW.ask(ME.level,m.title,m.opt&&typeof m.opt==='object'?m.opt:{}).then(r=>link&&link.send({t:'qr',qid:m.qid,ok:r.ok,w:r.word,c:r.cancel?1:0,a:r.again?1:0}))}
  else if(m.t==='end')showEnd(m)
  else if(m.t==='qx')CAMPW.close(typeof m.m==='string'?m.m.slice(0,60):'')
  else if(m.t==='say'){try{CAMPW.speak(String(m.s||'').slice(0,200))}catch(e){}}
