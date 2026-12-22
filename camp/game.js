@@ -1522,9 +1522,15 @@ function joinUI(){joinCode='';show('joinS');drawCode();$('joinMsg').textContent=
 function drawCode(){$('jcode').innerHTML=[0,1,2,3].map(i=>`<span>${joinCode[i]||''}</span>`).join('')}
 async function joinRoom(){ROLE='guest';myId=1;$('joinMsg').textContent='연결하는 중…';
  const slow=setTimeout(()=>{$('joinMsg').textContent='조금 더 걸려요. 다른 길로 찾는 중이에요…'},8000);
- try{link=await NET.join(joinCode,lostHost);clearTimeout(slow)}catch(e){clearTimeout(slow);const c=e&&e.code||e;$('joinMsg').innerHTML=esc(JOINERR[c]||JOINERR.nohost)+(e&&e.diag?`<br><small class="diag">${esc(c+' · '+e.diag)}</small>`:'');joinCode='';drawCode();return}
+ try{link=await NET.join(joinCode,lostHost);clearTimeout(slow);rejoinCode=joinCode}catch(e){clearTimeout(slow);const c=e&&e.code||e;$('joinMsg').innerHTML=esc(JOINERR[c]||JOINERR.nohost)+(e&&e.diag?`<br><small class="diag">${esc(c+' · '+e.diag)}</small>`:'');joinCode='';drawCode();return}
  link.onmsg=guestMsg;link.send({t:'hello',char:ME.char,level:ME.level,role:ME.role});$('joinMsg').textContent='연결됐어요! 방을 만든 쪽에서 시작을 누르면 시작해요'}
-function lostHost(){link=null;if(ROLE!=='guest'||byeGot)return;$('pauseP').hidden=true;$('lost').hidden=false}
+/* 방장과 끊기면 먼저 같은 번호로 조용히 3번 다시 이어 봐요(게임 화면 그대로). 그래도 안 되면 '다시 연결' 창 */
+let rejoinCode='',rejoining=false;
+function lostHost(){link=null;if(ROLE!=='guest'||byeGot)return;if(rejoinCode&&!rejoining&&!$('game').hidden){autoRejoin();return}$('pauseP').hidden=true;lostBox(false)}
+function lostBox(trying){const b=$('lost');b.querySelector('h2').textContent=trying?'다시 잇는 중…':'연결이 끊겼어요';b.querySelector('p').textContent=trying?'잠깐만 기다려요':'방을 만든 태블릿이 켜져 있는지 확인해요';$('reB').hidden=trying;b.hidden=false}
+async function autoRejoin(){rejoining=true;lostBox(true);
+ for(let i=0;i<3;i++){try{const L=await NET.join(rejoinCode,lostHost);link=L;link.onmsg=guestMsg;link.send({t:'hello',char:ME.char,level:ME.level,role:ME.role});rejoining=false;$('lost').hidden=true;$('reB').hidden=false;toast('다시 이어졌어요!');return}catch(e){await new Promise(r=>setTimeout(r,1500))}}
+ rejoining=false;$('pauseP').hidden=true;lostBox(false)}
 function guestMsg(m){
  if(fsMsg(m))return;
  if(m.t==='hi'){if(m.started){show('game');resize()}}
@@ -1600,7 +1606,7 @@ function setup(){
  document.querySelectorAll('.back').forEach(b=>b.onclick=()=>location.reload());
  $('keys').innerHTML=[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button type="button" class="k" data-k="${k}">${k}</button>`).join('');
  $('keys').querySelectorAll('.k').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='⌫')joinCode=joinCode.slice(0,-1);else if(k==='✓'){if(joinCode.length===4)joinRoom();return}else if(joinCode.length<4)joinCode+=k;drawCode();if(joinCode.length===4)joinRoom()});
- $('reB').onclick=()=>{$('lost').hidden=true;$('joinMsg').textContent='다시 연결하는 중…';show('joinS');drawCode();joinRoom()};
+ $('reB').onclick=()=>{if(!joinCode&&rejoinCode)joinCode=rejoinCode;$('lost').hidden=true;$('joinMsg').textContent='다시 연결하는 중…';show('joinS');drawCode();joinRoom()};
  $('againB').onclick=()=>location.reload();
  $('fsDone').onclick=()=>{peer({t:'fsD'});fsFinish()};$('fsNext').onclick=endCards;
  setupInput();resize();makeGround();requestAnimationFrame(loop);
