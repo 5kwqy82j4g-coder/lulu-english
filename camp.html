@@ -6,8 +6,9 @@
 <title>루루 캠프: 15밤 버티기</title>
 <meta name="theme-color" content="#8fd16f">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="camp.webmanifest">
 <script>/* 설치한 Lulu 앱 창 안에서 열렸을 때 시작 화면(토끼 그림)에서 멈추지 않게: index.html 과 같은 처리 */
-(function(){var sa=function(){return !!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)};
+(function(){var sa=function(){if(!window.matchMedia)return false;if(matchMedia('(display-mode: standalone)').matches)return true;/* 홈 화면 캠프 앱(전체화면으로 설치). 게임 안 전체화면 버튼은 fullscreenElement 가 있어 제외 */return matchMedia('(display-mode: fullscreen)').matches&&!(document.fullscreenElement||document.webkitFullscreenElement)};
 var paint=function(){requestAnimationFrame(function(){document.documentElement.style.outline=document.documentElement.style.outline?'':'0 solid transparent'})};
 document.addEventListener('visibilitychange',function(){if(document.hidden){if(sa())setTimeout(function(){if(document.hidden)window.close()},50);return}paint()});
 window.addEventListener('pageshow',paint);window.addEventListener('load',paint)})();
@@ -75,6 +76,8 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 .iv b{font-weight:400;margin-left:3px}
 #mus{pointer-events:auto;border:0;border-radius:999px;background:rgba(255,255,255,.88);width:40px;height:34px;padding:5px 8px;box-shadow:0 3px 0 rgba(31,42,90,.18);margin-left:auto}#mus svg{width:22px;height:22px;display:block}
 #pauseB{pointer-events:auto;border:0;border-radius:999px;background:rgba(255,255,255,.88);width:44px;height:34px;padding:0;font-size:20px;line-height:34px;box-shadow:0 3px 0 rgba(31,42,90,.18)}
+#fsB{pointer-events:auto;border:0;border-radius:999px;background:rgba(255,255,255,.88);width:44px;height:34px;padding:0;font-size:22px;line-height:34px;box-shadow:0 3px 0 rgba(31,42,90,.18)}
+#fsB.on{background:#ffc23a}
 #pzQt{font-size:18px;line-height:1.5}
 #skipB{pointer-events:auto;border:0;border-radius:999px;background:#6f7fe0;color:#fff;padding:4px 14px;font-size:16px;box-shadow:0 3px 0 #4a58b8}
 #pad{position:absolute;left:0;top:70px;bottom:0;width:55%;touch-action:none}
@@ -305,6 +308,7 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
   <button type="button" class="pill" id="armB" aria-label="무기 도감">🗡️</button>
   <button type="button" id="skipB" hidden>바로 밤으로 🌙</button>
   <button type="button" id="mus" aria-label="배경 음악 켜고 끄기"></button>
+  <button type="button" id="fsB" hidden aria-label="전체화면">⛶</button>
   <button type="button" id="pauseB" aria-label="잠깐 멈추기">⏸</button>
  </div>
  <div class="rot">태블릿을 가로로 돌리면 더 넓게 보여요</div>
@@ -351,16 +355,16 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 <button type="button" id="qX" hidden aria-label="문제 그만하기">✖ 그만하기</button>
 <div id="banner"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="shared/content.js?v=20261222-213011"></script>
-<script src="shared/chars.js?v=20261222-213011"></script>
-<script src="shared/voice.js?v=20261222-213011"></script>
-<script src="shared/music.js?v=20261222-213011"></script>
+<script src="shared/content.js?v=20261222-221503"></script>
+<script src="shared/chars.js?v=20261222-221503"></script>
+<script src="shared/voice.js?v=20261222-221503"></script>
+<script src="shared/music.js?v=20261222-221503"></script>
 <script>/* 꾸민 모습만 읽기 전용으로(앱 기록 lulu-progress 에는 쓰지 않음) */
 let state={};try{const s=JSON.parse(localStorage.getItem('lulu-progress')||'{}');if(s&&typeof s==='object')state={me:s.me,luluLook:s.luluLook,game:s.game&&{equip:s.game.equip}}}catch(e){}</script>
-<script src="camp/net.js?v=20261222-213011"></script>
-<script src="camp/play.js?v=20261222-213011"></script>
-<script src="camp/words.js?v=20261222-213011"></script>
-<script src="camp/game.js?v=20261222-213011"></script>
+<script src="camp/net.js?v=20261222-221503"></script>
+<script src="camp/play.js?v=20261222-221503"></script>
+<script src="camp/words.js?v=20261222-221503"></script>
+<script src="camp/game.js?v=20261222-221503"></script>
 <script>document.title='루루 캠프: 15밤 버티기'</script>
 </body>
 </html>
