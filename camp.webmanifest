@@ -1,0 +1,19 @@
+{
+  "name": "루루 캠프: 15밤 버티기",
+  "short_name": "루루 캠프",
+  "description": "두 태블릿으로 함께하는 영어 캠프 게임",
+  "start_url": "./camp.html",
+  "scope": "./camp",
+  "id": "./camp.html",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "lang": "ko",
+  "background_color": "#5c9c48",
+  "theme_color": "#8fd16f",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

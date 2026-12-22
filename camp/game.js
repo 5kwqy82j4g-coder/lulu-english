@@ -940,10 +940,22 @@ function setupInput(){
  addEventListener('pointerdown',()=>{if(HAS_MUS&&mus.on&&!mus.timer&&!$('game').hidden&&!paused())musGo()});
  document.addEventListener('visibilitychange',()=>{if(!HAS_MUS)return;if(document.hidden)mStop();else if(!$('game').hidden&&!paused())musGo()});
  $('skipB').addEventListener('click',()=>{if(paused())return;if(ROLE==='guest')link&&link.send({t:'skip'});else if(G&&G.ph==='day')G.t=Math.min(G.t,3)});
+ fsInit();
  $('pauseB').addEventListener('click',pzToggle);$('pzGo').addEventListener('click',()=>pzAsk(false));$('pzQuit').addEventListener('click',pzQuitAsk);
  $('pzNo').addEventListener('click',()=>pzView(false));$('pzYes').addEventListener('click',quitGame);
  $('coachN').addEventListener('click',()=>tutNext(true));$('coachX').addEventListener('click',tutSkip);
 }
+/* 전체화면: 주소창·상태 표시줄 없이 게임만 보이게. 다시 누르면 풀림. 지원하지 않는 기기(아이패드 사파리 등)에서는 버튼을 숨김 */
+function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null}
+function fsIcon(){const b=$('fsB');if(!b)return;const on=!!fsEl();b.classList.toggle('on',on);b.textContent=on?'✕':'⛶';b.setAttribute('aria-label',on?'전체화면 끄기':'전체화면')}
+function fsToggle(){const d=document,e=d.documentElement;try{
+ if(fsEl()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+ else{const r=(e.requestFullscreen||e.webkitRequestFullscreen).call(e,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>toast('이 기기에서는 전체화면이 안 돼요'))}
+}catch(_){toast('이 기기에서는 전체화면이 안 돼요')}}
+function fsInit(){const b=$('fsB'),e=document.documentElement;if(!b)return;
+ if(!(e.requestFullscreen||e.webkitRequestFullscreen)||document.fullscreenEnabled===false)return;
+ b.hidden=false;b.addEventListener('click',fsToggle);
+ document.addEventListener('fullscreenchange',()=>{fsIcon();setTimeout(resize,60)});document.addEventListener('webkitfullscreenchange',()=>{fsIcon();setTimeout(resize,60)});fsIcon()}
 let holdT=null,curCtx=null;
 function moveVec(){let mx=inp.mx,my=inp.my;const k=inp.keys;if(k.has('arrowleft')||k.has('a'))mx-=1;if(k.has('arrowright')||k.has('d'))mx+=1;if(k.has('arrowup')||k.has('w'))my-=1;if(k.has('arrowdown')||k.has('s'))my+=1;const d=Math.hypot(mx,my);if(d>1){mx/=d;my/=d}return [mx,my]}
 /* 식당·게시판·집 짓기는 내 화면에 창을 열고, 표지판은 읽어 주고, 안내는 알림만 */
