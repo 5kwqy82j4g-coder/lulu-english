@@ -6,7 +6,9 @@
 const CAMPW=(()=>{
 const LIST=('cat dog pig fox frog hen duck cow bee ant bat fish bird bug owl lion sheep goat horse snake whale crab tiger zebra monkey rabbit '+
  'apple banana egg milk cake bread nut corn lemon pie juice red blue green black white yellow '+
- 'one two three four five six seven eight nine ten hat cap bag box sock bed pen cup map bus van car sun moon star tree rock ball kite book bell key ring drum boat ship hand nose eye ear lips tent log')
+ 'one two three four five six seven eight nine ten hat cap bag box sock bed pen cup map bus van car sun moon star tree rock ball kite book bell key ring drum boat ship hand nose eye ear lips tent log '+
+ /* 6탄: 2학년이 아는 쉬운 단어 더(6글자까지, 그림 있는 것만) */
+ 'chair flag flower snow train bike bone plane home rain coat seed farm girl boy baby shirt spider mouse snail rice water dress cookie candy leaf door turtle pizza cloud carrot potato tomato shark panda crown castle robot ghost cheese chick shoe truck clock grapes')
  .split(' ').filter(w=>WD[w]);
 /* WD 에 없는 캠프 단어: [그림, 뜻] */
 const EXTRA={fire:['🔥','불'],wood:['🪵','나무(땔감)'],light:['💡','빛'],hungry:['😋','배고픈'],thirsty:['🥤','목마른'],

@@ -101,6 +101,20 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 .rc b{font-weight:400;font-size:21px}.rc small{color:var(--soft);font-size:14px;line-height:1.3}
 .rc .need{display:flex;gap:8px;font-size:17px}.rc .need .lack{color:#e0435e}
 .rc.no{opacity:.55}
+/* 🔨 만들기 창: 태블릿 가로 화면에서 스크롤 없이 한눈에. 줄마다 묶음(지키기·함정·탑·캠프·재료) */
+#craft .pbox{width:min(1280px,98vw);padding:10px 14px 10px;border-radius:24px}
+#craft h2{margin:0 0 6px;font-size:20px}
+.crg{display:grid;grid-template-columns:76px 1fr;gap:8px;margin-bottom:7px}
+.crh{background:#eef3fb;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;text-align:center;line-height:1.15;padding:4px}
+.crh span{font-size:26px;line-height:1.1}
+#craft .rcs{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#craft .rc{padding:6px 8px;border-radius:16px;grid-template-columns:36px 1fr;column-gap:6px;box-shadow:0 3px 0 #ecd9a0;align-content:start}
+#craft .rc .re{font-size:30px;line-height:40px}
+#craft .rc b{font-size:17px;line-height:1.2}
+#craft .rc small{font-size:12px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#craft .rc .need{font-size:13px;gap:4px;flex-wrap:wrap;line-height:1.3}
+#craft .x{margin-top:4px;padding:5px 22px;font-size:18px}
+@media (max-width:900px){#craft .rcs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.crg{grid-template-columns:1fr}.crh{flex-direction:row;gap:6px;justify-content:flex-start;padding:2px 10px}}
 .x{border:0;background:#eef3fb;border-radius:999px;padding:8px 22px;font-size:20px;margin:14px auto 0;display:block}
 /* 문제 */
 .quiz{position:fixed;inset:0;z-index:12;background:rgba(20,29,69,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
@@ -317,7 +331,7 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
  <div class="acts"><button type="button" id="sigB" aria-label="영어 신호"><span>💬</span>신호</button><button type="button" id="flB" hidden aria-label="손전등"><span>🔦</span><b class="fbt">켜기</b><i class="bat"><i></i></i></button><button type="button" id="wpB" hidden aria-label="무기 바꾸기"></button><button type="button" id="careB" hidden><span>💗</span>돌보기</button><button type="button" id="craftB"><span>🔨</span>만들기</button><button type="button" id="actB"><span class="ai">✋</span>행동</button></div>
  <div class="panel" id="play" hidden><div class="pbox"></div></div>
  <div id="sigM" hidden><div class="sring"></div></div>
- <div class="panel" id="craft" hidden><div class="pbox"><h2>🔨 무엇을 만들까요? <small style="color:var(--soft)">(영어 문제 1개)</small></h2><div class="rcs" id="craftList"></div><button type="button" class="x" id="craftX">닫기</button></div></div>
+ <div class="panel" id="craft" hidden><div class="pbox"><h2>🔨 무엇을 만들까요? <small style="color:var(--soft)">(영어 문제 1개)</small></h2><div id="craftList"></div><button type="button" class="x" id="craftX">닫기</button></div></div>
  <div id="coach" hidden><span class="ce"></span><div class="cx"><b class="ct" style="font-weight:400"></b><span class="cs"></span></div><div class="cb"><button type="button" id="coachN">다음 ▶</button><button type="button" id="coachX">건너뛰기</button></div></div>
  <div class="panel" id="pauseP" hidden style="z-index:13"><div class="pbox" style="text-align:center;width:min(480px,94vw)">
   <h2 id="pzT">⏸ 잠깐 멈췄어요</h2>
@@ -355,16 +369,16 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 <button type="button" id="qX" hidden aria-label="문제 그만하기">✖ 그만하기</button>
 <div id="banner"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="shared/content.js?v=20261222-224742"></script>
-<script src="shared/chars.js?v=20261222-224742"></script>
-<script src="shared/voice.js?v=20261222-224742"></script>
-<script src="shared/music.js?v=20261222-224742"></script>
+<script src="shared/content.js?v=20261222-235655"></script>
+<script src="shared/chars.js?v=20261222-235655"></script>
+<script src="shared/voice.js?v=20261222-235655"></script>
+<script src="shared/music.js?v=20261222-235655"></script>
 <script>/* 꾸민 모습만 읽기 전용으로(앱 기록 lulu-progress 에는 쓰지 않음) */
 let state={};try{const s=JSON.parse(localStorage.getItem('lulu-progress')||'{}');if(s&&typeof s==='object')state={me:s.me,luluLook:s.luluLook,game:s.game&&{equip:s.game.equip}}}catch(e){}</script>
-<script src="camp/net.js?v=20261222-224742"></script>
-<script src="camp/play.js?v=20261222-224742"></script>
-<script src="camp/words.js?v=20261222-224742"></script>
-<script src="camp/game.js?v=20261222-224742"></script>
+<script src="camp/net.js?v=20261222-235655"></script>
+<script src="camp/play.js?v=20261222-235655"></script>
+<script src="camp/words.js?v=20261222-235655"></script>
+<script src="camp/game.js?v=20261222-235655"></script>
 <script>document.title='루루 캠프: 15밤 버티기'</script>
 </body>
 </html>
