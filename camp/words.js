@@ -17,6 +17,8 @@ const EXTRA={fire:['🔥','불'],wood:['🪵','나무(땔감)'],light:['💡','�
  /* 3탄: 반대말·위치·기분·숫자 */
  big:['🐘','큰'],small:['🐜','작은'],fast:['🐇','빠른'],happy:['😊','행복한'],sad:['😢','슬픈'],day:['☀️','낮'],night:['🌙','밤'],
  in:['📥','안에'],on:['🔝','위에'],under:['⬇️','아래에'],jump:['🤸','뛰어오르다'],door:['🚪','문'],hand:['✋','손'],
+ /* 5탄: 동상·꾸미기·작업대 */
+ stone:['🪨','돌'],camp:['🏕️','캠프'],tall:['🦒','키가 큰'],bench:['🪑','긴 의자'],sit:['🪑','앉다'],
  one:['1️⃣','하나'],two:['2️⃣','둘'],four:['4️⃣','넷'],seven:['7️⃣','일곱'],eight:['8️⃣','여덟'],nine:['9️⃣','아홉']};
 const known=w=>!!(WD[w]||EXTRA[w]);
 const miss={};const QS=new URLSearchParams(location.search),TESTQ=QS.has('test'),XQ=QS.has('xq')?1:0;
