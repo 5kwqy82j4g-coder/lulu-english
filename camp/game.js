@@ -1033,8 +1033,14 @@ function doWp(){if(!$('quiz').hidden||paused()||$('wpB').hidden)return;toHost({t
 function doCare(){if(!$('quiz').hidden||paused()||$('careB').hidden)return;toHost({t:'care'})}
 function openPanel(k){if(!V||!$('quiz').hidden||paused())return;$('craft').hidden=true;$('sigM').hidden=true;CAMPD.open(k,{...V,x:W0.X||{}},toHost)}
 function openSig(){if(!V||!$('quiz').hidden||paused())return;CAMPD.sigMenu(k=>toHost({t:'sig',k}))}
+/* 만들기 창 묶음: [이름, 그림, 고르는 규칙]. 어디에도 안 맞는 것은 캠프 줄로 */
+const CRG=[['지키기','🛡️',r=>['torch','lamp','fence','bigfence','sfence','ammo'].includes(r.id)],['함정','🪤',r=>!!r.trap],['동물 탑','🗼',r=>!!r.tow],
+ ['캠프','🏕️',r=>r.id==='zone'||!!r.dec||r.id==='log'||r.id==='juice'],['재료','⚒️',r=>r.id==='plank'||r.id==='brick']];
 function openCraft(){if(!$('quiz').hidden||!V||paused())return;const inv=V.inv,me=V.players[myId];
- $('craftList').innerHTML=RECIPES.map(r=>{const tl=r.tow&&!V.saved.includes(TOWERS[r.tow].fr);const locked=r.lv&&V.fireLv<r.lv||tl;const need=needFor(r,me);const ok=!locked&&Object.keys(need).every(k=>inv[k]>=need[k]);return `<button type="button" class="rc${ok?'':' no'}" data-r="${r.id}"><span class="re">${locked?'🔒':r.e}</span><b>${r.n}</b><small>${tl?`${FR(TOWERS[r.tow].fr)[1]} 를 구하면 열려요`:locked?`모닥불 ${r.lv}단계에 열려요`:craftD(r)}</small><span class="need">${Object.keys(need).map(k=>{const it=INV.find(i=>i[0]===k);return `<i class="${inv[k]>=need[k]?'':'lack'}">${it[1]} ${need[k]}</i>`}).join('')}</span></button>`}).join('');
+ const card=r=>{const tl=r.tow&&!V.saved.includes(TOWERS[r.tow].fr);const locked=r.lv&&V.fireLv<r.lv||tl;const need=needFor(r,me);const ok=!locked&&Object.keys(need).every(k=>inv[k]>=need[k]);return `<button type="button" class="rc${ok?'':' no'}" data-r="${r.id}"><span class="re">${locked?'🔒':r.e}</span><b>${r.n}</b><small>${tl?`${FR(TOWERS[r.tow].fr)[1]} 를 구하면 열려요`:locked?`모닥불 ${r.lv}단계에 열려요`:craftD(r)}</small><span class="need">${Object.keys(need).map(k=>{const it=INV.find(i=>i[0]===k);return `<i class="${inv[k]>=need[k]?'':'lack'}">${it[1]} ${need[k]}</i>`}).join('')}</span></button>`};
+ const seen=new Set(),rows=CRG.map(([n,e,f])=>{const rs=RECIPES.filter(r=>!seen.has(r.id)&&f(r));rs.forEach(r=>seen.add(r.id));return [n,e,rs]});
+ const rest=RECIPES.filter(r=>!seen.has(r.id));if(rest.length)rows[3][2].push(...rest);
+ $('craftList').innerHTML=rows.filter(g=>g[2].length).map(([n,e,rs])=>`<div class="crg"><div class="crh"><span>${e}</span>${n}</div><div class="rcs">${rs.map(card).join('')}</div></div>`).join('');
  $('craftList').querySelectorAll('.rc').forEach(b=>b.onclick=()=>{$('craft').hidden=true;if(ROLE==='guest')link&&link.send({t:'craft',r:b.dataset.r});else craft(myId,b.dataset.r)});
  $('craft').hidden=false}
 
