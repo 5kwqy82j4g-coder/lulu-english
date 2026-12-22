@@ -57,19 +57,25 @@ function mq(url,onMsg,opt){opt=opt||{};
   close(){closed=true;clearInterval(ping);clearTimeout(rt);if(typeof document!=='undefined')document.removeEventListener('visibilitychange',vis);try{up&&ws.send(u8([0xE0,0]))}catch(e){}try{ws&&ws.close()}catch(e){}}}}
 
 /* ---------- 한 쌍의 연결(중계 + 직접) ----------
-   tx(obj): 중계로 보내기. 직접(dc)이 열리면 그쪽으로 보냄. 받은 것은 어느 길이든 같은 onmsg 로 */
+   tx(obj): 중계로 보내기. 직접(dc)이 열리면 그쪽으로 보냄. 받은 것은 어느 길이든 같은 onmsg 로.
+   살아 있음 확인(2초마다 'p'): 중계로는 늘 보내고, 직접 길이 열려 있으면 그쪽으로도 보내요.
+   직접 길이 열려 있다고 나오는데 5초 넘게 그 길로 아무것도 안 오면 막힌 것으로 보고 중계로 돌아가요(태블릿에서 직접 길이 조용히 막히던 문제).
+   어느 길로도 15초 동안 아무것도 안 오면 끊긴 것으로 봐요 */
 function link(tx,offerer,onClose){
- let handler=null,dc=null,pc=null,last=Date.now(),dead=false,pend=[],haveRemote=false;
+ let handler=null,dc=null,pc=null,last=Date.now(),lastD=0,dead=false,pend=[],haveRemote=false;
  const L={via:'relay',
   send(o){const m={k:'d',o};if(dc&&dc.readyState==='open'){try{dc.send(JSON.stringify(m));return}catch(e){}}tx(m)},
   set onmsg(f){handler=f},
   close(){if(dead)return;dead=true;clearInterval(hb);try{tx({k:'bye'})}catch(e){}stopDirect()},
   /* 들어온 메시지(중계/직접 공통) */
-  got(m){last=Date.now();if(m.k==='d'){handler&&handler(m.o)}else if(m.k==='bye'){gone()}else if(m.k==='s'){sig(m.m)}}};
+  got(m,direct){last=Date.now();if(direct)lastD=last;if(m.k==='d'){handler&&handler(m.o)}else if(m.k==='bye'){gone()}else if(m.k==='s'){sig(m.m)}}};
  const gone=()=>{if(dead)return;dead=true;clearInterval(hb);stopDirect();onClose()};
- const hb=setInterval(()=>{if(Date.now()-last>10000){gone();return}const m={k:'p'};if(dc&&dc.readyState==='open'){try{dc.send(JSON.stringify(m))}catch(e){}}else tx(m)},2000);
+ const hb=setInterval(()=>{const now=Date.now();if(now-last>15000){gone();return}
+  if(dc&&dc.readyState==='open'&&now-lastD>5000)stopDirect();
+  const m={k:'p'};if(dc&&dc.readyState==='open'){try{dc.send(JSON.stringify(m))}catch(e){}}try{tx(m)}catch(e){}},2000);
  function stopDirect(){try{dc&&dc.close()}catch(e){}try{pc&&pc.close()}catch(e){}dc=null;pc=null;L.via='relay'}
- function hook(ch){ch.onopen=()=>{dc=ch;L.via='direct'};ch.onclose=()=>{if(dc===ch){dc=null;L.via='relay'}};ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}L.got(m)}}
+ function hook(ch){const on=()=>{if(dead)return;dc=ch;L.via='direct';lastD=Date.now()};ch.onopen=on;if(ch.readyState==='open')on();  /* 받는 쪽은 이미 열린 채로 오기도 해요 */
+  ch.onclose=()=>{if(dc===ch){dc=null;L.via='relay'}};ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}L.got(m,true)}}
  function mkpc(){if(pc||typeof RTCPeerConnection==='undefined')return null;
   try{pc=new RTCPeerConnection(ICE)}catch(e){return null}
   pc.onicecandidate=e=>{if(e.candidate)tx({k:'s',m:{t:'c',c:e.candidate.toJSON?e.candidate.toJSON():e.candidate}})};
