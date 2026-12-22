@@ -3,8 +3,10 @@
 (()=>{
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* 3탄 둘째 묶음: 맵 1.5배(3000×2100), 15밤(5밤씩 세 장). 예전 2000×1400 배치는 가운데로 옮김(OX·OY) */
-const W=3000,H=2100,OX=500,OY=350,CX=1000+OX,CY=700+OY,DAY_LEN=120,PSPEED=200,LAST=15;
+/* 3탄 둘째 묶음: 맵 1.5배(3000×2100), 15밤(5밤씩 세 장). 예전 2000×1400 배치는 가운데로 옮김(OX·OY)
+   6탄: 맵을 3900×2700 으로 한 번 더 키움. 예전 3000×2100 배치는 가운데로(MDX·MDY), 바깥 네 구역이 넓어져요. 예전 저장은 loadSave 에서 옮겨요 */
+const MDX=450,MDY=300,MAPV=2;
+const W=3900,H=2700,OX=500+MDX,OY=350+MDY,CX=1000+OX,CY=700+OY,DAY_LEN=120,PSPEED=200,LAST=15;
 const nightLen=n=>Math.min(90,60+5*(n-1));
 /* 장: 1장 숲(1~5밤) · 2장 눈 산(6~10밤) · 3장 달밤(11~15밤). 5·10·15번째 밤은 보스가 와요 */
 const CHAP=n=>Math.min(3,Math.ceil(n/5)),CHAPN=['','🌲 1장 숲','🏔️ 2장 눈 산','🌙 3장 달밤'];
@@ -126,9 +128,10 @@ const NEEDK=['hungry','sleepy','thirsty','sad','cold'],NEED_E={hungry:'😋',sle
 /* 냇가 징검다리(하루 한 번) */
 const CREEK={x:1700+OX,y0:420+OY,y1:980+OY},STONE={x:1700+OX,y:700+OY};
 /* 넓어진 맵의 네 구역. 끝마다 순간이동 돌(TPS)이 있고, 한 번 깨우면 캠프의 같은 색 돌(TPC)과 오갈 수 있어요 */
-const ZONES=[{k:'forest',n:'숲',to:'숲으로',e:'🌲',c:'#6fb85a',r:[60,80,1100,880],pool:['tree','wood']},{k:'cave',n:'동굴',to:'동굴로',e:'🪨',c:'#b9a88a',r:[1900,80,2940,880],pool:['rock']},
- {k:'beach',n:'바닷가',to:'바닷가로',e:'🏖️',c:'#f1dca0',r:[60,1240,1100,2040],pool:['crab','fish','boat']},{k:'snow',n:'눈밭',to:'눈밭으로',e:'⛄',c:'#eef5ff',r:[1900,1240,2940,2040],pool:['snow','ice','cold']}];
-const TPS=[{x:380,y:330},{x:2620,y:330},{x:380,y:1780},{x:2620,y:1780}];
+const ZONES=[{k:'forest',n:'숲',to:'숲으로',e:'🌲',c:'#6fb85a',r:[60,80,1100+MDX,880+MDY],pool:['tree','wood']},{k:'cave',n:'동굴',to:'동굴로',e:'🪨',c:'#b9a88a',r:[1900+MDX,80,W-60,880+MDY],pool:['rock']},
+ {k:'beach',n:'바닷가',to:'바닷가로',e:'🏖️',c:'#f1dca0',r:[60,1240+MDY,1100+MDX,H-60],pool:['crab','fish','boat']},{k:'snow',n:'눈밭',to:'눈밭으로',e:'⛄',c:'#eef5ff',r:[1900+MDX,1240+MDY,W-60,H-60],pool:['snow','ice','cold']}];
+/* 구역 돌: 구역 안 같은 자리(예전 380·330 등과 같은 비율) */
+const TPS=ZONES.map((Z,i)=>{const [x0,y0,x1,y1]=Z.r;return {x:Math.round(x0+(x1-x0)*(i%2?.692:.308)),y:Math.round(y0+(y1-y0)*(i<2?.3125:.675))}});
 const TPC=[{x:CX-420,y:CY-320},{x:CX+420,y:CY-320},{x:CX-420,y:CY+340},{x:CX+420,y:CY+340}];
 /* 몬스터가 나오는 테두리: 맵 끝보다 조금 안쪽(맵이 넓어져도 오는 시간이 비슷하게) */
 const SB={x0:OX-250,x1:W-OX+250,y0:OY-220,y1:H-OY+220};
@@ -148,7 +151,10 @@ const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');retur
 /* ---------- 내 설정 ---------- */
 let ME={char:'lulu',level:'easy',diff:'normal',role:'wood'};try{const m=JSON.parse(localStorage.getItem(MEKEY)||'{}');if(CHARS.some(c=>c[0]===m.char))ME.char=m.char;if(LEVELS.some(l=>l[0]===m.level))ME.level=m.level;if(DIFFS.some(d=>d[0]===m.diff))ME.diff=m.diff;if(ROLES.some(r=>r[0]===m.role))ME.role=m.role}catch(e){}
 const saveMe=()=>{try{localStorage.setItem(MEKEY,JSON.stringify(ME))}catch(e){}};
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s&&s.v===1&&Number.isInteger(s.night)&&s.night>=1&&s.night<=LAST)return s}catch(e){}return null}
+/* 예전(작은 맵) 저장: 세운 것들의 자리를 새 맵 가운데로 옮겨요 */
+function mapMig(s){if((s.mv|0)>=MAPV)return s;const mv=(a,i)=>{if(Array.isArray(a)&&typeof a[i]==='number'){a[i]+=MDX;a[i+1]+=MDY}};
+ (s.torches||[]).forEach(a=>mv(a,0));(s.fences||[]).forEach(a=>mv(a,0));(s.tr||[]).forEach(a=>mv(a,1));(s.tow||[]).forEach(a=>mv(a,1));(s.dec||[]).forEach(a=>mv(a,1));s.mv=MAPV;return s}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s&&s.v===1&&Number.isInteger(s.night)&&s.night>=1&&s.night<=LAST)return mapMig(s)}catch(e){}return null}
 function loadDeco(){const d=LS.get(DECOKEY,[]);return Array.isArray(d)?d.filter(l=>DECO.some(x=>x[0]===l)).slice(-5):[]}
 
 /* ---------- 효과음 ---------- */
@@ -241,8 +247,8 @@ function startDay(first){
  /* 구역마다 많은 재료: 숲 나무, 동굴 돌, 바닷가 딸기, 눈밭(2장부터) 돌 */
  const zone=(i,min)=>{const R=ZONES[i].r;for(let k=0;k<40;k++){const x=R[0]+r()*(R[2]-R[0]),y=R[1]+r()*(R[3]-R[1]);if(bad(x,y))continue;if(G.res.concat(G.chests).some(o=>Math.hypot(o.x-x,o.y-y)<min))continue;return [x,y]}return place(min)};
  const bias={tree:[0,.45],rock:[1,.45],bush:[2,.4]};
- [['tree',40],['rock',26],['bush',22]].forEach(([k,n])=>{for(let i=0;i<n;i++){const b=bias[k];const snow=k==='rock'&&CHAP(G.night)>=2&&r()<.3;const [x,y]=snow?zone(3,80):r()<b[1]?zone(b[0],80):place(80);G.res.push({id:nid(),k,x,y,a:RES[k].a})}});
- for(let i=0;i<(G.rainbow?9:5);i++){const [x,y]=place(110);G.chests.push({id:nid(),x,y})}
+ [['tree',50],['rock',32],['bush',27]].forEach(([k,n])=>{for(let i=0;i<n;i++){const b=bias[k];const snow=k==='rock'&&CHAP(G.night)>=2&&r()<.3;const [x,y]=snow?zone(3,80):r()<b[1]?zone(b[0],80):place(80);G.res.push({id:nid(),k,x,y,a:RES[k].a})}});
+ for(let i=0;i<(G.rainbow?10:6);i++){const [x,y]=place(110);G.chests.push({id:nid(),x,y})}
  {const [x,y]=zone(1,110);G.chests.push({id:nid(),x,y})}
  missionDay(r,zone,place);
  if(G.daily)G.chests.push({id:nid(),x:CX+175,y:CY-70,g:1});
@@ -295,7 +301,7 @@ function dawn(){G.ph='dawn';G.tow.forEach(t=>t.on=0);G.phT=4;G.mons.forEach(m=>f
  /* 장이 끝나면(5·10번째 밤 뒤) 쉬어 갈지 물어봐요: 멈춤 판에 '계속하기 / 그만하기' */
  const done=G.night-1;if(done%5===0&&done<LAST){const ce=CHAP(done);setTimeout(()=>{if(G&&G.ph==='day'&&!G.pz){G.ce=ce;pzSet(true,0)}},4400)}}
 function writeSave(){LS.set(SAVEKEY,{v:1,night:G.night,inv:G.inv,fire:Math.round(G.fire),torches:G.torches.map(t=>[t.x|0,t.y|0,t.lv||1,t.l?1:0]),fences:G.fences.map(f=>[f.x|0,f.y|0,Math.round(f.hp),f.lv||1]),words:G.words,
- fireLv:G.fireLv,fireXp:G.fireXp,up:G.up,tow:G.tow.map(t=>[t.k,t.x|0,t.y|0,t.lv,t.br||'']),saved:G.saved,wc:G.wc,gd:G.garden,st:G.stars,tr:G.traps.map(t=>[t.k,t.x|0,t.y|0,t.u,Math.round(t.hp||0)]),tps:G.tps,su:[G.su.lv,G.su.pt,G.su.rd],zl:G.zl,dec:G.dec.map(d=>[d.k,d.x|0,d.y|0])})}
+ fireLv:G.fireLv,fireXp:G.fireXp,up:G.up,tow:G.tow.map(t=>[t.k,t.x|0,t.y|0,t.lv,t.br||'']),saved:G.saved,wc:G.wc,gd:G.garden,st:G.stars,tr:G.traps.map(t=>[t.k,t.x|0,t.y|0,t.u,Math.round(t.hp||0)]),tps:G.tps,mv:MAPV,su:[G.su.lv,G.su.pt,G.su.rd],zl:G.zl,dec:G.dec.map(d=>[d.k,d.x|0,d.y|0])})}
 function writePets(){LS.set(PETKEY,{pets:G.pets.map(p=>({k:p.k,stage:p.stage,grow:p.grow})),eggs:G.eggs.map(e=>({n:e.n}))})}
 function win(){if(G.ph==='win')return;G.ph='win';G.phT=99;try{localStorage.removeItem(SAVEKEY)}catch(e){}writePets();
  const ps=alive();const easy=ps.find(p=>p.level==='easy');
@@ -758,7 +764,7 @@ function isleAct(pid){if(!G.br||!G.br.open||G.br.got)return;quiz(pid,{k:'isle'},
 /* ================= 3탄 셋째 묶음: 둘이 하는 협동 미션 (docs/CAMP.md 14장) =================
    🪵 큰 통나무 · 🗺️ 보물 지도 · 🧩 반쪽 단어 · 🚪 쌍둥이 문 · 🛡️ 밤 역할 · 💫 합체 공격 · 🐢 앞뒤 협공
    아이와 어른이 서로 다른 일을 맡도록 짰어요. 혼자 할 때는 동물 친구·다람쥐·수레가 다른 쪽 일을 대신해요. */
-const TWIN={x:2260,y:250},LEVERS=[{x:TWIN.x-95,y:TWIN.y+50},{x:TWIN.x+95,y:TWIN.y+50}],RVP={x:CX-130,y:CY-165};
+const TWIN={x:2260+MDX,y:250+MDY/2},LEVERS=[{x:TWIN.x-95,y:TWIN.y+50},{x:TWIN.x+95,y:TWIN.y+50}],RVP={x:CX-130,y:CY-165};
 const nm=p=>p?(CHARS.find(c=>c[0]===p.char)||[0,'친구'])[1]:'친구';
 function rec(pid,k,n){if(pid==null||!G.rec)return;const r=G.rec[pid]||(G.rec[pid]={k:0,t:0,f:0,r:0,w:0,l:0});r[k]=(r[k]|0)+(n||1)}
 /* 아침마다 미션 준비 */
