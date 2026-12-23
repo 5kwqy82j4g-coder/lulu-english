@@ -20,7 +20,7 @@ const EXTRA={fire:['🔥','불'],wood:['🪵','나무(땔감)'],light:['💡','�
  big:['🐘','큰'],small:['🐜','작은'],fast:['🐇','빠른'],happy:['😊','행복한'],sad:['😢','슬픈'],day:['☀️','낮'],night:['🌙','밤'],
  in:['📥','안에'],on:['🔝','위에'],under:['⬇️','아래에'],jump:['🤸','뛰어오르다'],door:['🚪','문'],hand:['✋','손'],
  /* 5탄: 동상·꾸미기·작업대 */
- stone:['🪨','돌'],camp:['🏕️','캠프'],tall:['🦒','키가 큰'],bench:['🪑','긴 의자'],sit:['🪑','앉다'],
+ stone:['🪨','돌'],pond:['🏞️','연못'],statue:['🗿','동상'],camp:['🏕️','캠프'],tall:['🦒','키가 큰'],bench:['🪑','긴 의자'],sit:['🪑','앉다'],
  one:['1️⃣','하나'],two:['2️⃣','둘'],four:['4️⃣','넷'],seven:['7️⃣','일곱'],eight:['8️⃣','여덟'],nine:['9️⃣','아홉']};
 const known=w=>!!(WD[w]||EXTRA[w]);
 const miss={};const QS=new URLSearchParams(location.search),TESTQ=QS.has('test'),XQ=QS.has('xq')?1:0;
@@ -30,7 +30,8 @@ function pickFrom(list){const ws=list.map(w=>1+(miss[w]||0)*3);let r=Math.random
 function others(ans,n){return shuffle(LIST.filter(w=>w!==ans&&pic(w)!==pic(ans))).slice(0,n)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SPK='<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
-const speak=w=>{try{hush();say(w,'lulu',.85)}catch(e){}};
+/* 'nar'(설명 목소리): 녹음 파일은 루루 목소리 그대로, 녹음이 없을 때 기기 목소리는 높이를 너무 올리지 않아 또렷하게 */
+const speak=w=>{try{hush();say(w,'nar',.85)}catch(e){}};
 /* 동물 친구가 원하는 것 → 줄 수 있는 것(여러 개, 겹치지 않게) */
 const NEEDS={hungry:['berry','apple','banana','fish','bread','corn','egg','cake'],thirsty:['water','milk','juice'],sleepy:['bed','moon','book'],
  sad:['ball','kite','drum','bell'],cold:['hat','sock','sun','fire']};
@@ -270,7 +271,7 @@ function stones(box,head,w,level,finish){
 }
 /* 글자 소리(파닉스): 글자 이름 대신 소리. 미리 녹음한 소리가 없어서 기기 음성으로 비슷하게 내요 */
 const PHON={a:'ah',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'aw',p:'puh',q:'kwuh',r:'rrr',s:'sss',t:'tuh',u:'uh',v:'vvv',w:'wuh',x:'ks',y:'yuh',z:'zzz'};
-function sound(c){if(TESTQ)window.__snd=(window.__snd||[]).concat(c);try{hush();say(PHON[c]||c,'lulu',.9)}catch(e){}}
+function sound(c){if(TESTQ)window.__snd=(window.__snd||[]).concat(c);try{hush();say(PHON[c]||c,'nar',.9)}catch(e){}}
 const NOISE={cat:'Meow!',dog:'Woof!',pig:'Oink!',cow:'Moo!',duck:'Quack!',hen:'Cluck!',sheep:'Baa!',goat:'Maa!',frog:'Ribbit!',bee:'Buzz!',lion:'Roar!',bird:'Tweet!',owl:'Hoot!',horse:'Neigh!',snake:'Hiss!',tiger:'Roar!',monkey:'Ooh ooh!',bus:'Beep beep!',car:'Vroom!',van:'Beep!',bell:'Ding dong!',drum:'Boom boom!',ship:'Toot toot!',boat:'Splash!',fox:'Yip!',whale:'Splash!'};
 /* 지금 열린 문제를 닫아요(방을 만든 쪽이 정함: 마법 쪽지 등). m 이 있으면 잠깐 보여 주고 닫아요 */
 let closeFn=null;function close(m){if(closeFn)closeFn(m)}
