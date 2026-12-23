@@ -6,6 +6,7 @@
 - `photo.html` — 루루 포토 스튜디오 (사진에 영어 스티커 꾸미기, 내 영어 그림책 + 녹음). 사진·녹음은 기기 안 IndexedDB `lulu-photo` 에만 저장
 - `camp.html` — 루루 캠프: 10밤 버티기 (태블릿 두 대 협동 영어 생존 게임, 앱과 별개. `camp/`, 설계서 `docs/CAMP.md`). 기록은 `lulu-camp` 에만 저장
 - `tower.html` — 냥냥 별사탕 지키기 (태블릿 두 대 협동 마당 지키기. 낮에 문제를 맞혀 별사탕을 모아 짓고, 밤에 먼지를 막음. 10밤 버티기 그림체. 앱과 별개. `tower/`, 설계서 `docs/TOWER.md`). 기록은 `lulu-tower` 에만 저장
+- `escape.html` — 냥냥 콤비: 별빛 시계탑의 비밀 (태블릿 두 대 협동 방탈출. 모모는 방을 살피고 코코는 암호책을 읽어 주며 말로 단서를 맞춰 영어·수학·상식 퍼즐을 풀어요. 앱과 별개. `escape/`, 설계서 `docs/ESCAPE.md`). 기록은 `lulu-escape` 에만 저장
 - `checklist/` — 고양이 체크리스트 (오늘 할 일을 발도장으로 체크, 앱과 별개, 따로 설치 가능). 기록은 기기 안 localStorage `cat-checklist-v1` 에만 저장, 한국 시간 날짜가 바뀌면 자동 초기화
 - `sseuksseuk/` — 쓱쓱 영어 미술관 (태블릿 펜으로 그림 따라 그리며 영어 단어 배우기, 앱과 별개, 따로 설치 가능). 기록은 localStorage `sseuksseuk-v1`, 그림·녹음은 IndexedDB `sseuksseuk`
 - `shared/` — 화면들이 함께 쓰는 콘텐츠·캐릭터·음성·기록 코드 (`photodb.js`: 사진·책 저장소)
