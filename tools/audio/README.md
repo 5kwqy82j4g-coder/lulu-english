@@ -14,3 +14,10 @@ node tools/audio/extract.js index.html lines.json   # 앱에서 말하는 문장
 python3 tools/audio/gen.py audio                     # 없는 파일만 새로 만들고 audio/index.json 갱신
 ```
 (gen.py 는 모델 파일과 lines.json 이 현재 폴더에 있다고 가정합니다.)
+
+## 루루 캠프 음성
+캠프 전용 단어·문장은 따로 뽑아 있는 목록에 더해요(gen.py 는 audio/index.json 에 더함).
+```bash
+node tools/audio/extract_camp.js lines.json [시험에서 모은 문장.txt]   # 이미 있는 것은 빼고 루루 목소리로
+python3 tools/audio/gen.py audio
+```

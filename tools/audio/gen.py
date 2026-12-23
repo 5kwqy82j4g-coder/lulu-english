@@ -6,7 +6,9 @@ SR=24000
 lines=json.load(open('lines.json'))
 out=sys.argv[1];os.makedirs(out,exist_ok=True)
 lim=int(sys.argv[2]) if len(sys.argv)>2 else None
-man={};t0=time.time();n=0
+# 있는 audio/index.json 에 더해요(캠프 목록처럼 일부만 만들 때 다른 음성 목록이 지워지지 않게)
+ip=os.path.join(out,'index.json');man=json.load(open(ip)) if os.path.exists(ip) else {}
+t0=time.time();n=0
 def fname(who,text):return hashlib.sha1((who+'|'+text).encode()).hexdigest()[:12]+'.mp3'
 for who,text in lines[:lim]:
     f=fname(who,text);man[who+'|'+text]=f;p=os.path.join(out,f)
