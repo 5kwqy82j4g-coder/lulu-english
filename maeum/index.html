@@ -15,6 +15,7 @@
 :root{color-scheme:light;--bg:#fff6e3;--card:#ffffff;--ink:#3b2a24;--soft:#7a6258;--sun:#ffc93c;--line:#f0dfc0;--accent:#ff6f91;--r:22px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 h1,h2,h3,button,.jua{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400}
 button{font:inherit;font-family:"Jua",sans-serif;color:inherit;cursor:pointer;border:0;background:none}
@@ -68,6 +69,9 @@ textarea{display:block;resize:none;line-height:1.5;min-height:80px;max-height:13
 .mood span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;line-height:1.2;overflow-wrap:anywhere;padding:0 4px}
 .sum-row span,.mine span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .big{display:block;width:100%;margin-top:16px;min-height:60px;border-radius:20px;background:var(--accent);color:#fff;font-size:26px;box-shadow:0 5px 0 #d94f72}
+#save{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));z-index:2}
+body.typing .tabs{display:none}
+body.typing #save{bottom:12px}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #d94f72}
 .ghost{min-height:48px;padding:8px 18px;border-radius:16px;background:#fff1d6;font-size:19px}
 
@@ -363,7 +367,8 @@ $('moods').addEventListener('click',ev=>{
   if(b.dataset.add){addMoodSheet();return}
   draft.mood=b.dataset.m; renderToday(); snap();
   try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
-  if(innerHeight<900)setTimeout(()=>$('more').scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+  // 기록하기 버튼이 아래 탭에 가리지 않게 버튼까지 보이도록 내려 줘요
+  setTimeout(()=>$('save').scrollIntoView({behavior:'smooth',block:'nearest'}),50);
 });
 $('reasons').addEventListener('click',ev=>{
   const b=ev.target.closest('.chip'); if(!b)return;
@@ -372,6 +377,9 @@ $('reasons').addEventListener('click',ev=>{
   b.setAttribute('aria-pressed',String(i<0)); snap();
 });
 function growMemo(){const t=$('memo');t.style.height='auto';t.style.height=Math.min(t.scrollHeight+4,136)+'px';$('memoCount').textContent=t.value.length+' / 200'}
+// 키보드가 올라오면 아래 탭을 숨겨서 기록하기 버튼이 가리지 않게
+addEventListener('focusin',e=>{if(e.target.matches('textarea,input[type=text]'))document.body.classList.add('typing')});
+addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches('textarea,input[type=text]'))document.body.classList.remove('typing')},50));
 $('memo').addEventListener('input',()=>{draft.memo=$('memo').value;growMemo();snap()});
 $('save').addEventListener('click',()=>{
   if(!draft.mood)return;
