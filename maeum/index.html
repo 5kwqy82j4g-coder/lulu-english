@@ -180,8 +180,8 @@ const MOODS=[
   {id:'worried',label:'걱정돼',c:'#c2a5ec',reply:'걱정되는 게 있구나. 이야기하면 마음이 한결 가벼워질 거야.'},
   {id:'tired',label:'피곤해',c:'#bfc8d4',reply:'많이 피곤했구나. 오늘은 푹 쉬자!'},
   {id:'bored',label:'지루해',c:'#e6cf96',reply:'심심하고 지루했구나. 같이 재미있는 놀이를 떠올려 볼까?'},
-  {id:'yawn',label:'하품 나와',c:'#f2b8d6',reply:'하품이 나오는구나. 오늘은 일찍 꿈나라로 가 볼까?'},
-  {id:'dizzy',label:'어지러워',c:'#cdeb94',reply:'머리가 빙글빙글 어지러웠구나. 잠깐 앉아서 쉬어 볼까? 계속 어지러우면 엄마 아빠한테 꼭 말해 줘.'}
+  {id:'yawn',label:'아파',c:'#f2b8d6',reply:'몸이 아프구나. 엄마 아빠한테 꼭 말해 줘. 푹 쉬면 금방 나아질 거야.'},
+  {id:'dizzy',label:'복잡해',c:'#cdeb94',reply:'마음이 복잡하구나. 생각을 하나씩 천천히 말해 볼까? 엄마 아빠한테 이야기해도 좋아.'}
 ];
 const REASONS=['친구','가족','학교','공부','놀이','게임','책','날씨','몸','그냥'];
 const BASE=Object.fromEntries(MOODS.map(m=>[m.id,m]));
@@ -255,7 +255,7 @@ function face(id,opt={}){
     angry:'<path d="M80 14l6 4-6 4M88 22l4 6-6 1" stroke="#d33" stroke-width="3" fill="none" stroke-linecap="round"/>',
     tired:'<text x="74" y="26" font-family="Jua,sans-serif" font-size="16" fill="'+ink+'">z</text><text x="84" y="16" font-family="Jua,sans-serif" font-size="12" fill="'+ink+'">z</text>',
     bored:'<circle cx="86" cy="30" r="2.3" fill="'+ink+'"/><circle cx="91.5" cy="30" r="2.3" fill="'+ink+'"/><circle cx="97" cy="30" r="2.3" fill="'+ink+'"/>',
-    yawn:'<path d="M24 58q-3 5 0 7q3-2 0-7z" fill="#e8f4ff" stroke="#2f6fc0" stroke-width="1.4"/><path d="M76 58q-3 5 0 7q3-2 0-7z" fill="#e8f4ff" stroke="#2f6fc0" stroke-width="1.4"/>',
+    yawn:'<g transform="rotate(-25 64 38)"><rect x="56" y="34.5" width="16" height="7" rx="3.5" fill="#f6d2a8" stroke="'+ink+'" stroke-width="1.4"/><rect x="61.5" y="35.5" width="5" height="5" rx="1" fill="#e6b382"/></g><path d="M24 58q-3 5 0 7q3-2 0-7z" fill="#e8f4ff" stroke="#2f6fc0" stroke-width="1.4"/><path d="M76 58q-3 5 0 7q3-2 0-7z" fill="#e8f4ff" stroke="#2f6fc0" stroke-width="1.4"/>',
     dizzy:'<ellipse cx="50" cy="12" rx="26" ry="5.5" fill="none" stroke="#e0a000" stroke-width="2" stroke-dasharray="4 3"/><path d="M26 9l1.6 3.6 3.9.4-2.9 2.6.8 3.8-3.4-2-3.4 2 .8-3.8-2.9-2.6 3.9-.4z" fill="#ffe14d" stroke="'+ink+'" stroke-width="1.2" stroke-linejoin="round"/><path d="M76 12l1.4 3 3.3.4-2.5 2.2.7 3.2-2.9-1.7-2.9 1.7.7-3.2-2.5-2.2 3.3-.4z" fill="#ffe14d" stroke="'+ink+'" stroke-width="1.2" stroke-linejoin="round"/>',
     worried:'<path d="M84 34q5-8 0-15q-5 7 0 15z" fill="#e8f4ff" stroke="#2f6fc0" stroke-width="1.8"/>'
   };
