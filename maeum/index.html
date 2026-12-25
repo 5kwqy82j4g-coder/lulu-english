@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>마음 일기</title>
-<meta name="claude:search" content="아이가 매일 오늘의 기분을 고양이 얼굴 열 가지 중에서 고르거나 자기만의 기분을 이름, 색, 표정으로 만들어 고르고, 이유와 한 줄 메모를 남기는 마음 일기 앱입니다. 기록이 쌓이면 마음 달력에서 날짜마다 기분 고양이를 보고, 이달에 어떤 기분이 많았는지 막대로 봅니다. 노란색과 크림색의 둥근 화면에 큰 버튼을 쓴 태블릿용 감정 체크, 기분 기록 앱입니다.">
+<meta name="claude:search" content="아이가 매일 오늘의 기분을 고양이 얼굴 열한 가지 중에서 고르거나 자기만의 기분을 이름, 색, 표정으로 만들어 고르고, 이유와 한 줄 메모를 남기는 마음 일기 앱입니다. 기록이 쌓이면 마음 달력에서 날짜마다 기분 고양이를 보고, 이달에 어떤 기분이 많았는지 막대로 봅니다. 노란색과 크림색의 둥근 화면에 큰 버튼을 쓴 태블릿용 감정 체크, 기분 기록 앱입니다.">
 <meta name="theme-color" content="#ffc93c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
@@ -174,7 +174,8 @@ const MOODS=[
   {id:'worried',label:'걱정돼',c:'#c2a5ec',reply:'걱정되는 게 있구나. 이야기하면 마음이 한결 가벼워질 거야.'},
   {id:'tired',label:'피곤해',c:'#bfc8d4',reply:'많이 피곤했구나. 오늘은 푹 쉬자!'},
   {id:'bored',label:'지루해',c:'#e6cf96',reply:'심심하고 지루했구나. 같이 재미있는 놀이를 떠올려 볼까?'},
-  {id:'yawn',label:'하품 나와',c:'#f2b8d6',reply:'하품이 나오는구나. 오늘은 일찍 꿈나라로 가 볼까?'}
+  {id:'yawn',label:'하품 나와',c:'#f2b8d6',reply:'하품이 나오는구나. 오늘은 일찍 꿈나라로 가 볼까?'},
+  {id:'dizzy',label:'어지러워',c:'#cdeb94',reply:'머리가 빙글빙글 어지러웠구나. 잠깐 앉아서 쉬어 볼까? 계속 어지러우면 엄마 아빠한테 꼭 말해 줘.'}
 ];
 const REASONS=['친구','가족','학교','공부','놀이','게임','책','날씨','몸','그냥'];
 const BASE=Object.fromEntries(MOODS.map(m=>[m.id,m]));
@@ -226,6 +227,7 @@ function face(id,opt={}){
     tired:'<path d="M30 56h14M56 56h14" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/><path d="M31 52q6 3 12 0M57 52q6 3 12 0" stroke="'+ink+'" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>',
     bored:'<path d="M29 52h16M55 52h16" stroke="'+ink+'" stroke-width="3.2" stroke-linecap="round"/><path d="M33 52h10a5 5 0 0 1-10 0z" fill="'+ink+'"/><path d="M59 52h10a5 5 0 0 1-10 0z" fill="'+ink+'"/>',
     yawn:'<path d="M30 49l12 5-12 5M70 49l-12 5 12 5" stroke="'+ink+'" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    dizzy:'<path d="M37 54a1.6 1.6 0 0 1 3.2 0a3.2 3.2 0 0 1-6.4 0a4.8 4.8 0 0 1 9.6 0a6.4 6.4 0 0 1-12.8 0" stroke="'+ink+'" stroke-width="2.1" fill="none" stroke-linecap="round"/><path d="M63 54a1.6 1.6 0 0 0-3.2 0a3.2 3.2 0 0 0 6.4 0a4.8 4.8 0 0 0-9.6 0a6.4 6.4 0 0 0 12.8 0" stroke="'+ink+'" stroke-width="2.1" fill="none" stroke-linecap="round"/>',
     none:'<circle cx="37" cy="54" r="4.5" fill="'+ink+'"/><circle cx="63" cy="54" r="4.5" fill="'+ink+'"/><circle cx="38.5" cy="52.5" r="1.4" fill="#fff"/><circle cx="64.5" cy="52.5" r="1.4" fill="#fff"/>'
   };
   const mouth={
@@ -239,6 +241,7 @@ function face(id,opt={}){
     tired:'<ellipse cx="50" cy="70" rx="4" ry="5" fill="'+ink+'"/>',
     bored:'<path d="M43 71l14-3" stroke="'+ink+'" stroke-width="3.2" stroke-linecap="round"/>',
     yawn:'<ellipse cx="50" cy="73" rx="8" ry="10" fill="'+ink+'"/><ellipse cx="50" cy="79" rx="5" ry="3.4" fill="#ff7b93"/>',
+    dizzy:'<ellipse cx="51" cy="71" rx="5" ry="3.4" fill="'+ink+'" transform="rotate(-14 51 71)"/>',
     none:'<path d="M42 66q4 5 8 0q4 5 8 0" stroke="'+ink+'" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
   };
   const extra={
@@ -247,6 +250,7 @@ function face(id,opt={}){
     tired:'<text x="74" y="26" font-family="Jua,sans-serif" font-size="16" fill="'+ink+'">z</text><text x="84" y="16" font-family="Jua,sans-serif" font-size="12" fill="'+ink+'">z</text>',
     bored:'<circle cx="86" cy="30" r="2.3" fill="'+ink+'"/><circle cx="91.5" cy="30" r="2.3" fill="'+ink+'"/><circle cx="97" cy="30" r="2.3" fill="'+ink+'"/>',
     yawn:'<path d="M24 58q-3 5 0 7q3-2 0-7z" fill="#e8f4ff" stroke="#2f6fc0" stroke-width="1.4"/><path d="M76 58q-3 5 0 7q3-2 0-7z" fill="#e8f4ff" stroke="#2f6fc0" stroke-width="1.4"/>',
+    dizzy:'<ellipse cx="50" cy="12" rx="26" ry="5.5" fill="none" stroke="#e0a000" stroke-width="2" stroke-dasharray="4 3"/><path d="M26 9l1.6 3.6 3.9.4-2.9 2.6.8 3.8-3.4-2-3.4 2 .8-3.8-2.9-2.6 3.9-.4z" fill="#ffe14d" stroke="'+ink+'" stroke-width="1.2" stroke-linejoin="round"/><path d="M76 12l1.4 3 3.3.4-2.5 2.2.7 3.2-2.9-1.7-2.9 1.7.7-3.2-2.5-2.2 3.3-.4z" fill="#ffe14d" stroke="'+ink+'" stroke-width="1.2" stroke-linejoin="round"/>',
     worried:'<path d="M84 34q5-8 0-15q-5 7 0 15z" fill="#e8f4ff" stroke="#2f6fc0" stroke-width="1.8"/>'
   };
   const k=m?(m.base||m.id):'none';
