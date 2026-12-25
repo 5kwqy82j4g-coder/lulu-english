@@ -4,6 +4,7 @@
   - `camp.html`(+`camp/`)은 앱과 별개인 두 기기 협동 게임(`docs/CAMP.md`). `lulu-progress` 는 읽기만 하고 기록은 `lulu-camp` 에 둔다.
   - `tower.html`(+`tower/`)은 앱과 별개인 두 기기 협동 낮·밤 마당 지키기(`docs/TOWER.md`). 연결은 `camp/net.js` 를 함께 쓰고 `NET_ROOT` 로 방 번호 공간을 나눈다. 기록은 `lulu-tower` 에만 둔다(캐릭터 꾸미기 때문에 `lulu-progress` 는 읽기만).
   - `escape.html`(+`escape/`)은 앱과 별개인 두 기기 협동 방탈출 냥냥 콤비(`docs/ESCAPE.md`). 연결은 `camp/net.js` 를 함께 쓰고 `NET_ROOT='luluescape/v1/'`. 기록은 `lulu-escape` 에만 둔다. 퍼즐 규칙은 `escape/puz.js`(순수 함수, `node tools/escape-test.js` 로 시험).
+  - `rts.html`(+`rts/`)은 앱과 별개인 두 기기 협동 전략 게임 냥냥 기지 대작전(`docs/RTS.md`). 연결은 `camp/net.js` 를 함께 쓰고 `NET_ROOT='lulurts/v1/'`. 기록은 `lulu-rts` 에만 둔다. 규칙은 `rts/sim.js`(진행 태블릿이 돌리는 시뮬레이션), 문제는 `rts/quiz.js`(초등 3학년).
   - `shared/content.js`(단어·레슨·그림·방 데이터와 순수 함수), `shared/chars.js`(캐릭터 그림), `shared/voice.js`(음성·효과음), `shared/music.js`(배경 음악 엔진, index·game), `shared/state.js`(기록 `lulu-progress`, 백업 코드, 아이 이름).
   - 모듈이 아닌 일반 `<script src="shared/…js?v=버전">` 로 부르고 함수·값은 전역이다. 순서: content → chars → voice → (music) → state → 화면 스크립트.
 - 수정 후 커밋 전에 반드시 `tools/release.sh` 를 실행해 `index.html`·`sw.js`·`version.json` 의 버전과 화면 파일의 `shared/*.js?v=` 를 같은 값으로 올린다. 버전이 바뀌어야 아이 태블릿 앱이 새 버전을 받는다.

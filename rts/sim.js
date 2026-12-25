@@ -1,0 +1,311 @@
+/* 냥냥 기지 대작전 — 규칙 (docs/RTS.md, 화면과 상관없는 순수 계산)
+   혼자 하기와 방을 만든 태블릿만 이 규칙을 돌리고, 들어온 태블릿은 view() 로 만든 모습만 받아 그린다.
+   두 기지: dad(왼쪽 아래)·kid(오른쪽 아래). 사람이 없는 쪽 기지는 ai() 가 대신 맡는다.
+   자원: f 생선 · w 장작 · g 반짝돌. 일꾼이 더미에서 캐서 본부나 창고로 나른다. 더미는 시간이 지나면 다시 자라고,
+   금빛 바위는 가져가면 얼마 뒤 다시 생긴다. 물고기 양식장은 생선을 저절로 키운다.
+   친구 8종: dad = 강아지·고슴도치(친구의 집), 곰·거북이(큰 굴) / kid = 다람쥐·부엉이(친구의 집), 토끼 간호사·여우(큰 굴).
+   큰 굴은 별빛 연구소가 있어야 짓는다. 연구소에서 튼튼하게·세게·많이 나르기를 키운다.
+   먼지: 평화 시간 뒤 무리가 번갈아 기지로 온다. 양옆 작은 먼지 웅덩이는 가끔 먼지를 내보내고, 부수면 상과 함께 무리가 작아진다.
+   shieldAt 초가 지나면 둥지 방패가 약해지고, 두 기지 친구가 함께 둥지 곁에 있으면 깨지며 회오리 대장이 나온다. 둥지를 부수면 이긴다. */
+const RS=(()=>{
+const MAPS=typeof RMAPS!=='undefined'?RMAPS:require('./maps.js');
+const W=4800,H=3600,CS=40,GW=W/CS,GH=H/CS;
+const SIDES=['dad','kid'];
+const other=s=>s==='dad'?'kid':'dad';
+const UNIT={
+ worker:{ko:'꼬마 일꾼',en:'kitten',hp:24,sp:125,r:16,cost:{f:10},t:6},
+ dog:{ko:'강아지 방패대',en:'dog',hp:72,sp:100,r:22,dmg:7,rng:34,cd:.8,cost:{f:20},side:'dad',from:'house'},
+ hog:{ko:'고슴도치',en:'hedgehog',hp:52,sp:92,r:20,dmg:5,rng:40,cd:1.0,aoe:62,push:30,cost:{f:30,w:10},side:'dad',from:'house'},
+ bear:{ko:'곰 장군',en:'bear',hp:170,sp:78,r:30,dmg:16,rng:42,cd:1.3,siege:2,cost:{f:50,g:20},side:'dad',from:'den'},
+ turtle:{ko:'거북이 방패벽',en:'turtle',hp:240,sp:64,r:28,dmg:4,rng:36,cd:1.0,taunt:170,cost:{f:40,w:20},side:'dad',from:'den'},
+ sq:{ko:'다람쥐',en:'squirrel',hp:32,sp:110,r:20,dmg:6,rng:170,cd:.9,air:1,cost:{f:20,w:10},side:'kid',from:'house',shot:'acorn'},
+ owl:{ko:'부엉이 정찰병',en:'owl',hp:36,sp:140,r:20,dmg:4,rng:125,cd:.9,fly:1,air:1,see:320,cost:{f:30},side:'kid',from:'house',shot:'feather'},
+ rabbit:{ko:'토끼 간호사',en:'rabbit',hp:44,sp:115,r:20,heal:7,rng:160,cd:1.0,cost:{f:40,g:10},side:'kid',from:'den'},
+ fox:{ko:'여우 마법사',en:'fox',hp:42,sp:105,r:22,dmg:10,rng:200,cd:1.4,aoe:55,air:1,cost:{f:40,w:10,g:20},side:'kid',from:'den',shot:'spark'}};
+const FRIENDS=['dog','hog','bear','turtle','sq','owl','rabbit','fox'];
+const BLD={hq:{ko:'냥냥 본부',hp:500,r:80},
+ house:{ko:'친구의 집',hp:240,r:60,cost:{w:30},t:10,max:2,d:'강아지·고슴도치 / 다람쥐·부엉이를 만들어요'},
+ lab:{ko:'별빛 연구소',hp:200,r:50,cost:{w:40,g:20},t:14,max:1,d:'친구를 더 튼튼하게, 더 세게 키워요'},
+ den:{ko:'큰 굴',hp:300,r:70,cost:{w:50,g:30},t:16,max:1,req:'lab',d:'곰·거북이 / 토끼·여우를 만들어요'},
+ tower:{ko:'도토리 망루',hp:160,r:42,cost:{w:20,g:10},t:8,max:4,dmg:6,rng:220,cd:1.0,d:'가까이 온 먼지에게 도토리를 쏴요'},
+ store:{ko:'창고',hp:180,r:55,cost:{w:30},t:8,max:2,d:'일꾼이 멀리 안 가고 여기에 자원을 내려놔요'},
+ farm:{ko:'물고기 양식장',hp:120,r:55,cost:{w:25},t:8,max:3,grow:2.5,d:'생선이 저절로 자라요 (2.5초에 1마리)'}};
+const BUILDABLE=['house','lab','den','tower','store','farm'];
+const UPG={hp:{ko:'튼튼하게',d:'친구 체력 +20%',cost:[{w:30,g:20},{w:60,g:40}]},atk:{ko:'세게',d:'친구 힘 +20%',cost:[{w:40,g:20},{w:70,g:40}]},carry:{ko:'많이 나르기',d:'일꾼이 2개씩 더 날라요',cost:[{f:30,w:30},{f:60,w:60}]}};
+const UP_T_FAST=3,UP_T_SLOW=20;
+const MON={soot:{ko:'먼지뭉치',hp:30,sp:64,dmg:5,cd:1,r:22,rng:30},bunny:{ko:'깡총 먼지',hp:18,sp:128,dmg:3,cd:.8,r:18,rng:26,worker:1},
+ split:{ko:'뭉게뭉게 먼지',hp:56,sp:56,dmg:6,cd:1.1,r:28,rng:32,split:1},mini:{ko:'꼬마 먼지',hp:12,sp:100,dmg:2,cd:.8,r:14,rng:24},
+ shade:{ko:'그림자 먼지',hp:26,sp:80,dmg:4,cd:.9,r:20,rng:28,shade:1},bat:{ko:'풍선 박쥐',hp:30,sp:90,dmg:4,cd:1,r:22,rng:30,fly:1},
+ wind:{ko:'회오리 대장',hp:700,sp:50,dmg:14,cd:1.2,r:46,rng:50,boss:1}};
+const CFG={1:{peace:200,every:120,shieldAt:780,nestHp:1400,denHp:320,cycle:['dad','kid','dad'],bat:3},
+           2:{peace:180,every:110,shieldAt:840,nestHp:2000,denHp:420,cycle:['kid','dad','dad'],bat:1}};
+const NODE_MAX={fish:300,wood:300,gem:200,gold:1};
+const REGROW={fish:2,wood:2.5,gem:5};   // 몇 초마다 1개씩 다시 자라나
+const GOLD_BACK=150;
+const RK={fish:'f',wood:'w',gem:'g'};
+const CARRY=5,CAP_F=20,CAP_W=10,MET_T=18,MET_DMG=40,BUILD_R=760,GOLD={f:20,w:20,g:10},GIFT=10,DEN_PRIZE={f:40,w:40,g:20};
+const T_FAST=1,T_SLOW=10;
+
+/* ---------- 칸 지도·길 찾기 ---------- */
+function grid(M){const g=new Uint8Array(GW*GH);const lakes=(M.lake?[M.lake]:[]).concat(M.ponds||[]);
+ for(let cy=0;cy<GH;cy++)for(let cx=0;cx<GW;cx++){const x=cx*CS+CS/2,y=cy*CS+CS/2;let b=0;
+  for(const [tx,ty,tr] of M.trees)if(Math.hypot(x-tx,y-ty)<tr*0.78){b=1;break}
+  if(!b)for(const [lx,ly,rx,ry] of lakes)if(((x-lx)/(rx*0.97))**2+((y-ly)/(ry*0.97))**2<1){b=1;break}
+  g[cy*GW+cx]=b}
+ return g}
+const cellOf=(x,y)=>Math.max(0,Math.min(GH-1,Math.floor(y/CS)))*GW+Math.max(0,Math.min(GW-1,Math.floor(x/CS)));
+const blockedAt=(G,x,y)=>x<10||y<10||x>W-10||y>H-10||G.grid[cellOf(x,y)]===1;
+function nearFree(G,x,y){if(!blockedAt(G,x,y))return{x,y};for(let r=CS;r<500;r+=CS)for(let a=0;a<6.28;a+=.4){const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(!blockedAt(G,px,py))return{x:px,y:py}}return{x,y}}
+const DIRS=[[1,0,10],[-1,0,10],[0,1,10],[0,-1,10],[1,1,14],[1,-1,14],[-1,1,14],[-1,-1,14]];
+function field(G,tx,ty){const tc=cellOf(tx,ty);let f=G.fields.get(tc);if(f)return f;
+ if(G.fields.size>60)G.fields.clear();
+ f=new Int32Array(GW*GH).fill(1e9);const q=new Int32Array(GW*GH*4);let qh=0,qt=0;q[qt++]=tc;f[tc]=0;
+ while(qh<qt){const c=q[qh++];const cx=c%GW,cy=(c/GW)|0;const d=f[c];
+  for(const [dx,dy,w] of DIRS){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(G.grid[n]&&n!==tc)continue;
+   if(dx&&dy&&(G.grid[cy*GW+nx]||G.grid[ny*GW+cx]))continue;
+   if(d+w<f[n]){f[n]=d+w;if(qt<q.length)q[qt++]=n}}}
+ G.fields.set(tc,f);return f}
+function los(G,ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay);const n=Math.ceil(d/18);for(let i=1;i<n;i++){const t=i/n;if(G.grid[cellOf(ax+(bx-ax)*t,ay+(by-ay)*t)])return false}return true}
+function stepTo(G,e,tx,ty,sp,dt,fly){let gx=tx,gy=ty;
+ if(!fly){e.lt=(e.lt||0)-dt;
+  if(e.lt<=0){e.lt=.4;e.direct=Math.hypot(tx-e.x,ty-e.y)<800&&los(G,e.x,e.y,tx,ty)}
+  if(!e.direct){const f=field(G,tx,ty);let c=cellOf(e.x,e.y);
+   for(let s=0;s<2;s++){const cx=c%GW,cy=(c/GW)|0;let best=c,bd=f[c];
+    for(const [dx,dy] of DIRS){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(f[n]<bd){bd=f[n];best=n}}
+    if(best===c)break;c=best}
+   if(c!==cellOf(tx,ty)){gx=(c%GW)*CS+CS/2;gy=((c/GW)|0)*CS+CS/2}}}
+ const dx=gx-e.x,dy=gy-e.y,d=Math.hypot(dx,dy);if(d<1)return Math.hypot(tx-e.x,ty-e.y);
+ const s=Math.min(d,sp*dt*(e.slow>0?.5:1));const nx=e.x+dx/d*s,ny=e.y+dy/d*s;
+ if(fly||!blockedAt(G,nx,ny)){e.x=nx;e.y=ny}else if(!blockedAt(G,nx,e.y))e.x=nx;else if(!blockedAt(G,e.x,ny))e.y=ny;
+ if(Math.abs(dx)>2)e.face=dx<0?1:0;
+ return Math.hypot(tx-e.x,ty-e.y)}
+
+/* ---------- 새 판 ---------- */
+function newGame(o){o=o||{};const map=MAPS.find(m=>m.id===(o.map|0))||MAPS[0];const C=CFG[map.id];
+ const G={map:map.id,M:map,C,t:0,ph:'play',pz:0,nid:1,fx:[],grid:grid(map),fields:new Map(),
+  res:{dad:{f:40,w:30,g:0},kid:{f:40,w:30,g:0}},human:{dad:!!(o.human&&o.human.dad),kid:!!(o.human&&o.human.kid)},
+  up:{dad:{hp:0,atk:0,carry:0},kid:{hp:0,atk:0,carry:0}},
+  blds:[],nodes:[],ents:[],dens:[],wave:0,met:null,sh:0,nest:{x:map.nest[0],y:map.nest[1],hp:C.nestHp,mhp:C.nestHp,hitT:-99,gT:0},goldBack:[],denKilled:0,
+  ai:{dad:{t:0,ping:null,gift:0,up:0},kid:{t:0,ping:null,gift:0,up:0}},rnd:o.rnd||Math.random,stars:0,retries:o.retries|0,lost:null};
+ if(!G.human.dad&&!G.human.kid)G.human.kid=true;
+ const b=o.bonus||{};for(const s of SIDES){const x=b[s]||0;G.res[s].f+=x;G.res[s].w+=x;G.res[s].g+=Math.floor(x/2)}
+ for(const s of SIDES){const [hx,hy]=map.hq[s],[ux,uy]=map.house[s];addB(G,'hq',s,hx,hy,1);addB(G,'house',s,ux,uy,1)}
+ for(const [k,x,y] of map.nodes)G.nodes.push({id:G.nid++,k,x,y,amt:NODE_MAX[k],gr:0});
+ for(const [x,y] of map.dens)G.dens.push({id:G.nid++,den:1,x,y,hp:C.denHp,mhp:C.denHp,t:60+G.rnd()*30,hitT:-99});
+ for(const s of SIDES)for(let i=0;i<4;i++){const h=hq(G,s);const u=addU(G,'worker',s,h.x+(s==='dad'?70:-70)+i*22,h.y+80);autoGather(G,u,i)}
+ return G}
+function addB(G,k,side,x,y,done){const B=BLD[k];const b={id:G.nid++,k,side,x,y,hp:done?B.hp:B.hp*.15,mhp:B.hp,prog:done?1:0,q:[],cd:0,gt:0};G.blds.push(b);return b}
+function addU(G,k,side,x,y){const U=UNIT[k];const p=nearFree(G,x,y);const hm=k==='worker'?1:1+.2*G.up[side].hp;
+ const u={id:G.nid++,k,side,x:p.x,y:p.y,hp:Math.round(U.hp*hm),mhp:Math.round(U.hp*hm),cd:0,face:side==='kid'?1:0,o:null,home:{x:p.x,y:p.y},carry:null,gt:0,atk:0};G.ents.push(u);return u}
+function addM(G,k,x,y,tgt,w){const Mo=MON[k];const sc=(G.human.dad&&G.human.kid?1.2:1)*(Mo.boss?1:1+.08*G.wave);const p=Mo.fly?{x,y}:nearFree(G,x,y);
+ const m={id:G.nid++,k,side:'m',x:p.x,y:p.y,hp:Math.round(Mo.hp*sc),mhp:Math.round(Mo.hp*sc),cd:0,face:0,tgt,w,atk:0,vis:!Mo.shade};G.ents.push(m);return m}
+const hq=(G,s)=>G.blds.find(b=>b.k==='hq'&&b.side===s);
+const friends=(G,s)=>G.ents.filter(e=>e.side===s&&e.k!=='worker');
+const workers=(G,s)=>G.ents.filter(e=>e.side===s&&e.k==='worker');
+const canPay=(r,c)=>r.f>=(c.f|0)&&r.w>=(c.w|0)&&r.g>=(c.g|0);
+const pay=(r,c)=>{r.f-=c.f|0;r.w-=c.w|0;r.g-=c.g|0};
+const queued=(G,s)=>G.blds.filter(b=>b.side===s).reduce((n,b)=>n+b.q.filter(q=>UNIT[q.k]&&q.k!=='worker').length,0);
+const hasB=(G,s,k)=>G.blds.some(b=>b.side===s&&b.k===k&&b.prog>=1);
+const dmgOf=(G,u,U)=>U.dmg*(1+.2*G.up[u.side].atk);
+
+/* ---------- 행동 ---------- */
+function makeUnit(G,side,k,fast){const U=UNIT[k];if(!U||k==='worker')return'no';if(U.side!==side)return'role';
+ if(friends(G,side).length+queued(G,side)>=CAP_F)return'cap';
+ const hs=G.blds.filter(b=>b.side===side&&b.k===U.from&&b.prog>=1);if(!hs.length)return U.from==='den'?'noden':'nohouse';
+ if(!canPay(G.res[side],U.cost))return'res';pay(G.res[side],U.cost);
+ hs.sort((a,b)=>a.q.length-b.q.length);const t=fast?T_FAST:T_SLOW*(U.from==='den'?1.4:1);hs[0].q.push({k,t,tot:t});return'ok'}
+function makeWorker(G,side){const h=hq(G,side);if(!h)return'no';if(workers(G,side).length+h.q.length>=CAP_W)return'cap';if(h.q.length>=3)return'busy';
+ if(!canPay(G.res[side],UNIT.worker.cost))return'res';pay(G.res[side],UNIT.worker.cost);h.q.push({k:'worker',t:UNIT.worker.t,tot:UNIT.worker.t});return'ok'}
+function research(G,side,k,fast){const U=UPG[k];if(!U)return'no';const lab=G.blds.find(b=>b.side===side&&b.k==='lab'&&b.prog>=1);if(!lab)return'nolab';
+ const lv=G.up[side][k]+lab.q.filter(q=>q.k==='up:'+k).length;if(lv>=U.cost.length)return'max';if(lab.q.length)return'busy';
+ if(!canPay(G.res[side],U.cost[lv]))return'res';pay(G.res[side],U.cost[lv]);const t=fast?UP_T_FAST:UP_T_SLOW;lab.q.push({k:'up:'+k,t,tot:t});return'ok'}
+function buildOk(G,side,k,x,y){const B=BLD[k];if(!B||!B.cost)return'no';const h=hq(G,side);if(!h)return'no';
+ if(G.blds.filter(b=>b.side===side&&b.k===k).length>=B.max)return'max';
+ if(B.req&&!hasB(G,side,B.req))return'req';
+ const near=G.blds.some(b=>b.side===side&&(b.k==='hq'||b.k==='store')&&b.prog>=1&&Math.hypot(x-b.x,y-b.y)<=(b.k==='hq'?BUILD_R:420));
+ if(!near)return'far';
+ if(blockedAt(G,x,y)||blockedAt(G,x-30,y)||blockedAt(G,x+30,y)||blockedAt(G,x,y-30))return'spot';
+ if(G.blds.some(b=>Math.hypot(b.x-x,b.y-y)<130)||G.nodes.some(n=>Math.hypot(n.x-x,n.y-y)<110)||G.dens.some(d=>Math.hypot(d.x-x,d.y-y)<300)||Math.hypot(G.nest.x-x,G.nest.y-y)<500)return'spot';
+ if(!canPay(G.res[side],B.cost))return'res';return'ok'}
+function build(G,side,k,x,y){x=+x||0;y=+y||0;const r=buildOk(G,side,k,x,y);if(r!=='ok')return r;pay(G.res[side],BLD[k].cost);addB(G,k,side,x,y,0);G.fx.push({k:'build',x,y});return'ok'}
+function gold(G,side,id){const n=G.nodes.find(n=>n.id===id&&n.k==='gold');if(!n)return'gone';G.nodes=G.nodes.filter(x=>x!==n);G.goldBack.push({x:n.x,y:n.y,t:G.t+GOLD_BACK});
+ const r=G.res[side];r.f+=GOLD.f;r.w+=GOLD.w;r.g+=GOLD.g;G.fx.push({k:'gold',x:n.x,y:n.y,s:side});return'ok'}
+function gift(G,side,rk){if(!['f','w','g'].includes(rk))return'no';if(G.res[side][rk]<GIFT)return'res';G.res[side][rk]-=GIFT;G.res[other(side)][rk]+=GIFT;G.fx.push({k:'gift',s:side,r:rk});return'ok'}
+function ping(G,side,x,y,help){x=Math.max(0,Math.min(W,+x||0));y=Math.max(0,Math.min(H,+y||0));G.fx.push({k:'ping',x,y,s:side,help:help?1:0});
+ const o=other(side);if(!G.human[o])G.ai[o].ping={x,y,t:G.t};return'ok'}
+/* 명령: ids 의 내 친구·일꾼에게. tk: 'node'|'mon'|'nest'|'den'|'' */
+function order(G,side,ids,x,y,tk,tid){if(!Array.isArray(ids))return'no';x=Math.max(20,Math.min(W-20,+x||0));y=Math.max(20,Math.min(H-20,+y||0));
+ const us=G.ents.filter(e=>e.side===side&&ids.includes(e.id));if(!us.length)return'no';
+ const node=tk==='node'?G.nodes.find(n=>n.id===tid&&n.k!=='gold'):null;
+ const fr=us.filter(u=>u.k!=='worker'),wk=us.filter(u=>u.k==='worker');
+ fr.forEach((u,i)=>{const a=i*2.4,r=i?30*Math.sqrt(i):0;const p={x:x+Math.cos(a)*r,y:y+Math.sin(a)*r};
+  if(tk==='mon'||tk==='nest'||tk==='den')u.o={t:'atk',id:tk==='nest'?-1:tid,den:tk==='den',x,y};else u.o={t:'go',x:p.x,y:p.y}});
+ wk.forEach((u,i)=>{if(node){u.o={t:'gath',nid:node.id};u.carry=u.carry&&u.carry.k===RK[node.k]?u.carry:null}else u.o={t:'go',x:x+(i%3)*26-26,y:y+((i/3)|0)*26}});
+ return'ok'}
+function meteor(G,side){const m=G.met;if(!m||m.done||G.t>m.until)return'late';m.ok[side]=true;
+ if(SIDES.every(s=>m.ok[s]||!G.human[s])){m.done=1;let n=0;for(const e of G.ents)if(e.side==='m'&&e.w===m.w&&e.hp>0){hurt(G,e,MET_DMG);n++;G.fx.push({k:'meteor',x:e.x,y:e.y})}G.fx.push({k:'metgo',n});return'go'}
+ return'wait'}
+
+/* ---------- 일꾼 ---------- */
+function autoGather(G,u,i){const order=['fish','wood','fish','wood','gem'];const h=hq(G,u.side);
+ const n=i==null?workers(G,u.side).length-1:i;let want=order[n%order.length];
+ const r=G.res[u.side];if(i==null){if(r.f<r.w)want='fish';else if(r.w<r.f-10)want='wood';if(n>=4&&r.g<30)want='gem'}
+ const nd=nearestNode(G,want,h.x,h.y)||nearestNode(G,null,h.x,h.y);if(nd)u.o={t:'gath',nid:nd.id}}
+function nearestNode(G,k,x,y,minAmt){let best=null,bd=1e9;for(const n of G.nodes){if(n.k==='gold'||n.amt<(minAmt||CARRY)||(k&&n.k!==k))continue;const d=Math.hypot(n.x-x,n.y-y)+(n.busy||0)*60;if(d<bd){bd=d;best=n}}return best}
+function dropAt(G,u){let best=null,bd=1e9;for(const b of G.blds){if(b.side!==u.side||b.prog<1||(b.k!=='hq'&&b.k!=='store'))continue;const d=Math.hypot(b.x-u.x,b.y-u.y);if(d<bd){bd=d;best=b}}return best}
+function workerStep(G,u,dt){const o=u.o;const U=UNIT.worker;
+ if(o&&o.t==='go'){if(stepTo(G,u,o.x,o.y,U.sp,dt)<6)u.o=null;return}
+ if(!o||o.t!=='gath')return;
+ if(u.carry&&u.carry.n>0&&u.gt<=0){const h=dropAt(G,u);if(!h)return;if(stepTo(G,u,h.x,h.y+20,U.sp,dt)<BLD[h.k].r+30){G.res[u.side][u.carry.k]+=u.carry.n;G.fx.push({k:'dep',x:h.x,y:h.y-60,r:u.carry.k,n:u.carry.n,s:u.side});u.carry=null}return}
+ let n=G.nodes.find(n=>n.id===o.nid);
+ if(!n||n.amt<CARRY&&u.gt<=0){const kk=n?n.k:null;const nn=nearestNode(G,kk,u.x,u.y)||nearestNode(G,null,u.x,u.y);if(!nn){if(n){stepTo(G,u,n.x+30,n.y+50,U.sp,dt)}return}n=nn;o.nid=n.id}
+ const d=stepTo(G,u,n.x,n.y+10,U.sp,dt);
+ if(d<60){u.gt+=dt;const need=n.k==='gem'?2.4:1.6;if(u.gt>=need){u.gt=0;const take=Math.min(CARRY+2*G.up[u.side].carry,n.amt);n.amt-=take;u.carry={k:RK[n.k],n:take}}}
+ else u.gt=0}
+
+/* ---------- 싸움 ---------- */
+function hurt(G,e,d){if(e.hp<=0)return;e.hp-=d;e.hitT=G.t;if(e===G.nest)return;
+ if(e.hp<=0){G.fx.push({k:'poof',x:e.x,y:e.y,big:e.k==='split'||e.k==='hq'||e.k==='wind'||e.den});
+  if(e.side==='m'&&MON[e.k].split)for(let i=0;i<2;i++)addM(G,'mini',e.x+(i?18:-18),e.y,e.tgt,e.w);
+  if(e.side==='m'&&MON[e.k].boss){for(const s of SIDES){G.res[s].f+=30;G.res[s].g+=15}G.fx.push({k:'boss'})}}}
+const canHit=(U,m)=>!MON[m.k]||!MON[m.k].fly||U.air||U.fly;
+function nearestEnemyOf(G,e,rad,U){let best=null,bd=rad;for(const m of G.ents){if(m.side!=='m'||m.hp<=0||!m.vis||(U&&!canHit(U,m)))continue;const d=Math.hypot(m.x-e.x,m.y-e.y);if(d<bd){bd=d;best=m}}return best}
+function nestTarget(G){return G.sh===2&&G.nest.hp>0?G.nest:null}
+function strike(G,e,t,U){e.cd=U.cd;e.atk=.25;e.face=t.x<e.x?1:0;const dmg=dmgOf(G,e,U)*((t===G.nest||t.den)&&U.siege?U.siege:1);
+ if(U.shot)G.fx.push({k:'shot',a:[Math.round(e.x),Math.round(e.y-20)],b:[Math.round(t.x),Math.round(t.y-20)],s:U.shot});
+ if(U.aoe){for(const m of G.ents){if(m.side!=='m'||m.hp<=0||!canHit(U,m))continue;const d=Math.hypot(m.x-t.x,m.y-t.y);if(d<=U.aoe){hurt(G,m,dmg);if(U.push){const k=U.push/(d||1);const nx=m.x+(m.x-e.x)*k*.5,ny=m.y+(m.y-e.y)*k*.5;if(!blockedAt(G,nx,ny)){m.x=nx;m.y=ny}}}}
+  if(t===G.nest||t.den)hurt(G,t,dmg);G.fx.push({k:U.push?'spike':'boom',x:Math.round(t.x),y:Math.round(t.y)})}
+ else hurt(G,t,dmg)}
+function healStep(G,u,U,dt){u.cd-=dt;u.atk=Math.max(0,u.atk-dt);let best=null,bl=0;
+ for(const e of G.ents){if(e.side==='m'||e.hp<=0||e.hp>=e.mhp||e===u)continue;const d=Math.hypot(e.x-u.x,e.y-u.y);if(d>U.rng+200)continue;const l=(e.mhp-e.hp)/e.mhp;if(l>bl){bl=l;best=e}}
+ if(best){const d=Math.hypot(best.x-u.x,best.y-u.y);if(d>U.rng)stepTo(G,u,best.x,best.y,U.sp,dt);else if(u.cd<=0){u.cd=U.cd;u.atk=.25;best.hp=Math.min(best.mhp,best.hp+U.heal*(1+.2*G.up[u.side].atk));G.fx.push({k:'heal',x:Math.round(best.x),y:Math.round(best.y)})}return true}
+ return false}
+function denTarget(G,id){return G.dens.find(d=>d.id===id&&d.hp>0)}
+function friendStep(G,u,dt){const U=UNIT[u.k];u.cd-=dt;u.atk=Math.max(0,u.atk-dt);const o=u.o;
+ if(U.heal){if(o&&o.t==='go'){if(stepTo(G,u,o.x,o.y,U.sp,dt,U.fly)<8){u.o=null;u.home={x:u.x,y:u.y}}if(u.cd<=0)healStep(G,u,{...U,rng:U.rng-100},0);return}
+  if(o&&o.t==='atk'){if(healStep(G,u,U,dt))return;if(stepTo(G,u,o.x,o.y+120,U.sp,dt)<60){u.o=null;u.home={x:u.x,y:u.y}}return}
+  if(healStep(G,u,U,dt))return;if(Math.hypot(u.home.x-u.x,u.home.y-u.y)>10)stepTo(G,u,u.home.x,u.home.y,U.sp,dt);return}
+ const aggro=U.rng+(U.rng>100?60:150);
+ let tgt=null;
+ if(o&&o.t==='atk'){
+  if(o.den){tgt=denTarget(G,o.id);if(!tgt){u.o={t:'go',x:o.x,y:o.y+100};return}}
+  else if(o.id===-1){tgt=nestTarget(G);if(!tgt){const d=stepTo(G,u,o.x,o.y+120,U.sp,dt,U.fly);tgt=nearestEnemyOf(G,u,aggro,U);if(!tgt){if(d<50)u.home={x:u.x,y:u.y};return}}}
+  else{tgt=G.ents.find(m=>m.id===o.id&&m.hp>0&&m.vis&&canHit(U,m));if(!tgt){u.o={t:'go',x:o.x,y:o.y};return}}
+  const near=nearestEnemyOf(G,u,Math.min(aggro,160),U);if(near&&(tgt===G.nest||tgt.den))tgt=near}
+ if(!tgt)tgt=nearestEnemyOf(G,u,aggro,U);
+ if(!tgt&&nestTarget(G)&&Math.hypot(G.nest.x-u.x,G.nest.y-u.y)<aggro+110)tgt=G.nest;
+ if(!tgt){for(const d of G.dens)if(d.hp>0&&Math.hypot(d.x-u.x,d.y-u.y)<aggro+80){tgt=d;break}}
+ if(!tgt&&!o&&Math.hypot(u.home.x-u.x,u.home.y-u.y)<330)tgt=nearestEnemyOf(G,u,240,U);
+ if(tgt){const rr=(tgt===G.nest?80:tgt.den?60:MON[tgt.k].r)+U.rng;const d=Math.hypot(tgt.x-u.x,tgt.y-u.y);
+  if(d>rr)stepTo(G,u,tgt.x,tgt.y,U.sp,dt,U.fly);else if(u.cd<=0)strike(G,u,tgt,U);return}
+ if(o&&o.t==='go'){if(stepTo(G,u,o.x,o.y,U.sp,dt,U.fly)<8){u.o=null;u.home={x:u.x,y:u.y}}return}
+ if(!o&&Math.hypot(u.home.x-u.x,u.home.y-u.y)>10)stepTo(G,u,u.home.x,u.home.y,U.sp,dt,U.fly)}
+function monStep(G,m,dt){const Mo=MON[m.k];m.cd-=dt;m.atk=Math.max(0,m.atk-dt);m.rt=(m.rt||0)-dt;if(m.slow>0)m.slow-=dt;
+ if(m.rt<=0||(m.foe&&m.foe.hp<=0)){m.rt=.35;m.foe=null;let bd=Mo.worker?230:Mo.boss?260:160;
+  for(const e of G.ents){if(e.side==='m'||e.hp<=0)continue;let d=Math.hypot(e.x-m.x,e.y-m.y);if(Mo.worker&&e.k==='worker')d*=.5;const tu=UNIT[e.k].taunt;if(tu&&d<tu)d*=.3;if(d<bd){bd=d;m.foe=e}}
+  for(const b of G.blds){const d=Math.hypot(b.x-m.x,b.y-m.y)-BLD[b.k].r;if(d<bd){bd=d;m.foe=b}}
+  if(m.guard&&!m.foe){let bd2=Mo.boss?600:440;for(const e of G.ents){if(e.side==='m')continue;const d=Math.hypot(e.x-m.home.x,e.y-m.home.y);if(d<bd2){bd2=d;m.foe=e}}}}
+ const f=m.foe;
+ if(f&&f.hp>0){const rr=(f.prog!==undefined?BLD[f.k].r:UNIT[f.k].r)+Mo.rng;const d=Math.hypot(f.x-m.x,f.y-m.y);
+  if(d>rr)stepTo(G,m,f.x,f.y,Mo.sp,dt,Mo.fly);else if(m.cd<=0){m.cd=Mo.cd;m.atk=.25;m.face=f.x<m.x?1:0;hurt(G,f,Mo.dmg);
+   if(Mo.boss)for(const e of G.ents)if(e.side!=='m'&&e!==f&&Math.hypot(e.x-f.x,e.y-f.y)<70)hurt(G,e,Mo.dmg*.5)}return}
+ if(m.guard){const hm=m.home;if(Math.hypot(hm.x-m.x,hm.y-m.y)>40)stepTo(G,m,hm.x,hm.y,Mo.sp,dt,Mo.fly);return}
+ const h=hq(G,m.tgt)||hq(G,other(m.tgt));if(h)stepTo(G,m,h.x,h.y,Mo.sp,dt,Mo.fly)}
+function towerStep(G,b,dt){const B=BLD.tower;b.cd-=dt;if(b.prog<1||b.cd>0)return;const t=nearestEnemyOf(G,b,B.rng,{air:1});if(!t)return;b.cd=B.cd;
+ G.fx.push({k:'shot',a:[Math.round(b.x),Math.round(b.y-70)],b:[Math.round(t.x),Math.round(t.y-20)],s:'acorn'});hurt(G,t,B.dmg*(1+.2*G.up[b.side].atk))}
+function separate(G){const es=G.ents;for(let i=0;i<es.length;i++){const a=es[i];if(a.hp<=0)continue;const fa=a.side==='m'?!!MON[a.k].fly:!!UNIT[a.k].fly;const ra=(a.side==='m'?MON[a.k].r:UNIT[a.k].r)*.8;
+  for(let j=i+1;j<es.length;j++){const b=es[j];if(b.hp<=0)continue;const fb=b.side==='m'?!!MON[b.k].fly:!!UNIT[b.k].fly;if(fa!==fb)continue;
+   const dx=b.x-a.x,dy=b.y-a.y;if(Math.abs(dx)>90||Math.abs(dy)>90)continue;
+   const rb=(b.side==='m'?MON[b.k].r:UNIT[b.k].r)*.8;const d=Math.hypot(dx,dy)||.01,ov=ra+rb-d;
+   if(ov>0){const px=dx/d*ov*.5,py=dy/d*ov*.5;if(fa||!blockedAt(G,a.x-px,a.y-py)){a.x-=px;a.y-=py}if(fb||!blockedAt(G,b.x+px,b.y+py)){b.x+=px;b.y+=py}}}}}
+function reveal(G){const owls=G.ents.filter(e=>e.k==='owl'&&e.hp>0);const mine=G.ents.filter(e=>e.side!=='m'&&e.hp>0);
+ for(const m of G.ents){if(m.side!=='m'||!MON[m.k].shade)continue;
+  m.vis=owls.some(o=>Math.hypot(o.x-m.x,o.y-m.y)<UNIT.owl.see)||mine.some(e=>Math.hypot(e.x-m.x,e.y-m.y)<120)||G.blds.some(b=>Math.hypot(b.x-m.x,b.y-m.y)<170)}}
+
+/* ---------- 먼지 무리 ---------- */
+const waveAt=(G,k)=>G.C.peace+k*G.C.every;
+function waveList(G,n){const two=G.human.dad&&G.human.kid;const L=[];const c=x=>Math.max(0,Math.round(x*(two?1.3:1)*(G.map>=2?1.2:1)*(1-.2*G.denKilled)));
+ for(let i=0;i<c(4+n*2);i++)L.push('soot');
+ if(n>=1)for(let i=0;i<c(1+n*.8);i++)L.push('bunny');
+ if(n>=1)for(let i=0;i<c((n+1)/2);i++)L.push('split');
+ if(n>=2)for(let i=0;i<c(n/2);i++)L.push('shade');
+ if(n>=G.C.bat)for(let i=0;i<c(1+(n-G.C.bat)*.7);i++)L.push('bat');
+ return L}
+function spawnWave(G){const n=G.wave;const tgt=G.C.cycle[n%G.C.cycle.length];const L=waveList(G,n);
+ L.forEach((k,i)=>addM(G,k,G.nest.x+((i%7)-3)*34,G.nest.y+130+((i/7)|0)*30,tgt,n));
+ G.met={w:n,until:G.t+MET_T,ok:{dad:false,kid:false},done:0};G.fx.push({k:'wave',n,tgt});G.wave++}
+function denStep(G,d,dt){if(d.hp<=0)return;d.t-=dt;if(d.t>0)return;d.t=55;const tgt=d.x<W/2?'dad':'kid';
+ for(let i=0;i<2+Math.floor(G.t/400);i++)addM(G,G.rnd()<.3?'bunny':'soot',d.x+(i-1)*30,d.y+90,tgt,-2)}
+
+/* ---------- 사람이 없는 기지 (혼자 하기의 다른 고양이) ---------- */
+function aiSpot(G,s,k){const h=hq(G,s);const sg=s==='dad'?1:-1;const tries=[[260,-200],[380,-40],[200,-380],[460,-260],[-260,-160],[120,160],[520,120],[-120,-360],[620,-120]];
+ for(const [dx,dy] of tries){const x=h.x+dx*sg,y=h.y+dy;if(buildOk(G,s,k,x,y)==='ok')return{x,y}}return null}
+function ai(G,s,dt){const A=G.ai[s];A.t-=dt;if(A.t>0)return;A.t=1;const r=G.res[s];const h=hq(G,s);if(!h)return;
+ if(workers(G,s).length+h.q.length<8&&!h.q.length)makeWorker(G,s);
+ const fs=friends(G,s),nb=k=>G.blds.filter(b=>b.side===s&&b.k===k).length;
+ const plan=[['farm',1],['tower',1],['lab',1],['den',1],['house',2],['farm',2],['tower',2],['store',1]];
+ for(const [k,n] of plan){if(nb(k)<n){if(canPay(r,BLD[k].cost)&&r.f>=20){const p=aiSpot(G,s,k);if(p)build(G,s,k,p.x,p.y)}break}}
+ if(G.t-A.up>40){const ks=['hp','atk','carry'];const k=ks[(G.up[s].hp+G.up[s].atk+G.up[s].carry)%3];if(research(G,s,k,false)==='ok')A.up=G.t}
+ const units=FRIENDS.filter(k=>UNIT[k].side===s);
+ if(fs.length+queued(G,s)<16&&queued(G,s)<2){const avail=units.filter(k=>hasB(G,s,UNIT[k].from));const k=avail[(fs.length+queued(G,s))%avail.length];if(k&&canPay(r,UNIT[k].cost)&&r.f>=UNIT[k].cost.f+10)makeUnit(G,s,k,false)}
+ const o=other(s),ho=hq(G,o);
+ if(G.human[o]&&G.res[o].f<10&&r.f>=40&&G.t-A.gift>40){A.gift=G.t;gift(G,s,'f')}
+ let goal=null;
+ for(const base of [h,ho]){if(!base)continue;let near=null,nd=900;for(const m of G.ents){if(m.side!=='m'||m.hp<=0||m.guard)continue;const d=Math.hypot(m.x-base.x,m.y-base.y);if(d<nd){nd=d;near=m}}if(near){goal={x:near.x,y:near.y};break}}
+ if(!goal&&A.ping&&G.t-A.ping.t<30)goal={x:A.ping.x,y:A.ping.y};
+ if(!goal&&G.t>=G.C.shieldAt){const hf=friends(G,o).filter(e=>Math.hypot(e.x-G.nest.x,e.y-G.nest.y)<800).length;if(hf>=3||G.sh===2||!G.human[o])goal={nest:1}}
+ if(!goal&&fs.length>=10){const d=G.dens.find(d=>d.hp>0&&(d.x<W/2)===(s==='dad'));if(d)goal={den:d}}
+ const gp={x:h.x+(s==='dad'?320:-320),y:h.y-380};
+ for(const u of fs){if(goal&&goal.nest)u.o={t:'atk',id:-1,x:G.nest.x,y:G.nest.y};
+  else if(goal&&goal.den){if(!u.o||u.o.t!=='atk')u.o={t:'atk',id:goal.den.id,den:1,x:goal.den.x,y:goal.den.y}}
+  else if(goal){if(!u.o||u.o.t!=='go'||Math.hypot(u.o.x-goal.x,u.o.y-goal.y)>140)u.o={t:'go',x:goal.x+(u.id%5-2)*30,y:goal.y+(u.id%3-1)*30}}
+  else if(!u.o&&Math.hypot(u.home.x-gp.x,u.home.y-gp.y)>220)u.o={t:'go',x:gp.x+(u.id%5-2)*34,y:gp.y+(u.id%3-1)*34}}
+ for(const w of workers(G,s))if(!w.o)autoGather(G,w,null)}
+
+/* ---------- 한 번 돌리기 ---------- */
+const DT=.05;
+function step(G,dt){if(G.ph!=='play'||G.pz)return;G.t+=dt;
+ if(G.t>=waveAt(G,G.wave))spawnWave(G);
+ for(const n of G.nodes){if(n.k==='gold'||n.amt>=NODE_MAX[n.k])continue;n.gr+=dt;const rt=REGROW[n.k];while(n.gr>=rt){n.gr-=rt;n.amt=Math.min(NODE_MAX[n.k],n.amt+1)}}
+ for(const g of G.goldBack)if(G.t>=g.t){G.nodes.push({id:G.nid++,k:'gold',x:g.x,y:g.y,amt:1,gr:0});G.fx.push({k:'goldback',x:g.x,y:g.y})}
+ G.goldBack=G.goldBack.filter(g=>G.t<g.t);
+ for(const n of G.nodes)n.busy=0;for(const e of G.ents)if(e.k==='worker'&&e.o&&e.o.t==='gath'){const n=G.nodes.find(n=>n.id===e.o.nid);if(n)n.busy++}
+ for(const b of G.blds){if(b.prog<1){b.prog=Math.min(1,b.prog+dt/BLD[b.k].t);b.hp=Math.min(b.mhp,b.hp+b.mhp*.85*dt/BLD[b.k].t);continue}
+  if(b.k==='farm'){b.gt+=dt;if(b.gt>=BLD.farm.grow){b.gt-=BLD.farm.grow;G.res[b.side].f++;if(G.rnd()<.2)G.fx.push({k:'dep',x:b.x,y:b.y-70,r:'f',n:1,s:b.side})}}
+  if(b.q.length){const q=b.q[0];q.t-=dt;if(q.t<=0){b.q.shift();const s=b.side;const h=hq(G,s);
+   if(q.k.startsWith('up:')){const k=q.k.slice(3);G.up[s][k]++;if(k==='hp')for(const e of friends(G,s)){const U=UNIT[e.k];const m=Math.round(U.hp*(1+.2*G.up[s].hp));e.hp+=m-e.mhp;e.mhp=m}G.fx.push({k:'up',s,u:k,lv:G.up[s][k]})}
+   else{const u=addU(G,q.k,s,b.x+(s==='dad'?60:-60),b.y+80);G.fx.push({k:'born',x:u.x,y:u.y,u:q.k,s});
+    if(q.k==='worker')autoGather(G,u,null);else if(h){const gx=h.x+(s==='dad'?320:-320),gy=h.y-380;u.o={t:'go',x:gx+(u.id%5-2)*36,y:gy+(u.id%3-1)*36}}}}}
+  if(b.k==='tower')towerStep(G,b,dt)}
+ for(const d of G.dens)denStep(G,d,dt);
+ reveal(G);
+ for(const e of G.ents){if(e.hp<=0)continue;if(e.side==='m')monStep(G,e,dt);else if(e.k==='worker')workerStep(G,e,dt);else friendStep(G,e,dt)}
+ separate(G);
+ G.ents=G.ents.filter(e=>e.hp>0);
+ const dead=G.blds.filter(b=>b.hp<=0);if(dead.length){G.blds=G.blds.filter(b=>b.hp>0);for(const b of dead){G.fx.push({k:'poof',x:b.x,y:b.y,big:1});if(b.k==='hq'){G.ph='lost';G.lost=b.side}}}
+ for(const d of G.dens)if(d.hp<=0&&!d.gone){d.gone=1;G.denKilled++;for(const s of SIDES){const r=G.res[s];r.f+=DEN_PRIZE.f;r.w+=DEN_PRIZE.w;r.g+=DEN_PRIZE.g}G.fx.push({k:'denfall',x:d.x,y:d.y})}
+ if(G.sh===0&&G.t>=G.C.shieldAt){G.sh=1;G.fx.push({k:'shield1'})}
+ if(G.sh===1){const near=s=>friends(G,s).some(e=>Math.hypot(e.x-G.nest.x,e.y-G.nest.y)<360);if(near('dad')&&near('kid')){G.sh=2;G.fx.push({k:'shield2'});const b=addM(G,'wind',G.nest.x,G.nest.y+160,'dad',-1);b.guard=1;b.home={x:G.nest.x,y:G.nest.y+160}}}
+ if(G.sh===2){const N=G.nest;N.gT-=dt;if(G.t-N.hitT<6&&N.gT<=0&&G.ents.filter(e=>e.guard).length<9){N.gT=4;const m=addM(G,'soot',N.x+(G.rnd()-.5)*90,N.y+110,'dad',-1);m.guard=1;m.home={x:N.x+(m.id%5-2)*30,y:N.y+100}}
+  if(N.hp<=0){G.ph='won';const pct=Math.min(...SIDES.map(s=>{const h=hq(G,s);return h?h.hp/h.mhp:0}));G.stars=pct>.6?3:pct>.25?2:1;G.fx.push({k:'won'})}}
+ for(const s of SIDES)if(!G.human[s])ai(G,s,dt)}
+function setHuman(G,s,on){G.human[s]=!!on}
+function retry(G,o){return newGame({map:G.map,human:G.human,bonus:{dad:20,kid:20},retries:G.retries+1,rnd:G.rnd,...(o||{})})}
+
+/* ---------- 모습 ---------- */
+const R=Math.round;
+function view(G){const nx=waveAt(G,G.wave);
+ return{map:G.map,t:R(G.t*10)/10,ph:G.ph,pz:G.pz,hum:G.human,res:G.res,up:G.up,stars:G.stars,lost:G.lost,retries:G.retries,
+  wave:{n:G.wave,next:R(nx-G.t),tgt:G.C.cycle[G.wave%G.C.cycle.length]},sh:G.sh,shAt:R(G.C.shieldAt-G.t),
+  nest:[G.nest.x,G.nest.y,R(G.nest.hp),G.nest.mhp,G.t-G.nest.hitT<.3?1:0],
+  dens:G.dens.map(d=>[d.id,d.x,d.y,R(Math.max(0,d.hp)),d.mhp,G.t-d.hitT<.3?1:0]),
+  met:G.met&&!G.met.done&&G.t<=G.met.until?{w:G.met.w,left:R(G.met.until-G.t),ok:G.met.ok}:null,
+  b:G.blds.map(b=>[b.id,b.k,b.side,R(b.x),R(b.y),R(b.hp),b.mhp,R(b.prog*100),b.q.length,b.q[0]?b.q[0].k:'',b.q[0]?R(100-b.q[0].t/b.q[0].tot*100):0,G.t-(b.hitT||-9)<.3?1:0]),
+  n:G.nodes.map(n=>[n.id,n.k,n.x,n.y,n.amt]),
+  e:G.ents.map(e=>[e.id,e.k,e.side,R(e.x),R(e.y),R(e.hp),e.mhp,e.carry?e.carry.k:'',e.face|0,e.atk>0?1:0,e.side==='m'?(e.vis?1:0):(e.o?1:0),G.t-(e.hitT||-9)<.25?1:0]),
+  cnt:{dad:{f:friends(G,'dad').length+queued(G,'dad'),w:workers(G,'dad').length+(hq(G,'dad')?hq(G,'dad').q.length:0)},kid:{f:friends(G,'kid').length+queued(G,'kid'),w:workers(G,'kid').length+(hq(G,'kid')?hq(G,'kid').q.length:0)}}}}
+function takeFx(G){const f=G.fx;G.fx=[];return f}
+
+return{W,H,CS,GW,GH,MAPS,CFG,UNIT,BLD,BUILDABLE,UPG,MON,FRIENDS,SIDES,CAP_F,CAP_W,BUILD_R,GOLD,GIFT,MET_DMG,T_SLOW,NODE_MAX,other,
+ newGame,step,DT,view,takeFx,makeUnit,makeWorker,research,build,buildOk,gold,gift,ping,order,meteor,setHuman,retry,grid,blockedAt,cellOf,canPay,waveAt}})();
+if(typeof module!=='undefined')module.exports=RS;

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>냥냥 기지 대작전</title>
+<meta name="theme-color" content="#2b3a24">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="claude:search" content="그림책풍 손그림 그림체의 협동 전략 게임 미리보기. 아빠 고양이와 아이 고양이가 넓은 숲 양쪽에 기지를 하나씩 맡아 일꾼으로 생선·장작·반짝돌을 캐고, 집·연구소·큰 굴·망루·창고·양식장을 지으며, 문제를 맞혀 강아지·곰·다람쥐·여우 등 동물 친구 8종을 바로 만들고, 먼지 무리를 막은 뒤 둘의 친구가 함께 가야 깨지는 먼지 구름 둥지를 무너뜨린다. 지도 두 장(도토리 숲, 갈대 연못), 태블릿 두 대를 방 번호로 연결.">
+<script>/* 설치한 Lulu 앱 창 안에서 열렸을 때 시작 화면에서 멈추지 않게: tower.html 과 같은 처리 */
+(function(){var sa=function(){return !!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)};
+var paint=function(){requestAnimationFrame(function(){document.documentElement.style.outline=document.documentElement.style.outline?'':'0 solid transparent'})};
+document.addEventListener('visibilitychange',function(){if(document.hidden){if(sa())setTimeout(function(){if(document.hidden)window.close()},50);return}paint()});
+window.addEventListener('pageshow',paint);window.addEventListener('load',paint)})();
+/* 다른 게임과 방 번호가 섞이지 않게 이 게임만의 중계 주제를 씀 (camp/net.js) */
+var NET_ROOT='lulurts/v1/';</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* 냥냥 기지 대작전 (docs/RTS.md) — 그림은 rts/art/ */
+:root{--ink:#3b2a1a;--soft:#86704f;--wood:#8a5a2b;--wood2:#6b4320;--paper:#fbf1dc;--paper2:#f3e2bf;--leaf:#4f7a32;--pink:#f07ea3;--blue:#4f8dff;--sun:#ffc23a;--fire:#ff8a2b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{background:#1f2d1b;color:var(--ink);font:18px/1.5 "Jua","Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+body.playing{overflow:hidden;touch-action:none}
+.en{font-family:"Baloo 2","Jua",sans-serif;font-weight:800}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+.scr{min-height:100%;padding:16px max(3vw,14px) 40px;background:#141d2b url(rts/art/title.jpg) center/cover no-repeat fixed}
+.paper{max-width:780px;margin:0 auto;background:rgba(251,241,220,.95);border:6px solid var(--wood);border-radius:28px;padding:14px 18px 20px;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.scr h1{font-size:clamp(34px,6vw,56px);font-weight:400;margin:3vh 0 10px;text-align:center;line-height:1.1;color:#fff4d6;text-shadow:0 4px 0 #6b4320,0 0 18px rgba(255,170,60,.8)}
+.sub{text-align:center;color:var(--soft);margin:0 0 10px}
+h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.btn{border:0;border-radius:20px;background:linear-gradient(#a8743d,#8a5a2b);color:#fff8e8;padding:10px 24px;min-height:62px;font-size:23px;box-shadow:0 5px 0 #5a3a18;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn.fire{background:linear-gradient(#ffa64d,#f0782b);box-shadow:0 5px 0 #b8541a}
+.btn.night{background:linear-gradient(#6a6fd6,#4b4fb0);box-shadow:0 5px 0 #33368a}
+.btn.leaf{background:linear-gradient(#7fb24f,#5c8f36);box-shadow:0 5px 0 #3d6322}
+.btn.alt{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 #d3bd92;text-shadow:none}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.btn:disabled{opacity:.45}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px;margin:0 auto}
+.wh{background:#fffaf0;border:5px solid transparent;border-radius:24px;padding:8px;box-shadow:0 4px 0 #dcc597;display:flex;flex-direction:column;align-items:center}
+.wh img{height:110px;width:auto}.wh b{font-weight:400;font-size:23px}.wh small{color:var(--soft);font-size:15px;text-align:center;line-height:1.3}
+.wh.on{border-color:var(--fire);background:#fff0d8}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px;margin:0 auto}
+.mp{background:#fffaf0;border:5px solid transparent;border-radius:20px;padding:6px;box-shadow:0 4px 0 #dcc597;display:flex;flex-direction:column;align-items:center}
+.mp img{width:100%;border-radius:12px;aspect-ratio:4/3;object-fit:cover}.mp b{font-weight:400;font-size:21px}.mp small{color:#e0a100;font-size:18px;min-height:1.4em}
+.mp.on{border-color:var(--fire);background:#fff0d8}.mp:disabled{opacity:.5}
+.go{margin-top:16px}
+.note{text-align:center;color:var(--soft);font-size:16px;min-height:1.5em;margin-top:8px}
+.corner{position:fixed;right:12px;top:10px;border:0;background:rgba(251,241,220,.85);border-radius:16px;padding:6px 12px;font-size:16px;color:var(--soft);z-index:5}
+.code{font-size:min(20vw,140px);letter-spacing:.12em;text-align:center;line-height:1.1;margin:6px 0;color:var(--fire)}
+.msg{text-align:center;font-size:20px;min-height:3em}
+.diag{display:block;margin-top:6px;font-size:12px;opacity:.55}
+.jcode{display:flex;gap:12px;justify-content:center;margin:10px 0}
+.jcode span{width:70px;height:86px;border-radius:18px;background:#fffaf0;box-shadow:0 4px 0 #dcc597;display:grid;place-items:center;font-size:54px;color:var(--fire)}
+.keys{display:grid;grid-template-columns:repeat(3,92px);gap:10px;justify-content:center}
+.k{height:68px;border:0;border-radius:18px;background:#fffaf0;box-shadow:0 4px 0 #dcc597;font-size:32px}
+.k:active{transform:translateY(3px)}
+/* 게임 화면: 지도 캔버스 전체 + 위 알림줄 + 아래 단추줄 */
+#game{position:fixed;inset:0;background:#1b2618}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:absolute;left:8px;right:8px;top:calc(6px + env(safe-area-inset-top));display:flex;gap:6px;align-items:center;flex-wrap:wrap;pointer-events:none;z-index:3}
+.pill{background:linear-gradient(#a8743d,#8a5a2b);color:#fff8e8;border-radius:16px;padding:2px 10px;box-shadow:0 3px 0 #5a3a18;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:20px;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.pill img{height:28px;width:auto}
+.pill.warn{background:linear-gradient(#ff8a6b,#e0533a);box-shadow:0 3px 0 #9b2d1a;animation:pulse .8s ease-in-out infinite alternate}
+.pill.calm{background:linear-gradient(#6a8fd6,#4b6fb0);box-shadow:0 3px 0 #33508a}
+@keyframes pulse{to{transform:scale(1.06)}}
+.top .grow{flex:1}
+#pzB{pointer-events:auto;min-height:46px;min-width:52px;padding:4px 12px;font-size:20px;border-radius:14px}
+#mini{position:absolute;right:10px;top:calc(62px + env(safe-area-inset-top));width:200px;height:150px;border:4px solid #8a5a2b;border-radius:12px;box-shadow:0 4px 0 rgba(0,0,0,.3);z-index:3;background:#4d6b34;touch-action:none}
+@media (max-width:760px){#mini{width:132px;height:99px}}
+.bar{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:3;pointer-events:none;padding:0 8px}
+.bar .btn{pointer-events:auto;min-height:60px;font-size:21px;padding:6px 16px;border-radius:18px;display:flex;align-items:center;gap:6px}
+.bar .btn img{height:34px}
+.bar .btn.on{background:linear-gradient(#ffd25a,#f0a82b);color:#5a3a18;box-shadow:0 5px 0 #b87a10;text-shadow:none}
+#selB{position:absolute;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;background:rgba(251,241,220,.95);border:4px solid var(--wood);border-radius:18px;padding:4px 8px 4px 14px;display:flex;align-items:center;gap:10px;font-size:19px;box-shadow:0 4px 0 rgba(0,0,0,.25);white-space:nowrap}
+#selB img{height:32px}#selB button{border:0;background:#f3e2bf;border-radius:12px;padding:4px 12px;font-size:18px}
+#mq{position:absolute;left:10px;top:calc(60px + env(safe-area-inset-top));width:min(340px,44vw);z-index:4;background:var(--paper);border:5px solid #6a6fd6;border-radius:22px;padding:8px 12px 12px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+#mq h3{margin:0;font-weight:400;font-size:20px;color:#4b4fb0}
+/* 문제 */
+.qleft{font-size:15px;color:var(--soft)}
+.qt{font-size:21px;line-height:1.35;margin:6px 0 2px;word-break:keep-all}
+.qbig{font-size:46px;line-height:1.15;margin:2px 0;word-break:break-all}
+.qmath{font-size:40px;margin:6px 0}
+.spk{border:0;border-radius:16px;background:#e6efff;color:var(--blue);padding:5px 14px;font-size:17px;display:inline-flex;align-items:center;gap:6px;margin:2px auto}
+.qc{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.qc.em{flex-direction:row}.qc.em .qo{flex:1;font-size:46px;min-height:86px}
+.qo{border:0;border-radius:16px;background:#fffaf0;box-shadow:0 4px 0 #d3bd92;min-height:56px;font-size:23px;padding:6px 8px;line-height:1.25;word-break:keep-all}
+.qo.good{background:#cdeec0}.qo.bad{background:#ffd3c9}
+.qf{min-height:1.5em;font-size:19px;margin-top:6px}.qf.ok{color:#3d7a22}.qf.no{color:#c0461f}
+#mq .qt{font-size:18px}#mq .qmath{font-size:32px}#mq .qbig{font-size:34px}#mq .qo{min-height:46px;font-size:20px}#mq .qc.em .qo{min-height:64px;font-size:36px}
+/* 창 */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(20,14,6,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.card{background:var(--paper);border:6px solid var(--wood);border-radius:26px;padding:14px 18px 18px;max-width:660px;width:100%;box-shadow:0 8px 0 rgba(0,0,0,.3);text-align:center;max-height:96vh;overflow:auto;position:relative}
+.card h3{font-weight:400;font-size:26px;margin:0 0 6px}
+.x{position:absolute;right:10px;top:8px;border:0;background:#f3e2bf;border-radius:14px;width:46px;height:46px;font-size:22px}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 10px}
+.pick{border:0;border-radius:20px;background:#fffaf0;box-shadow:0 4px 0 #d3bd92;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pick>img{height:96px;width:auto}.pick b{font-weight:400;font-size:20px}.pick small{color:var(--soft);font-size:14px;line-height:1.25}
+.pick:disabled{opacity:.45}
+.cost{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:19px;color:#7a4a12}.cost img{height:24px;width:auto}.cost.no{color:#c0461f}
+.qbar{height:10px;background:#e8d6b0;border-radius:6px;overflow:hidden;margin:4px 0}.qbar i{display:block;height:100%;background:linear-gradient(90deg,#7fb24f,#5c8f36)}
+.stars{font-size:64px;letter-spacing:6px;color:#ffc23a;text-shadow:0 3px 0 #e09a00}.stars .off{color:#e2d6bd;text-shadow:none}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;background:rgba(59,42,26,.92);color:#fff8e8;border-radius:18px;padding:9px 20px;font-size:20px;max-width:90vw;text-align:center;pointer-events:none}
+#banner{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;z-index:9;background:var(--paper);border:5px solid var(--wood);border-radius:26px;padding:12px 30px;text-align:center;transition:all .3s;box-shadow:0 8px 0 rgba(0,0,0,.3);max-width:86vw}
+#banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner b{display:block;font-weight:400;font-size:clamp(26px,4.5vw,40px)}#banner small{display:block;font-size:19px;color:var(--soft)}
+.set label{display:block;text-align:left;margin:10px 0 4px;color:var(--soft);font-size:16px}
+.set input{width:100%;font:inherit;font-size:22px;border:3px solid #dcc597;border-radius:14px;padding:8px 12px;background:#fffaf0}
+.seg{display:flex;gap:8px}.seg button{flex:1;border:3px solid #dcc597;background:#fffaf0;border-radius:14px;padding:8px;font-size:18px}.seg button.on{border-color:var(--fire);background:#fff0d8}
+.help{text-align:left;font-size:18px;line-height:1.45;display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+.help div{display:flex;gap:8px;align-items:center;background:#fffaf0;border-radius:14px;padding:6px 10px;box-shadow:0 3px 0 #e3cfa4}
+.help img{height:40px;width:auto;flex:none}
+@media (max-height:620px){.bar .btn{min-height:50px;font-size:18px;padding:4px 10px}.bar .btn img{height:26px}.pill{font-size:17px}.pill img{height:22px}}
+</style>
+</head>
+<body>
+<section id="home" class="scr">
+ <button class="corner" id="parentB">⚙️ 부모 메뉴</button>
+ <h1>냥냥 기지 대작전</h1>
+ <div class="paper">
+  <p class="sub">넓은 숲 양쪽에 기지를 하나씩 맡아요. 꼬마 일꾼이 생선·장작·반짝돌을 캐 오면 집과 연구소를 짓고, 강아지·곰·다람쥐·여우 같은 동물 친구 8종을 만들어 먼지 무리를 막아요. 자원은 시간이 지나면 다시 자라요. 마지막엔 둘의 친구가 함께 가야 먼지 구름 둥지의 방패가 깨져요!</p>
+  <h2>이 태블릿은 누구예요?</h2>
+  <div class="who">
+   <button type="button" class="wh" data-who="kid"><img src="rts/art/kid_idle.webp" alt=""><b id="kidName">아이</b><small>분홍 지붕 기지 · 다람쥐·부엉이</small></button>
+   <button type="button" class="wh" data-who="dad"><img src="rts/art/dad_idle.webp" alt=""><b>아빠</b><small>초가집 기지 · 강아지·고슴도치</small></button>
+  </div>
+  <h2>어느 지도로 갈까요?</h2>
+  <div class="maps" id="maps"></div>
+  <div class="row go">
+   <button class="btn fire" id="hostB">🏕 방 만들기</button>
+   <button class="btn night" id="joinB">🚪 방 들어가기</button>
+   <button class="btn alt" id="soloB">🐾 혼자 하기</button>
+  </div>
+  <div class="note">한 태블릿에서 방을 만들고, 다른 태블릿에서 그 번호로 들어와요. 혼자 하면 다른 기지는 컴퓨터 고양이가 맡아요.</div>
+ </div>
+</section>
+
+<section id="wait" class="scr" hidden>
+ <h1>방 번호</h1>
+ <div class="paper">
+  <div class="code en" id="code">····</div>
+  <div class="msg" id="waitMsg">방을 만들고 있어요…</div>
+  <div class="row"><button class="btn leaf" id="startB" disabled>▶ 시작하기</button><button class="btn alt" id="waitBack">돌아가기</button></div>
+ </div>
+</section>
+
+<section id="join" class="scr" hidden>
+ <h1>방 들어가기</h1>
+ <div class="paper">
+  <div class="jcode en" id="jcode"><span></span><span></span><span></span><span></span></div>
+  <div class="keys" id="keys"></div>
+  <div class="msg" id="joinMsg"></div>
+  <div class="row"><button class="btn alt" id="joinBack">돌아가기</button></div>
+ </div>
+</section>
+
+<section id="game" hidden>
+ <canvas id="cv"></canvas>
+ <div class="top">
+  <span class="pill"><img src="rts/art/i_fish.webp" alt="생선"><span id="hF" class="en">0</span></span>
+  <span class="pill"><img src="rts/art/i_wood.webp" alt="장작"><span id="hW" class="en">0</span></span>
+  <span class="pill"><img src="rts/art/i_gem.webp" alt="반짝돌"><span id="hG" class="en">0</span></span>
+  <span class="pill"><img src="rts/art/i_paw.webp" alt="친구"><span id="hU" class="en">0</span></span>
+  <span class="pill" id="hWave"></span>
+  <span class="pill calm" id="hNest"></span>
+  <span class="grow"></span>
+  <button class="btn alt" id="pzB" aria-label="멈춤">⏸</button>
+ </div>
+ <canvas id="mini" aria-label="작은 지도"></canvas>
+ <div id="selB" hidden></div>
+ <div id="mq" hidden></div>
+ <div class="bar">
+  <button class="btn" id="allB">🐾 모두 출동</button>
+  <button class="btn leaf" id="mkB"><img src="rts/art/b_house.webp" alt="">친구 만들기</button>
+  <button class="btn" id="bdB">🔨 짓기</button>
+  <button class="btn alt" id="giftB">🎁 선물</button>
+  <button class="btn fire" id="helpB">📣 도와줘</button>
+ </div>
+</section>
+
+<div class="modal" id="pop" hidden><div class="card" id="popC"></div></div>
+<div class="modal" id="pause" hidden><div class="card"><h3>잠깐 멈췄어요</h3><div class="help" id="helpList"></div><div class="row"><button class="btn leaf" id="resumeB">▶ 계속하기</button><button class="btn alt" id="quitB">그만하기</button></div></div></div>
+<div class="modal" id="lost" hidden><div class="card"><h3>앗, 본부가 부서졌어요!</h3><p>괜찮아요. 처음부터 다시 해 봐요.<br>응원 선물로 생선·장작 20개씩 더 들고 시작해요.</p><div class="row"><button class="btn fire" id="retryB">↻ 다시 하기</button><button class="btn alt" id="lostHome">처음으로</button></div></div></div>
+<div class="modal" id="won" hidden><div class="card" id="wonC"></div></div>
+<div class="modal" id="gone" hidden><div class="card"><h3>다른 태블릿과 연결이 끊겼어요</h3><p>방을 만든 태블릿에서 게임이 아직 열려 있으면, 같은 방 번호로 다시 들어올 수 있어요.</p><div class="row"><button class="btn" id="goneB">처음으로</button></div></div></div>
+<div class="modal" id="parent" hidden><div class="card" id="parentC"></div></div>
+<div class="toast" id="toast" hidden></div>
+<div id="banner"></div>
+
+<script src="shared/content.js?v=20261225-132001"></script>
+<script src="shared/voice.js?v=20261225-132001"></script>
+<script>/* Claude 앱 미리보기 안에서는 기기 음성(speechSynthesis)이 없을 수 있어 Claude 목소리를 씀: voice.js 의 T. GitHub Pages 에서는 claude 가 없어 그냥 넘어감 */
+(function(){var tried=0;function hook(){if(typeof T==='undefined'||T||tried>3)return;try{if(window.claude&&claude.use){tried++;claude.use('tts').then(function(t){if(t)T=t}).catch(function(){})}}catch(e){}}
+hook();window.addEventListener('pointerdown',hook,true)})();</script>
+<script src="camp/net.js?v=20261225-132001"></script>
+<script src="rts/quiz.js?v=20261225-132001"></script>
+<script src="rts/maps.js?v=20261225-132001"></script>
+<script src="rts/sim.js?v=20261225-132001"></script>
+<script src="rts/game.js?v=20261225-132001"></script>
+</body>
+</html>
