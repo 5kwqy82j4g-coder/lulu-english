@@ -273,7 +273,7 @@ const total=()=>Object.keys(db.entries).length;
 
 function header(){
   const nm=db.name.trim();
-  // 받침 있는 이름은 '이'를 붙여요 (채원 → 채원이의)
+  // 받침 있는 이름은 '이'를 붙여요 (예: 지원 → 지원이의)
   const last=nm.charCodeAt(nm.length-1);
   const yi=last>=0xAC00&&last<=0xD7A3&&(last-0xAC00)%28?'이':'';
   $('hname').textContent=nm?nm+yi+'의 마음 일기':'마음 일기';
