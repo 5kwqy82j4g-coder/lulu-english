@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>마음 일기</title>
+<meta name="claude:search" content="아이가 매일 오늘의 기분을 고양이 얼굴 여덟 가지 중에서 고르거나 자기만의 기분을 이름, 색, 표정으로 만들어 고르고, 이유와 한 줄 메모를 남기는 마음 일기 앱입니다. 기록이 쌓이면 마음 달력에서 날짜마다 기분 고양이를 보고, 이달에 어떤 기분이 많았는지 막대로 봅니다. 노란색과 크림색의 둥근 화면에 큰 버튼을 쓴 태블릿용 감정 체크, 기분 기록 앱입니다.">
+<meta name="theme-color" content="#ffc93c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff6e3;--card:#ffffff;--ink:#3b2a24;--soft:#7a6258;--sun:#ffc93c;--line:#f0dfc0;--accent:#ff6f91;--r:22px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+h1,h2,h3,button,.jua{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400}
+button{font:inherit;font-family:"Jua",sans-serif;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+
+.top{background:var(--sun);padding:calc(14px + env(safe-area-inset-top)) 20px 18px;display:flex;align-items:center;gap:12px}
+.top div{flex:1}
+.top h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05}
+.top p{margin:4px 0 0;font-size:17px;color:#5c4520}
+.gear{width:48px;height:48px;border-radius:50%;background:#ffffff66;display:grid;place-items:center}
+.gear svg{width:26px;height:26px}
+
+main{max-width:900px;margin:0 auto;padding:0 16px}
+.view{padding-top:18px}
+
+.hero{display:flex;align-items:center;gap:18px;margin:4px 0 18px}
+#bigcat{width:clamp(120px,26vw,190px);flex:none}
+#bigcat svg{width:100%;height:auto;display:block}
+.bubble{position:relative;background:var(--card);border-radius:var(--r);padding:16px 20px;font-family:"Jua",sans-serif;font-size:clamp(22px,4vw,32px);line-height:1.25;box-shadow:0 4px 0 var(--line)}
+.bubble::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-12px;border:12px solid transparent;border-right-color:var(--card);border-left:0}
+.bubble small{display:block;font-family:"Gowun Dodum",sans-serif;font-size:16px;color:var(--soft);margin-top:6px}
+
+.moods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.moods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mood{background:var(--card);border-radius:var(--r);padding:10px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:20px;box-shadow:0 4px 0 var(--line);transition:transform .15s}
+.mood svg{width:78%;max-width:110px;height:auto}
+.mood[aria-pressed=true]{background:var(--c);box-shadow:0 4px 0 #0002;transform:translateY(-3px)}
+.mood:active{transform:scale(.96)}
+.mood.add{background:#fffaf0;border:3px dashed var(--line);box-shadow:none;justify-content:center}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.sw{width:48px;height:48px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.fb{background:var(--card);border-radius:16px;padding:6px;box-shadow:0 3px 0 var(--line)}
+.fb svg{width:100%;height:auto;display:block}
+.fb[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
+.mine{display:flex;align-items:center;gap:10px;margin-top:8px}
+.mine svg{width:48px;height:48px;flex:none}.mine span{flex:1;font-family:"Jua",sans-serif;font-size:20px}
+
+.panel{background:var(--card);border-radius:var(--r);padding:18px;margin-top:18px;box-shadow:0 4px 0 var(--line)}
+.panel h2{margin:0 0 12px;font-size:24px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;background:#fff1d6;font-size:19px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.chips.ro .chip{min-height:0;padding:4px 12px;font-size:16px;background:#fff1d6;color:var(--ink)}
+input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:#fffdf8;color:var(--ink);margin-top:14px}
+.big{display:block;width:100%;margin-top:16px;min-height:60px;border-radius:20px;background:var(--accent);color:#fff;font-size:26px;box-shadow:0 5px 0 #d94f72}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #d94f72}
+.ghost{min-height:48px;padding:8px 18px;border-radius:16px;background:#fff1d6;font-size:19px}
+
+.done{text-align:center}
+.stamp{width:min(60vw,240px);margin:0 auto;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.stamp svg{width:100%;height:auto}
+.done h2{font-size:clamp(26px,5vw,36px);margin:6px 0 4px}
+.done .memo{font-size:19px;margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.stat{background:#fff1d6;border-radius:18px;padding:12px}
+.stat b{display:block;font-family:"Jua",sans-serif;font-size:34px;line-height:1.1;color:var(--accent)}
+.badge{margin-top:14px;background:var(--sun);border-radius:18px;padding:12px 16px;font-family:"Jua",sans-serif;font-size:21px}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cal-head h2{margin:0;font-size:clamp(26px,5vw,34px)}
+.nav{width:52px;height:52px;border-radius:50%;background:var(--card);font-size:28px;box-shadow:0 4px 0 var(--line)}
+.week,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week{margin:16px 0 6px;text-align:center;font-family:"Jua",sans-serif;font-size:17px;color:var(--soft)}
+.week span:first-child{color:#e2574c}.week span:last-child{color:#4a7fd6}
+.day{aspect-ratio:1/1.12;background:var(--card);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 2px;font-size:15px;box-shadow:0 3px 0 var(--line);position:relative}
+.day svg{width:82%;height:auto;margin-top:auto;margin-bottom:auto}
+.day.empty{background:transparent;box-shadow:none}
+.day.future{opacity:.45}
+.day.today{outline:3px solid var(--accent);outline-offset:-3px}
+.day .n{align-self:flex-start;padding-left:6px;line-height:1.2}
+.day.has{background:var(--c)}
+
+.sum-row{display:grid;grid-template-columns:44px 5.2em minmax(0,1fr) 2.4em;align-items:center;gap:8px;margin:6px 0;font-size:17px}
+.sum-row svg{width:44px;height:44px}
+.bar{height:22px;border-radius:999px;background:#f6ecd8;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--c)}
+.sum-row b{font-family:"Jua",sans-serif;text-align:end}
+.lead{font-family:"Jua",sans-serif;font-size:22px;margin:0 0 10px}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fffaf0ee;border-top:2px solid var(--line);backdrop-filter:blur(6px)}
+.tabs button{flex:1;min-height:60px;border-radius:18px;font-size:22px;background:var(--card);box-shadow:0 3px 0 var(--line)}
+.tabs button[aria-current=page]{background:var(--sun);box-shadow:0 3px 0 #e0a919}
+
+.sheet{position:fixed;inset:0;background:#3b2a2499;display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:16px}
+.sheet>div{width:100%;max-width:560px;max-height:calc(100% - 20px);overflow:auto;background:var(--bg);border-radius:28px;padding:22px;animation:up .25s ease-out}
+@media(min-width:700px){.sheet{align-items:center}}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{margin:0 0 8px;font-size:28px}
+.sheet .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.sheet .row button{flex:1}
+.sheet .face{width:150px;margin:0 auto}
+.sheet .center{text-align:center}
+.sheet label{display:block;font-family:"Jua",sans-serif;font-size:19px;margin-top:16px}
+.warn{background:#ffe1e1}
+.note{font-size:15px;color:var(--soft);margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;z-index:20;font-family:"Jua",sans-serif;font-size:18px}
+.hearts{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+.hearts i{position:absolute;bottom:-40px;font-style:normal;font-size:30px;animation:rise 1.8s ease-out forwards}
+@keyframes rise{to{transform:translateY(-110vh) rotate(30deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1 id="hname">마음 일기</h1><p id="hdate"></p></div>
+  <button class="gear" id="gear" aria-label="부모님 메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="#3b2a24" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+</header>
+
+<main>
+  <section class="view" id="v-today">
+    <div class="hero"><div id="bigcat"></div><div class="bubble" id="bubble">오늘 기분은 어때?</div></div>
+    <div id="pick">
+      <div class="moods" id="moods"></div>
+      <div class="panel" id="more" hidden>
+        <h2>왜 그런 기분이 들었어?</h2>
+        <div class="chips" id="reasons"></div>
+        <input type="text" id="memo" maxlength="60" placeholder="한 줄로 적어 볼까? (안 적어도 돼)" autocomplete="off">
+        <button class="big" id="save">기록하기</button>
+      </div>
+    </div>
+    <div class="panel done" id="done" hidden></div>
+  </section>
+
+  <section class="view" id="v-cal" hidden>
+    <div class="cal-head">
+      <button class="nav" id="prev" aria-label="지난달">‹</button>
+      <h2 id="mtitle"></h2>
+      <button class="nav" id="next" aria-label="다음 달">›</button>
+    </div>
+    <div class="week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="panel" id="summary"></div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-v="today" aria-current="page">오늘 기분</button>
+  <button data-v="cal">마음 달력</button>
+</nav>
+
+<div class="sheet" id="sheet" hidden><div id="sheetBody"></div></div>
+<div class="hearts" id="hearts"></div>
+
+<script>
+{
+const MOODS=[
+  {id:'great',label:'최고야',c:'#ffd23f',reply:'와, 최고의 하루였구나! 무엇이 제일 좋았어?'},
+  {id:'happy',label:'좋아',c:'#ffa96b',reply:'기분 좋은 날이네! 나도 덩달아 신나.'},
+  {id:'calm',label:'편안해',c:'#86dcbd',reply:'마음이 편안하구나. 이런 날도 참 좋지.'},
+  {id:'meh',label:'그냥 그래',c:'#c9c3ee',reply:'그냥 그런 날도 있어. 기록한 것만으로도 멋져!'},
+  {id:'sad',label:'슬퍼',c:'#8ab9f7',reply:'슬픈 마음이 들었구나. 엄마 아빠한테 꼭 안아 달라고 해 볼까?'},
+  {id:'angry',label:'화나',c:'#ff8a80',reply:'화가 났구나. 숨을 크게 세 번 쉬어 보자. 하나, 둘, 셋!'},
+  {id:'worried',label:'걱정돼',c:'#c2a5ec',reply:'걱정되는 게 있구나. 이야기하면 마음이 한결 가벼워질 거야.'},
+  {id:'tired',label:'피곤해',c:'#bfc8d4',reply:'많이 피곤했구나. 오늘은 푹 쉬자!'}
+];
+const REASONS=['친구','가족','학교','공부','놀이','게임','책','날씨','몸','그냥'];
+const BASE=Object.fromEntries(MOODS.map(m=>[m.id,m]));
+const COLORS=['#ffd23f','#ffa96b','#ff8fb1','#ff8a80','#a5d86f','#86dcbd','#8ab9f7','#c2a5ec','#d9b38c','#bfc8d4'];
+// 기본 기분 + 아이가 만든 기분을 한 번에 찾기
+const MID=new Proxy({},{get:(t,id)=>typeof id==='string'?(BASE[id]||(db.custom||[]).find(x=>x.id===id)):undefined});
+const pickable=()=>MOODS.concat((db.custom||[]).filter(x=>!x.hidden));
+const allMoods=()=>MOODS.concat(db.custom||[]);
+const replyOf=m=>m.reply||("'"+m.label+"' 마음이구나. 알려 줘서 고마워!");
+const KEY='maeum-v1';
+const WD=['일','월','화','수','목','금','토'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const todayKey=()=>keyOf(new Date());
+const nice=k=>{const d=parseKey(k);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+WD[d.getDay()]+'요일'};
+
+/* ---------- 저장 (이 기기에만) ---------- */
+let mem=null;
+function load(){
+  let db=null;
+  try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=mem}
+  if(!db||typeof db!=='object')db={};
+  if(!db.entries||typeof db.entries!=='object')db.entries={};
+  if(typeof db.name!=='string')db.name='';
+  if(!Array.isArray(db.custom))db.custom=[];
+  return db;
+}
+function persist(){
+  mem=JSON.parse(JSON.stringify(db));
+  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
+}
+let db=load();
+
+/* ---------- 고양이 얼굴 그리기 ---------- */
+function face(id,opt={}){
+  const m=(id&&typeof id==='object')?id:(MID[id]||null);
+  const ink='#3b2a24';
+  const eyes={
+    great:'<path d="M30 55q7-9 14 0M56 55q7-9 14 0" stroke="'+ink+'" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    happy:'<circle cx="37" cy="54" r="4.5" fill="'+ink+'"/><circle cx="63" cy="54" r="4.5" fill="'+ink+'"/><circle cx="38.5" cy="52.5" r="1.4" fill="#fff"/><circle cx="64.5" cy="52.5" r="1.4" fill="#fff"/>',
+    calm:'<path d="M30 53q7 7 14 0M56 53q7 7 14 0" stroke="'+ink+'" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    meh:'<circle cx="37" cy="54" r="3.6" fill="'+ink+'"/><circle cx="63" cy="54" r="3.6" fill="'+ink+'"/>',
+    sad:'<circle cx="37" cy="56" r="4" fill="'+ink+'"/><circle cx="63" cy="56" r="4" fill="'+ink+'"/><path d="M29 47l13-4M71 47l-13-4" stroke="'+ink+'" stroke-width="3.5" stroke-linecap="round"/><path d="M31 61q-4 7 0 10q4-3 0-10z" fill="#e8f4ff" stroke="#2f6fc0" stroke-width="1.6"/>',
+    angry:'<circle cx="37" cy="57" r="4" fill="'+ink+'"/><circle cx="63" cy="57" r="4" fill="'+ink+'"/><path d="M28 45l15 6M72 45l-15 6" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/>',
+    worried:'<circle cx="37" cy="56" r="4.2" fill="'+ink+'"/><circle cx="63" cy="56" r="4.2" fill="'+ink+'"/><path d="M29 48l13-5M71 48l-13-5" stroke="'+ink+'" stroke-width="3.5" stroke-linecap="round"/>',
+    tired:'<path d="M30 56h14M56 56h14" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/><path d="M31 52q6 3 12 0M57 52q6 3 12 0" stroke="'+ink+'" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>',
+    none:'<circle cx="37" cy="54" r="4.5" fill="'+ink+'"/><circle cx="63" cy="54" r="4.5" fill="'+ink+'"/><circle cx="38.5" cy="52.5" r="1.4" fill="#fff"/><circle cx="64.5" cy="52.5" r="1.4" fill="#fff"/>'
+  };
+  const mouth={
+    great:'<path d="M40 66q10 14 20 0z" fill="'+ink+'"/><path d="M45 71q5 4 10 0" fill="#ff7b93"/>',
+    happy:'<path d="M42 66q4 5 8 0q4 5 8 0" stroke="'+ink+'" stroke-width="3.2" fill="none" stroke-linecap="round"/>',
+    calm:'<path d="M44 67q6 4 12 0" stroke="'+ink+'" stroke-width="3.2" fill="none" stroke-linecap="round"/>',
+    meh:'<path d="M43 69h14" stroke="'+ink+'" stroke-width="3.2" stroke-linecap="round"/>',
+    sad:'<path d="M42 72q8-8 16 0" stroke="'+ink+'" stroke-width="3.2" fill="none" stroke-linecap="round"/>',
+    angry:'<path d="M41 73q9-9 18 0" stroke="'+ink+'" stroke-width="3.6" fill="none" stroke-linecap="round"/>',
+    worried:'<path d="M41 70q3-3 6 0t6 0t6 0" stroke="'+ink+'" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    tired:'<ellipse cx="50" cy="70" rx="4" ry="5" fill="'+ink+'"/>',
+    none:'<path d="M42 66q4 5 8 0q4 5 8 0" stroke="'+ink+'" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+  };
+  const extra={
+    great:'<path d="M84 20l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/><path d="M14 18l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#fff"/>',
+    angry:'<path d="M80 14l6 4-6 4M88 22l4 6-6 1" stroke="#d33" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    tired:'<text x="74" y="26" font-family="Jua,sans-serif" font-size="16" fill="'+ink+'">z</text><text x="84" y="16" font-family="Jua,sans-serif" font-size="12" fill="'+ink+'">z</text>',
+    worried:'<path d="M84 34q5-8 0-15q-5 7 0 15z" fill="#e8f4ff" stroke="#2f6fc0" stroke-width="1.8"/>'
+  };
+  const k=m?(m.base||m.id):'none';
+  const body=m?'#fffdf7':'#fff';
+  const head=m?m.c:'#ffe7b0';
+  return '<svg viewBox="0 0 100 100" role="img" aria-label="'+(m&&m.label?esc(m.label):'고양이')+'">'+
+    '<path d="M18 40L24 9L45 27Z" fill="'+head+'" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/>'+
+    '<path d="M82 40L76 9L55 27Z" fill="'+head+'" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/>'+
+    '<path d="M24 31L26 18L36 27Z" fill="#ffb3c1"/><path d="M76 31L74 18L64 27Z" fill="#ffb3c1"/>'+
+    '<ellipse cx="50" cy="58" rx="38" ry="32" fill="'+head+'" stroke="'+ink+'" stroke-width="3"/>'+
+    '<ellipse cx="50" cy="66" rx="17" ry="12" fill="'+body+'" opacity=".75"/>'+
+    '<ellipse cx="26" cy="66" rx="6" ry="3.6" fill="#ff8fa3" opacity=".55"/><ellipse cx="74" cy="66" rx="6" ry="3.6" fill="#ff8fa3" opacity=".55"/>'+
+    eyes[k]+'<path d="M47 61h6l-3 3z" fill="#e86b82" stroke="#e86b82" stroke-width="1.5" stroke-linejoin="round"/>'+mouth[k]+
+    '<path d="M12 60l14 2M12 68l14-1M88 60l-14 2M88 68l-14-1" stroke="'+ink+'" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>'+
+    (extra[k]||'')+'</svg>';
+}
+
+/* ---------- 상태 ---------- */
+let view='today';
+let target=todayKey();       // 지금 기록하는 날짜
+let draft={mood:null,reasons:[],memo:''};
+let month=(()=>{const d=new Date();return {y:d.getFullYear(),m:d.getMonth()}})();
+
+function streak(){
+  let d=new Date();
+  if(!db.entries[keyOf(d)])d.setDate(d.getDate()-1);
+  let n=0;
+  while(db.entries[keyOf(d)]){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+const total=()=>Object.keys(db.entries).length;
+
+function header(){
+  const nm=db.name.trim();
+  // 받침 있는 이름은 '이'를 붙여요 (채원 → 채원이의)
+  const last=nm.charCodeAt(nm.length-1);
+  const yi=last>=0xAC00&&last<=0xD7A3&&(last-0xAC00)%28?'이':'';
+  $('hname').textContent=nm?nm+yi+'의 마음 일기':'마음 일기';
+  $('hdate').textContent=nice(todayKey());
+}
+
+/* ---------- 오늘 기분 화면 ---------- */
+function renderToday(){
+  const isToday=target===todayKey();
+  const saved=db.entries[target];
+  const editing=draft.editing;
+  if(saved&&!editing){ showDone(target,false); return; }
+  $('pick').hidden=false; $('done').hidden=true;
+  $('bigcat').innerHTML=face(draft.mood);
+  const q=isToday?'오늘 기분은 어때?':nice(target).replace(/ \S+요일$/,'')+'에는 기분이 어땠어?';
+  const sub=draft.mood&&MID[draft.mood]?'"'+MID[draft.mood].label+'" 골랐어!':(isToday?'나랑 닮은 고양이를 골라 봐':'그날을 떠올려 봐');
+  $('bubble').innerHTML=esc(q)+'<small>'+esc(sub)+'</small>';
+  $('moods').innerHTML=pickable().map(m=>'<button class="mood" data-m="'+esc(m.id)+'" style="--c:'+m.c+'" aria-pressed="'+(draft.mood===m.id)+'">'+face(m.id)+'<span>'+esc(m.label)+'</span></button>').join('')+
+    '<button class="mood add" data-add="1"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="#fff1d6" stroke="#3b2a24" stroke-width="3" stroke-dasharray="7 6"/><path d="M50 34v32M34 50h32" stroke="#3b2a24" stroke-width="6" stroke-linecap="round"/></svg><span>내 기분 만들기</span></button>';
+  $('more').hidden=!draft.mood;
+  $('reasons').innerHTML=REASONS.map(r=>'<button class="chip" data-r="'+esc(r)+'" aria-pressed="'+draft.reasons.includes(r)+'">'+esc(r)+'</button>').join('');
+  if($('memo').value!==draft.memo)$('memo').value=draft.memo;
+  $('save').textContent=saved?'고친 기분 저장하기':'기록하기';
+}
+
+function showDone(k,fresh){
+  const e=db.entries[k]; const m=MID[e.mood];
+  $('pick').hidden=true; const box=$('done'); box.hidden=false;
+  $('bigcat').innerHTML=face(e.mood);
+  const isToday=k===todayKey();
+  $('bubble').innerHTML=esc(replyOf(m))+'<small>'+esc(isToday?'오늘 마음 기록 끝!':nice(k)+' 기록 끝!')+'</small>';
+  const s=streak(), t=total();
+  let badge='';
+  if(fresh){
+    if([3,7,14,30,50,100].includes(s))badge=s+'일 연속 기록! 정말 대단해!';
+    else if([10,20,50,100,200,365].includes(t))badge='마음 도장 '+t+'개 모았어!';
+  }
+  box.innerHTML=
+    '<div class="stamp" style="'+(fresh?'':'animation:none')+'">'+face(e.mood)+'</div>'+
+    '<h2>'+esc(isToday?'오늘의 마음':nice(k))+': '+esc(m.label)+'</h2>'+
+    (e.reasons&&e.reasons.length?'<div class="chips ro" style="justify-content:center">'+e.reasons.map(r=>'<span class="chip">'+esc(r)+'</span>').join('')+'</div>':'')+
+    (e.memo?'<p class="memo">"'+esc(e.memo)+'"</p>':'')+
+    '<div class="stats"><div class="stat"><b>'+s+'일</b>연속 기록</div><div class="stat"><b>'+t+'개</b>모은 마음 도장</div></div>'+
+    (badge?'<div class="badge">'+esc(badge)+'</div>':'')+
+    '<div class="row" style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">'+
+    '<button class="ghost" id="redo" style="flex:1">다시 고르기</button>'+
+    '<button class="ghost" id="tocal" style="flex:1">마음 달력 보기</button></div>';
+  $('redo').onclick=()=>{draft={mood:e.mood,reasons:[...(e.reasons||[])],memo:e.memo||'',editing:true};renderToday();snap()};
+  $('tocal').onclick=()=>go('cal');
+  if(fresh)hearts(m.c);
+}
+
+function hearts(c){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const h=$('hearts'); h.innerHTML='';
+  for(let i=0;i<14;i++){
+    const x=document.createElement('i');
+    x.textContent=['♥','★','♥','●'][i%4];
+    x.style.left=(Math.random()*95)+'vw'; x.style.color=i%2?c:'#ff6f91';
+    x.style.animationDelay=(Math.random()*.5)+'s'; x.style.fontSize=(20+Math.random()*24)+'px';
+    h.appendChild(x);
+  }
+  setTimeout(()=>{h.innerHTML=''},2600);
+}
+
+$('moods').addEventListener('click',ev=>{
+  const b=ev.target.closest('.mood'); if(!b)return;
+  if(b.dataset.add){addMoodSheet();return}
+  draft.mood=b.dataset.m; renderToday(); snap();
+  try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
+  if(innerHeight<900)setTimeout(()=>$('more').scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+});
+$('reasons').addEventListener('click',ev=>{
+  const b=ev.target.closest('.chip'); if(!b)return;
+  const r=b.dataset.r; const i=draft.reasons.indexOf(r);
+  if(i<0)draft.reasons.push(r); else draft.reasons.splice(i,1);
+  b.setAttribute('aria-pressed',String(i<0)); snap();
+});
+$('memo').addEventListener('input',()=>{draft.memo=$('memo').value;snap()});
+$('save').addEventListener('click',()=>{
+  if(!draft.mood)return;
+  const prev=db.entries[target];
+  db.entries[target]={mood:draft.mood,reasons:draft.reasons.slice(),memo:draft.memo.trim().slice(0,60),at:prev&&prev.at?prev.at:Date.now()};
+  if(prev)db.entries[target].edited=Date.now();
+  persist();
+  const k=target;
+  draft={mood:null,reasons:[],memo:''};
+  showDone(k,!prev); snap();
+  scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ---------- 마음 달력 ---------- */
+function renderCal(){
+  const {y,m}=month;
+  $('mtitle').textContent=y+'년 '+(m+1)+'월';
+  const first=new Date(y,m,1).getDay();
+  const days=new Date(y,m+1,0).getDate();
+  const tk=todayKey();
+  let html='';
+  for(let i=0;i<first;i++)html+='<div class="day empty"></div>';
+  const counts={}; let rec=0;
+  for(let d=1;d<=days;d++){
+    const k=y+'-'+pad(m+1)+'-'+pad(d);
+    const e=db.entries[k]; const fut=k>tk;
+    if(e&&MID[e.mood]){counts[e.mood]=(counts[e.mood]||0)+1;rec++}
+    const cls='day'+(e&&MID[e.mood]?' has':'')+(fut?' future':'')+(k===tk?' today':'');
+    const st=e&&MID[e.mood]?' style="--c:'+MID[e.mood].c+'66"':'';
+    const lab=(m+1)+'월 '+d+'일'+(e&&MID[e.mood]?' '+MID[e.mood].label:'');
+    html+='<button class="'+cls+'"'+st+' data-k="'+k+'" aria-label="'+esc(lab)+'"'+(fut?' disabled':'')+'><span class="n">'+d+'</span>'+(e&&MID[e.mood]?face(e.mood):'')+'</button>';
+  }
+  $('grid').innerHTML=html;
+  // 다음 달 버튼: 이번 달보다 앞으로는 못 감
+  const now=new Date();
+  $('next').disabled=(y>now.getFullYear()||(y===now.getFullYear()&&m>=now.getMonth()));
+  $('next').style.opacity=$('next').disabled?0.35:1;
+
+  const s=$('summary');
+  if(!rec){s.innerHTML='<p class="lead">'+(m+1)+'월에는 아직 기록이 없어.</p><p class="note">오늘 기분을 고르면 여기에 고양이 도장이 찍혀!</p>';return}
+  const max=Math.max(...Object.values(counts));
+  const top=allMoods().filter(x=>counts[x.id]===max).map(x=>"'"+x.label+"'");
+  const rows=allMoods().filter(x=>counts[x.id]).sort((a,b)=>counts[b.id]-counts[a.id]);
+  s.innerHTML='<p class="lead">'+(m+1)+'월에는 '+esc(top.join(', '))+' 마음이 제일 많았어!</p>'+
+    rows.map(x=>'<div class="sum-row" style="--c:'+x.c+'">'+face(x.id)+'<span>'+esc(x.label)+'</span><div class="bar"><i style="width:'+Math.round(counts[x.id]/max*100)+'%"></i></div><b>'+counts[x.id]+'번</b></div>').join('')+
+    '<p class="note">이번 달 '+rec+'일 기록했어.</p>';
+}
+$('prev').onclick=()=>{month.m--; if(month.m<0){month.m=11;month.y--} renderCal()};
+$('next').onclick=()=>{if($('next').disabled)return; month.m++; if(month.m>11){month.m=0;month.y++} renderCal()};
+$('grid').addEventListener('click',ev=>{
+  const b=ev.target.closest('.day[data-k]'); if(!b||b.disabled)return;
+  openDay(b.dataset.k);
+});
+
+function openDay(k){
+  const e=db.entries[k];
+  if(e&&MID[e.mood]){
+    const m=MID[e.mood];
+    sheet('<div class="center"><div class="face">'+face(e.mood)+'</div><h2>'+esc(nice(k))+'</h2><p class="lead" style="margin:0">'+esc(m.label)+'</p>'+
+      (e.reasons&&e.reasons.length?'<div class="chips ro" style="justify-content:center;margin-top:10px">'+e.reasons.map(r=>'<span class="chip">'+esc(r)+'</span>').join('')+'</div>':'')+
+      (e.memo?'<p class="memo" style="font-size:19px">"'+esc(e.memo)+'"</p>':'<p class="note">메모는 없어.</p>')+'</div>'+
+      '<div class="row"><button class="ghost" data-act="edit">고치기</button><button class="ghost" data-act="close">닫기</button></div>',
+      act=>{ if(act==='edit'){closeSheet();target=k;draft={mood:e.mood,reasons:[...(e.reasons||[])],memo:e.memo||'',editing:true};go('today')} else closeSheet() });
+  }else{
+    sheet('<div class="center"><div class="face">'+face(null)+'</div><h2>'+esc(nice(k))+'</h2><p>이 날은 아직 기록이 없어.</p></div>'+
+      '<div class="row"><button class="ghost" data-act="rec">이 날 기분 적기</button><button class="ghost" data-act="close">닫기</button></div>',
+      act=>{ if(act==='rec'){closeSheet();target=k;draft={mood:null,reasons:[],memo:''};go('today')} else closeSheet() });
+  }
+}
+
+/* ---------- 시트(팝업) ---------- */
+let sheetCb=null;
+function sheet(html,cb){$('sheetBody').innerHTML=html;sheetCb=cb;$('sheet').hidden=false;const f=$('sheetBody').querySelector('button,input');if(f)f.focus()}
+function closeSheet(){$('sheet').hidden=true;sheetCb=null}
+$('sheet').addEventListener('click',ev=>{
+  if(ev.target===$('sheet')){closeSheet();return}
+  const b=ev.target.closest('[data-act]'); if(b&&sheetCb)sheetCb(b.dataset.act,b);
+});
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('sheet').hidden)closeSheet()});
+
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+
+/* ---------- 내 기분 만들기 ---------- */
+function addMoodSheet(){
+  const nd={label:'',c:COLORS[2],base:'happy'};
+  const mine=()=>db.custom.filter(x=>!x.hidden);
+  const paint=()=>{
+    $('nprev').innerHTML=face({label:nd.label||'새 기분',c:nd.c,base:nd.base});
+    $('nsw').innerHTML=COLORS.map(c=>'<button class="sw" data-act="color" data-c="'+c+'" style="--c:'+c+'" aria-label="색깔" aria-pressed="'+(c===nd.c)+'"></button>').join('');
+    $('nfaces').innerHTML=MOODS.map(b=>'<button class="fb" data-act="base" data-b="'+b.id+'" aria-label="'+esc(b.label)+' 표정" aria-pressed="'+(b.id===nd.base)+'">'+face({label:b.label,c:nd.c,base:b.id})+'</button>').join('');
+    const list=mine();
+    $('nmine').innerHTML=list.length?'<label>내가 만든 기분</label>'+list.map(x=>'<div class="mine">'+face(x.id)+'<span>'+esc(x.label)+'</span><button class="ghost" data-act="del" data-id="'+esc(x.id)+'">지우기</button></div>').join('')+'<p class="note">지워도 달력에 남은 기록은 그대로 있어.</p>':'';
+  };
+  sheet('<h2>내 기분 만들기</h2><div class="face" id="nprev"></div>'+
+    '<label for="nlabel">기분 이름</label><input type="text" id="nlabel" maxlength="8" placeholder="예: 뿌듯해, 심심해, 신나" autocomplete="off">'+
+    '<label>색깔 고르기</label><div class="swatches" id="nsw"></div>'+
+    '<label>고양이 표정 고르기</label><div class="faces" id="nfaces"></div>'+
+    '<button class="big" data-act="make">만들기</button>'+
+    '<div id="nmine"></div>'+
+    '<div class="row"><button class="ghost" data-act="close">닫기</button></div>',
+    (act,btn)=>{
+      if(act==='close')return closeSheet();
+      if(act==='color'){nd.c=btn.dataset.c;paint()}
+      if(act==='base'){nd.base=btn.dataset.b;paint()}
+      if(act==='make'){
+        const label=$('nlabel').value.trim().slice(0,8);
+        if(!label){toast('기분 이름을 적어 줘');$('nlabel').focus();return}
+        if(pickable().some(x=>x.label===label)){toast('벌써 있는 기분이야');return}
+        if(mine().length>=12){toast('내 기분은 12개까지 만들 수 있어');return}
+        const id='c'+Date.now().toString(36);
+        db.custom.push({id,label,c:nd.c,base:nd.base});
+        persist(); closeSheet();
+        draft.mood=id; renderToday(); snap();
+        toast("'"+label+"' 기분을 만들었어!");
+      }
+      if(act==='del'){
+        if(!btn.dataset.sure){btn.dataset.sure='1';btn.textContent='정말 지울까?';return}
+        const x=db.custom.find(c=>c.id===btn.dataset.id); if(x)x.hidden=true;
+        if(draft.mood===btn.dataset.id)draft.mood=null;
+        persist(); paint(); if(view==='today')renderToday();
+      }
+    });
+  $('nlabel').addEventListener('input',()=>{nd.label=$('nlabel').value.trim();$('nprev').innerHTML=face({label:nd.label||'새 기분',c:nd.c,base:nd.base})});
+  paint();
+}
+
+/* ---------- 부모님 메뉴 ---------- */
+$('gear').onclick=()=>{
+  const a=6+Math.floor(Math.random()*4), b=6+Math.floor(Math.random()*4);
+  sheet('<h2>부모님 확인</h2><p>어른이 풀어 주세요: '+a+' × '+b+' = ?</p><input type="text" id="gate" inputmode="numeric" autocomplete="off" aria-label="정답">'+
+    '<div class="row"><button class="ghost" data-act="ok">확인</button><button class="ghost" data-act="close">닫기</button></div>',
+    act=>{ if(act==='close')return closeSheet();
+      if(Number($('gate').value.trim())===a*b)parentMenu(); else {$('gate').value='';toast('다시 풀어 주세요')} });
+};
+function parentMenu(){
+  sheet('<h2>부모님 메뉴</h2>'+
+    '<label for="pname">아이 이름 (화면 제목에 나와요)</label><input type="text" id="pname" maxlength="12" value="'+esc(db.name)+'" autocomplete="off">'+
+    '<div class="row"><button class="ghost" data-act="name">이름 저장</button></div>'+
+    '<label>기록 백업</label><p class="note">기록은 이 태블릿 안에만 저장돼요. 기기를 바꾸기 전에 파일로 내보내 두세요. 지금까지 '+total()+'일 기록.</p>'+
+    '<div class="row"><button class="ghost" data-act="export">파일로 내보내기</button><button class="ghost" data-act="copy">복사하기</button></div>'+
+    '<div class="row"><button class="ghost" data-act="import">백업 파일 불러오기</button></div><input type="file" id="pfile" accept=".json,application/json" hidden>'+
+    '<label>기록 지우기</label><div class="row"><button class="ghost warn" data-act="wipe">모든 기록 지우기</button></div>'+
+    '<div class="row"><button class="ghost" data-act="close">닫기</button></div>',
+    (act,btn)=>{
+      if(act==='close')return closeSheet();
+      if(act==='name'){db.name=$('pname').value.trim().slice(0,12);persist();header();toast('이름을 저장했어요')}
+      if(act==='export'){
+        try{const blob=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='maeum-ilgi-'+todayKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast('파일을 내보냈어요')}catch(e){toast('여기서는 내보내기가 안 돼요. 복사하기를 써 주세요')}
+      }
+      if(act==='copy'){
+        try{navigator.clipboard.writeText(JSON.stringify(db)).then(()=>toast('복사했어요'),()=>toast('복사가 안 됐어요'))}catch(e){toast('복사가 안 됐어요')}
+      }
+      if(act==='import'){$('pfile').click()}
+      if(act==='wipe'){
+        if(btn.dataset.sure){db.entries={};persist();draft={mood:null,reasons:[],memo:''};target=todayKey();closeSheet();refresh();toast('모든 기록을 지웠어요')}
+        else{btn.dataset.sure='1';btn.textContent='정말 지울까요? 한 번 더 누르세요'}
+      }
+    });
+  $('pfile').addEventListener('change',async ev=>{
+    const f=ev.target.files&&ev.target.files[0]; if(!f)return;
+    try{
+      const j=JSON.parse(await f.text());
+      if(!j||typeof j.entries!=='object')throw 0;
+      let n=0;
+      if(Array.isArray(j.custom))for(const c of j.custom){
+        if(c&&/^c[a-z0-9]{1,20}$/.test(c.id)&&typeof c.label==='string'&&c.label.trim()&&/^#[0-9a-f]{6}$/i.test(c.c)&&BASE[c.base]&&!db.custom.some(x=>x.id===c.id))
+          db.custom.push({id:c.id,label:c.label.trim().slice(0,8),c:c.c,base:c.base,hidden:!!c.hidden});
+      }
+      for(const [k,v] of Object.entries(j.entries)){
+        if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&MID[v.mood]){
+          db.entries[k]={mood:v.mood,reasons:Array.isArray(v.reasons)?v.reasons.filter(r=>REASONS.includes(r)):[],memo:typeof v.memo==='string'?v.memo.slice(0,60):'',at:Number(v.at)||Date.now()};n++
+        }
+      }
+      if(typeof j.name==='string'&&!db.name)db.name=j.name.slice(0,12);
+      persist();refresh();closeSheet();toast(n+'일 기록을 불러왔어요');
+    }catch(e){toast('이 파일은 불러올 수 없어요')}
+  });
+}
+
+/* ---------- 탭 ---------- */
+function go(v){
+  view=v;
+  $('v-today').hidden=v!=='today'; $('v-cal').hidden=v!=='cal';
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
+  if(v==='today')renderToday();
+  else{ if(!draft.editing&&!draft.mood)target=todayKey(); renderCal(); }
+  scrollTo({top:0});
+  snap();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.v==='today'&&target!==todayKey()&&!draft.mood){target=todayKey()}
+  go(b.dataset.v);
+});
+function refresh(){header();if(view==='today')renderToday();else renderCal()}
+
+// 자정이 지나거나 다시 열면 날짜 새로 고침
+let lastDay=todayKey();
+function dayCheck(){const k=todayKey();if(k!==lastDay){if(target===lastDay&&!draft.mood)target=k;lastDay=k;const d=new Date();month={y:d.getFullYear(),m:d.getMonth()};refresh()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
+setInterval(dayCheck,60000);
+addEventListener('storage',e=>{if(e.key===KEY){db=load();refresh()}});
+
+/* 미리보기 새로고침 때 고르던 내용 지키기 */
+const hot=window.claude&&window.claude.hot;
+function snap(){try{hot&&hot.snapshot(()=>({view,target,draft,month}))}catch(e){}}
+function start(d){
+  if(d&&d.draft){draft=d.draft;target=d.target||todayKey();month=d.month||month;view=d.view||'today'}
+  header(); go(view);
+}
+if(hot&&hot.ready)hot.ready(start); else start({});
+
+/* 설치형 앱(오프라인) */
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+}
+</script>
+</body>
+</html>
