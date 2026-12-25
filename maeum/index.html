@@ -368,7 +368,7 @@ $('moods').addEventListener('click',ev=>{
   draft.mood=b.dataset.m; renderToday(); snap();
   try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
   // 기록하기 버튼이 아래 탭에 가리지 않게 버튼까지 보이도록 내려 줘요
-  setTimeout(()=>$('save').scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+  setTimeout(()=>$('more').scrollIntoView({behavior:'smooth',block:'end'}),50);
 });
 $('reasons').addEventListener('click',ev=>{
   const b=ev.target.closest('.chip'); if(!b)return;
