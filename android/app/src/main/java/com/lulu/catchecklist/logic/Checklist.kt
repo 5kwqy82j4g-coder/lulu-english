@@ -95,7 +95,7 @@ object SeoulTime {
 
 /** 고양이 알림 문구. */
 object Messages {
-    /** "채원아, " / "민지야, " / "" */
+    /** "지원아, " / "민지야, " / "" */
     fun call(name: String): String {
         val n = name.trim()
         if (n.isEmpty()) return ""

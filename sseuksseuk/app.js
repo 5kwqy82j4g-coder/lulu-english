@@ -789,7 +789,7 @@ async function openParent() {
     <div class="top"><button class="icon" id="pmBack" aria-label="처음으로">${IC.home}</button><h1 style="color:var(--main)">부모 메뉴</h1></div>
     <div class="pgrid">
       <div class="pbox"><h3>아이 이름</h3>
-        <label>앱에서 부를 이름 <input type="text" id="pmName" maxlength="12" value="${esc(S.name)}" placeholder="예: 채원"></label>
+        <label>앱에서 부를 이름 <input type="text" id="pmName" maxlength="12" value="${esc(S.name)}" placeholder="예: 지우"></label>
         <p class="msg">이름은 이 태블릿 안에만 저장돼요.</p></div>
       <div class="pbox"><h3>판정과 그리기</h3>
         <label>판정 너그러움 <select id="pmLen"><option value="easy">너그럽게</option><option value="normal">보통</option><option value="strict">꼼꼼하게</option></select></label>
