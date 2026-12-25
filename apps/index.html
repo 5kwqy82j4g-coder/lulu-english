@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>루루 앱 모음</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#cfeeff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="루루 앱 모음">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* 루루 앱 모음 — lulu-english 의 여러 앱을 한 화면에서 골라 여는 대시보드.
+   서비스 워커 없음. 기록은 localStorage 'lulu-apps-v1'(마지막에 연 앱)만. 다른 앱의 기록은 건드리지 않는다. */
+:root{color-scheme:light;--bg:#cfeeff;--ink:#2b3550;--soft:#5d6a86;--card:#fff;--line:#e3ecf6;--pink:#ff7a9c;--sun:#ffd23f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:linear-gradient(180deg,#cfeeff 0,#e9f7ff 340px,#f6fbff 100%);color:var(--ink);font:17px/1.45 "Jua",system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 18px 40px}
+header{display:flex;align-items:center;gap:16px;margin:4px 4px 20px}
+header .hi{width:78px;height:78px;border-radius:24px;background:#fff;box-shadow:0 6px 0 #a9d8f2;display:grid;place-items:center;flex:none;overflow:hidden}
+header .hi img{width:100%;height:100%;object-fit:cover}
+header h1{margin:0;font-size:30px;font-weight:400;line-height:1.2}
+header p{margin:2px 0 0;color:var(--soft);font-size:18px}
+.last{display:none;align-items:center;gap:14px;background:#fff7d6;border:3px solid var(--sun);border-radius:26px;padding:12px 16px;margin:0 0 22px;text-decoration:none;color:inherit;box-shadow:0 6px 0 #f1c84a}
+.last.on{display:flex}
+.last .pic{width:64px;height:64px}
+.last b{font-weight:400;font-size:22px;display:block}
+.last small{color:var(--soft);font-size:16px}
+.last .go{margin-left:auto;background:var(--pink);color:#fff;border-radius:999px;padding:10px 18px;font-size:19px;white-space:nowrap}
+section{margin:0 0 26px}
+h2{font-weight:400;font-size:23px;margin:0 6px 12px;display:flex;align-items:center;gap:10px}
+h2 span{font-size:15px;color:var(--soft);background:#fff;border-radius:999px;padding:3px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.app{position:relative;display:flex;align-items:center;gap:14px;background:var(--card);border-radius:26px;padding:16px;text-decoration:none;color:inherit;box-shadow:0 6px 0 var(--shade,#d6e3f0);border:3px solid transparent;transition:transform .08s ease,box-shadow .08s ease;min-height:112px}
+.app:active{transform:translateY(5px);box-shadow:0 1px 0 var(--shade,#d6e3f0)}
+.app:focus-visible{outline:none;border-color:var(--pink)}
+.pic{width:76px;height:76px;border-radius:22px;flex:none;display:grid;place-items:center;font-size:42px;background:var(--tint,#eef6ff);overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic img.fit{object-fit:contain;padding:4px}
+.app b{display:block;font-weight:400;font-size:21px;line-height:1.25}
+.app small{display:block;color:var(--soft);font-size:15.5px;line-height:1.35;margin-top:4px}
+.tag{position:absolute;top:-9px;right:14px;background:var(--pink);color:#fff;font-size:13px;border-radius:999px;padding:2px 10px}
+.tag.two{background:#7a6cff}
+footer{text-align:center;color:var(--soft);font-size:14px;margin-top:10px}
+@media (max-width:520px){header h1{font-size:25px}.grid{grid-template-columns:1fr}.app{min-height:96px}.pic{width:66px;height:66px;font-size:36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hi"><img id="hiImg" alt=""></div>
+    <div>
+      <h1 id="hello">안녕!</h1>
+      <p>오늘은 뭐 하고 놀까? 카드를 눌러 봐요.</p>
+    </div>
+  </header>
+
+  <a class="last" id="last" href="#"><span class="pic" id="lastPic"></span><span><small>지난번에 했던 거</small><b id="lastName"></b></span><span class="go">이어서 ›</span></a>
+
+  <div id="list"></div>
+  <footer>루루 앱 모음 · 앱마다 기록은 따로 저장돼요</footer>
+</div>
+<script>
+{
+/* 앱 목록. href 는 저장소 맨 위(lulu-english/) 기준 주소. */
+const GROUPS=[
+ {title:'매일 영어 놀이',note:'루루와 함께',apps:[
+  {id:'lulu',name:'Lulu와 영어 놀이',desc:'하루 10단어 · 레슨 · 루루의 방',href:'index.html',img:'icons/icon-192.png',tint:'#dff3ff',shade:'#a9d8f2'},
+  {id:'photo',name:'루루 포토 스튜디오',desc:'사진에 영어 스티커 붙이고 그림책 만들기',href:'photo.html',emoji:'📷',tint:'#ffe3ec',shade:'#f5bcd0'},
+  {id:'game',name:'루루의 무한 계단',desc:'공부해서 받은 티켓으로 계단 오르기',href:'game.html',emoji:'🪜',tint:'#fff3c4',shade:'#f1d77a'},
+  {id:'park',name:'루루의 놀이터',desc:'미끄럼틀 · 그네 타면서 영어로 말하기',href:'playground.html',emoji:'🛝',tint:'#dff6d6',shade:'#b5e0a6'},
+  {id:'class',name:'루루의 교실',desc:'부엉이 선생님의 영어 퀴즈',href:'classroom.html',emoji:'🏫',tint:'#e6e0ff',shade:'#c4b8f5'}
+ ]},
+ {title:'둘이 함께 하는 게임',note:'태블릿 두 대',two:true,apps:[
+  {id:'camp',name:'루루 캠프: 15밤 버티기',desc:'모닥불을 지키며 함께 버티는 영어 캠프',href:'camp.html',emoji:'🔥',tint:'#e3f5d6',shade:'#a8d88a'},
+  {id:'tower',name:'냥냥 별사탕 지키기',desc:'낮엔 짓고 밤엔 먼지를 막는 마당 지키기',href:'tower.html',emoji:'🍬',tint:'#ffe1ec',shade:'#ffb3cf'},
+  {id:'escape',name:'냥냥 콤비: 별빛 시계탑',desc:'말로 단서를 맞춰 푸는 방탈출',href:'escape.html',emoji:'🕰️',tint:'#e2e1ff',shade:'#a9a6ea'},
+  {id:'rts',name:'냥냥 기지 대작전',desc:'자원을 모아 동물 친구와 기지 지키기',href:'rts.html',img:'rts/art/kid_idle.webp',fit:true,tint:'#e6f0d8',shade:'#b6cc96'}
+ ]},
+ {title:'혼자서도 쑥쑥',note:'따로 설치해도 돼요',apps:[
+  {id:'sseuk',name:'쓱쓱 영어 미술관',desc:'펜으로 따라 그리며 영어 단어 배우기',href:'sseuksseuk/',img:'sseuksseuk/img/icon-192.png',tint:'#ece6ff',shade:'#bfb0ff'},
+  {id:'book',name:'책냥이 독서 기록',desc:'책 읽고 기록하면 고양이가 자라요',href:'chaeknyang/',img:'chaeknyang/img/icon-192.png',tint:'#ffe8dc',shade:'#f6b896'},
+  {id:'pencil',name:'연필 삼총사',desc:'하루 5분 연필 잡기 연습',href:'yeonpil/',img:'yeonpil/img/icon-192.png',tint:'#fff4cc',shade:'#f3d66a'},
+  {id:'check',name:'고양이 체크리스트',desc:'오늘 할 일을 발도장으로 꾹',href:'checklist/',img:'checklist/icons/icon-192.png',tint:'#ffe6ea',shade:'#f5bfc8'}
+ ]}
+];
+/* 대시보드는 lulu-english/apps/ 에 있으므로 '../' 가 저장소 맨 위. 다른 곳(미리보기)에서 열면 실제 사이트 주소로 연다. */
+const LIVE='https://5kwqy82j4g-coder.github.io/lulu-english/';
+const onSite=/\/lulu-english\/apps\/?(index\.html)?$/.test(location.pathname)||location.protocol==='file:';
+const ROOT=window.LULU_ROOT||(onSite?'../':LIVE);
+const IMG_ROOT=window.LULU_IMG_ROOT||ROOT;
+const NEWTAB=!onSite&&!window.LULU_ROOT;
+const KEY='lulu-apps-v1';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IMGS=window.LULU_IMGS||{};
+const pic=a=>a.img?`<img src="${IMGS[a.img]||IMG_ROOT+a.img}" alt=""${a.fit?' class="fit"':''}>`:`<span aria-hidden="true">${a.emoji}</span>`;
+const all={};
+let html='';
+for(const g of GROUPS){
+ html+=`<section><h2>${esc(g.title)}<span>${esc(g.note)}</span></h2><div class="grid">`;
+ for(const a of g.apps){
+  all[a.id]=a;
+  html+=`<a class="app" data-id="${a.id}" href="${ROOT+a.href}"${NEWTAB?' target="_blank" rel="noopener"':''} style="--tint:${a.tint};--shade:${a.shade}">`+
+   (g.two?'<span class="tag two">둘이 함께</span>':'')+
+   `<span class="pic" style="background:${a.tint}">${pic(a)}</span><span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span></a>`;
+ }
+ html+='</div></section>';
+}
+document.getElementById('list').innerHTML=html;
+document.getElementById('hiImg').src=IMGS['apps/icons/icon-192.png']||IMG_ROOT+'apps/icons/icon-192.png';
+const h=new Date().getHours();
+document.getElementById('hello').textContent=h<11?'좋은 아침!':h<17?'안녕! 반가워':h<21?'좋은 저녁!':'아직 안 자요?';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const L=all[saved.last];
+if(L){
+ const el=document.getElementById('last');
+ el.href=ROOT+L.href;if(NEWTAB){el.target='_blank';el.rel='noopener'}
+ el.dataset.id=L.id;
+ document.getElementById('lastPic').innerHTML=pic(L);
+ document.getElementById('lastPic').style.background=L.tint;
+ document.getElementById('lastName').textContent=L.name;
+ el.classList.add('on');
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-id]');if(!a)return;
+ try{localStorage.setItem(KEY,JSON.stringify({last:a.dataset.id,t:Date.now()}))}catch(err){}
+});
+/* 다른 앱에서 뒤로 와서 다시 보일 때 '지난번' 카드를 새로 그림 */
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+}
+</script>
+</body>
+</html>
