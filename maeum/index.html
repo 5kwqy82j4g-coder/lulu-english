@@ -61,7 +61,12 @@ main{max-width:900px;margin:0 auto;padding:0 16px}
 .chip{min-height:44px;padding:8px 16px;border-radius:999px;background:#fff1d6;font-size:19px}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff}
 .chips.ro .chip{min-height:0;padding:4px 12px;font-size:16px;background:#fff1d6;color:var(--ink)}
-input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:#fffdf8;color:var(--ink);margin-top:14px}
+input[type=text],textarea{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:#fffdf8;color:var(--ink);margin-top:14px}
+textarea{display:block;resize:none;line-height:1.5;min-height:80px;max-height:136px;overflow-y:auto}
+.count{margin:4px 4px 0 0;text-align:end;font-size:14px;color:var(--soft)}
+.memo{white-space:pre-wrap;overflow-wrap:anywhere}
+.mood span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;line-height:1.2;overflow-wrap:anywhere;padding:0 4px}
+.sum-row span,.mine span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .big{display:block;width:100%;margin-top:16px;min-height:60px;border-radius:20px;background:var(--accent);color:#fff;font-size:26px;box-shadow:0 5px 0 #d94f72}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #d94f72}
 .ghost{min-height:48px;padding:8px 18px;border-radius:16px;background:#fff1d6;font-size:19px}
@@ -91,7 +96,7 @@ input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border
 .day .n{align-self:flex-start;padding-left:6px;line-height:1.2}
 .day.has{background:var(--c)}
 
-.sum-row{display:grid;grid-template-columns:44px 5.2em minmax(0,1fr) 2.4em;align-items:center;gap:8px;margin:6px 0;font-size:17px}
+.sum-row{display:grid;grid-template-columns:44px minmax(0,7em) minmax(0,1fr) 2.4em;align-items:center;gap:8px;margin:6px 0;font-size:17px}
 .sum-row svg{width:44px;height:44px}
 .bar{height:22px;border-radius:999px;background:#f6ecd8;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:999px;background:var(--c)}
@@ -135,7 +140,8 @@ input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border
       <div class="panel" id="more" hidden>
         <h2>왜 그런 기분이 들었어?</h2>
         <div class="chips" id="reasons"></div>
-        <input type="text" id="memo" maxlength="60" placeholder="한 줄로 적어 볼까? (안 적어도 돼)" autocomplete="off">
+        <textarea id="memo" maxlength="200" rows="2" placeholder="있었던 일을 적어 볼까? (안 적어도 돼)" autocomplete="off"></textarea>
+        <p class="count" id="memoCount">0 / 200</p>
         <button class="big" id="save">기록하기</button>
       </div>
     </div>
@@ -308,6 +314,7 @@ function renderToday(){
   $('more').hidden=!draft.mood;
   $('reasons').innerHTML=REASONS.map(r=>'<button class="chip" data-r="'+esc(r)+'" aria-pressed="'+draft.reasons.includes(r)+'">'+esc(r)+'</button>').join('');
   if($('memo').value!==draft.memo)$('memo').value=draft.memo;
+  growMemo();
   $('save').textContent=saved?'고친 기분 저장하기':'기록하기';
 }
 
@@ -364,11 +371,12 @@ $('reasons').addEventListener('click',ev=>{
   if(i<0)draft.reasons.push(r); else draft.reasons.splice(i,1);
   b.setAttribute('aria-pressed',String(i<0)); snap();
 });
-$('memo').addEventListener('input',()=>{draft.memo=$('memo').value;snap()});
+function growMemo(){const t=$('memo');t.style.height='auto';t.style.height=Math.min(t.scrollHeight+4,136)+'px';$('memoCount').textContent=t.value.length+' / 200'}
+$('memo').addEventListener('input',()=>{draft.memo=$('memo').value;growMemo();snap()});
 $('save').addEventListener('click',()=>{
   if(!draft.mood)return;
   const prev=db.entries[target];
-  db.entries[target]={mood:draft.mood,reasons:draft.reasons.slice(),memo:draft.memo.trim().slice(0,60),at:prev&&prev.at?prev.at:Date.now()};
+  db.entries[target]={mood:draft.mood,reasons:draft.reasons.slice(),memo:draft.memo.trim().slice(0,200),at:prev&&prev.at?prev.at:Date.now()};
   if(prev)db.entries[target].edited=Date.now();
   persist();
   const k=target;
@@ -458,7 +466,7 @@ function addMoodSheet(){
     $('nmine').innerHTML=list.length?'<label>내가 만든 기분</label>'+list.map(x=>'<div class="mine">'+face(x.id)+'<span>'+esc(x.label)+'</span><button class="ghost" data-act="del" data-id="'+esc(x.id)+'">지우기</button></div>').join('')+'<p class="note">지워도 달력에 남은 기록은 그대로 있어.</p>':'';
   };
   sheet('<h2>내 기분 만들기</h2><div class="face" id="nprev"></div>'+
-    '<label for="nlabel">기분 이름</label><input type="text" id="nlabel" maxlength="8" placeholder="예: 뿌듯해, 심심해, 신나" autocomplete="off">'+
+    '<label for="nlabel">기분 이름</label><input type="text" id="nlabel" maxlength="15" placeholder="예: 뿌듯해, 심심해, 신나" autocomplete="off">'+
     '<label>색깔 고르기</label><div class="swatches" id="nsw"></div>'+
     '<label>고양이 표정 고르기</label><div class="faces" id="nfaces"></div>'+
     '<button class="big" data-act="make">만들기</button>'+
@@ -469,7 +477,7 @@ function addMoodSheet(){
       if(act==='color'){nd.c=btn.dataset.c;paint()}
       if(act==='base'){nd.base=btn.dataset.b;paint()}
       if(act==='make'){
-        const label=$('nlabel').value.trim().slice(0,8);
+        const label=$('nlabel').value.trim().slice(0,15);
         if(!label){toast('기분 이름을 적어 줘');$('nlabel').focus();return}
         if(pickable().some(x=>x.label===label)){toast('벌써 있는 기분이야');return}
         if(mine().length>=12){toast('내 기분은 12개까지 만들 수 있어');return}
@@ -530,11 +538,11 @@ function parentMenu(){
       let n=0;
       if(Array.isArray(j.custom))for(const c of j.custom){
         if(c&&/^c[a-z0-9]{1,20}$/.test(c.id)&&typeof c.label==='string'&&c.label.trim()&&/^#[0-9a-f]{6}$/i.test(c.c)&&BASE[c.base]&&!db.custom.some(x=>x.id===c.id))
-          db.custom.push({id:c.id,label:c.label.trim().slice(0,8),c:c.c,base:c.base,hidden:!!c.hidden});
+          db.custom.push({id:c.id,label:c.label.trim().slice(0,15),c:c.c,base:c.base,hidden:!!c.hidden});
       }
       for(const [k,v] of Object.entries(j.entries)){
         if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v&&MID[v.mood]){
-          db.entries[k]={mood:v.mood,reasons:Array.isArray(v.reasons)?v.reasons.filter(r=>REASONS.includes(r)):[],memo:typeof v.memo==='string'?v.memo.slice(0,60):'',at:Number(v.at)||Date.now()};n++
+          db.entries[k]={mood:v.mood,reasons:Array.isArray(v.reasons)?v.reasons.filter(r=>REASONS.includes(r)):[],memo:typeof v.memo==='string'?v.memo.slice(0,200):'',at:Number(v.at)||Date.now()};n++
         }
       }
       if(typeof j.name==='string'&&!db.name)db.name=j.name.slice(0,12);
