@@ -63,8 +63,16 @@ function chooseWord(opt){
 /* ===== 3탄 새 문제 8가지 (docs/CAMP.md 12장): 보통 문제(정해진 단어가 없을 때) 중 일부로 섞여 나와요 =====
    sentence 문장 · first 첫소리 · rhyme 운 맞추기 · opposite 반대말 · count 세기 · place 위치 말 · blank 빈 글자 · memory 짝 맞추기
    모두 고르기(또는 뒤집기)라서 시간 제한도, 실패 벌칙도 없어요. 맞히면 그 문제의 단어가 단어 카드가 돼요. */
-const XTYPES=['sentence','first','rhyme','opposite','count','place','blank','memory'];
-const SENT=['I see a {w}.','I like the {w}.','Look at the {w}!','Where is the {w}?'];
+const XTYPES=['sentence','first','rhyme','opposite','count','place','blank','memory','build'];
+/* 7탄(docs/CAMP.md 28장): 장이 올라가면(opt.st 2·3) 보기가 늘고 문장이 길어져요. build(문장 만들기)는 2장부터 */
+let ST=1;
+const BUILD=[['I see a cat.','cat'],['I see a dog.','dog'],['I like the fox.','fox'],['I have a ball.','ball'],['I have a hat.','hat'],['Look at the moon!','moon'],
+ ['Look at the star!','star'],['Where is the duck?','duck'],['Where is my bag?','bag'],['The cat is big.','cat'],['The fish is small.','fish'],['The sun is hot.','sun'],
+ ['I can see a tree.','tree'],['I like red apples.','apple'],['The bee is yellow.','bee'],['I can run fast.','fast'],['It is a big bear.','bear'],['This is my book.','book'],
+ ['This is my bed.','bed'],['The frog can jump.','frog'],['The bird can fly.','bird'],['I want a cake.','cake'],['I want some milk.','milk'],['The pig is pink.','pig'],
+ ['Can you see the boat?','boat'],['The snow is cold.','snow'],['My hat is blue.','hat'],['I have two eggs.','egg'],['Put the box on the bed.','box'],['The ball is under the chair.','ball'],
+ ['The cat is in the box.','cat'],['I love my mom.','mom'],['Let\'s go to the camp!','camp'],['The fire is hot.','fire'],['We need more wood.','wood'],['Good night, moon!','moon']];
+const SENT=['I see {a}.','I like the {w}.','Look at the {w}!','Where is the {w}?'],SENT2=['I can see {a}.','This is my {w}.','Can you find the {w}?','I have {a} in my bag.','The {w} is next to me.'];
 const RHYME=[['cat','hat','bat','rat'],['dog','frog','log'],['hen','ten','pen'],['sock','rock','clock','lock'],['bug','hug'],['box','fox'],['boat','coat'],['car','star'],['cake','snake'],['bee','tree'],['ship','zip'],['pig','dig'],['rain','train'],['sun','run']];
 const OPP=[['big','small'],['hot','cold'],['up','down'],['happy','sad'],['left','right'],['fast','slow'],['day','night']];
 const NUMW=['','one','two','three','four','five','six','seven','eight','nine','ten'];
@@ -74,40 +82,58 @@ const firstL=w=>w[0];
 const NOTNOUN='red blue green black white yellow pink gray one two three four five six seven eight nine ten hot run swim hug dig look smile huge cute what'.split(' ');
 const aOrAn=w=>(/^[aeiou]/.test(w)?'an ':'a ')+w;
 let lastX='';
-function pickX(){const l=XTYPES.filter(t=>t!==lastX);const t=l[Math.random()*l.length|0];lastX=t;return t}
+function pickX(){const l=XTYPES.filter(t=>t!==lastX&&(t!=='build'||ST>=2));const t=l[Math.random()*l.length|0];lastX=t;return t}
 /* 문제 하나를 만들어요: {w 카드 단어, answer 고를 값, say 읽어 줄 말, show 정답 보이기, lead 문제 글, opts 보기} */
 function makeX(t,level){const easy=level==='easy';
  const pickW=f=>{const l=LIST.filter(f||(()=>true));return pickFrom(l.length?l:LIST)};
- if(t==='sentence'){const w=pickW(x=>WD[x]&&x.length<=5&&!NOTNOUN.includes(x)),tp=SENT[Math.random()*SENT.length|0],line=tp.replace('{w}',w);
-  if(easy){const o=shuffle([w,...others(w,6).filter(x=>!NOTNOUN.includes(x)).slice(0,2)]);return {w,answer:w,say:line,show:`<span class="en">${esc(line)}</span> ${pic(w)}`,lead:`<div class="qq">문장을 듣고 그림을 골라요</div>`,opts:o.map(x=>({w:x,e:pic(x)})),listen:1}}
-  const o=shuffle([w,...others(w,6).filter(x=>!NOTNOUN.includes(x)).slice(0,2)]);return {w,answer:line,say:line,show:`<span class="en">${esc(line)}</span>`,lead:`<div class="qq">그림에 맞는 문장을 골라요</div><div class="qbig sm">${pic(w)}</div>`,opts:o.map(x=>({w:tp.replace('{w}',x),e:'',label:1}))}}
+ if(t==='sentence'){const w=pickW(x=>WD[x]&&x.length<=5&&!NOTNOUN.includes(x)),TL=ST>=2?SENT2:SENT,tp=TL[Math.random()*TL.length|0],fill=(t,x)=>t.replace('{a}',aOrAn(x)).replace('{w}',x),line=fill(tp,w),nO=ST>=2?3:2;
+  if(easy){const o=shuffle([w,...others(w,6).filter(x=>!NOTNOUN.includes(x)).slice(0,nO)]);return {w,answer:w,say:line,show:`<span class="en">${esc(line)}</span> ${pic(w)}`,lead:`<div class="qq">문장을 듣고 그림을 골라요</div>`,opts:o.map(x=>({w:x,e:pic(x)})),listen:1}}
+  /* 2장부터는 보기마다 문장 모양도 달라서 끝까지 읽어야 해요 */
+  const o=shuffle([w,...others(w,6).filter(x=>!NOTNOUN.includes(x)).slice(0,nO)]),ln=x=>x===w?line:fill(ST>=2?TL[(TL.indexOf(tp)+1+(Math.random()*(TL.length-1)|0))%TL.length]:tp,x);
+  return {w,answer:line,say:line,show:`<span class="en">${esc(line)}</span>`,lead:`<div class="qq">그림에 맞는 문장을 골라요</div><div class="qbig sm">${pic(w)}</div>`,opts:o.map(x=>({w:ln(x),e:'',label:1}))}}
  if(t==='first'){const w=pickW(x=>WD[x]&&/^[a-z]/.test(x));const L=firstL(w);
-  if(easy){const o=[w];for(const x of shuffle(LIST))if(o.length<3&&firstL(x)!==L&&!o.some(y=>firstL(y)===firstL(x))&&pic(x)!==pic(w))o.push(x);
+  if(easy){const o=[w];for(const x of shuffle(LIST))if(o.length<(ST>=2?4:3)&&firstL(x)!==L&&!o.some(y=>firstL(y)===firstL(x))&&pic(x)!==pic(w))o.push(x);
    return {w,answer:w,say:PHON[L]||L,show:`<span class="en">${esc(L)}</span> → <span class="en">${esc(w)}</span> ${pic(w)}`,lead:`<div class="qq"><span class="en">${esc(L.toUpperCase())} ${esc(L)}</span> 소리로 시작하는 것은?</div>`,opts:shuffle(o).map(x=>({w:x,e:pic(x)})),listen:1,sayFirst:1}}
-  const ab='abcdefghijklmnoprstuvwy'.split('').filter(c=>c!==L);const o=shuffle([L,...shuffle(ab).slice(0,2)]);
+  const ab='abcdefghijklmnoprstuvwy'.split('').filter(c=>c!==L);const o=shuffle([L,...shuffle(ab).slice(0,ST>=2?3:2)]);
   return {w,answer:L,say:w,show:`<span class="en">${esc(w)}</span> ${pic(w)}`,lead:`<div class="qq">첫 글자는 무엇일까요?</div><div class="qbig sm">${pic(w)}</div>`,opts:o.map(x=>({w:x,e:'',label:1})),listen:1}}
  if(t==='rhyme'){const fam=shuffle(RHYME.map(f=>f.filter(x=>WD[x])).filter(f=>f.length>=2))[0];const [a,b]=shuffle(fam);
-  const o=[b];for(const f of shuffle(RHYME.filter(f=>f!==fam&&!f.includes(a)))){const x=f.find(y=>WD[y]);if(x&&o.length<3&&pic(x)!==pic(b))o.push(x)}
+  const o=[b];for(const f of shuffle(RHYME.filter(f=>f!==fam&&!f.includes(a)))){const x=f.find(y=>WD[y]);if(x&&o.length<(ST>=2?4:3)&&pic(x)!==pic(b))o.push(x)}
   return {w:b,answer:b,say:a+'... '+b,show:`<span class="en">${esc(a)} · ${esc(b)}</span> ${pic(b)}`,
    lead:`<div class="qq"><span class="en">${esc(a)}</span> ${pic(a)} 와 소리가 비슷한 것은?</div>`,opts:shuffle(o).map(x=>({w:x,e:easy?pic(x):'',label:!easy||0})),sayA:a}}
  if(t==='opposite'){const pr=shuffle(OPP)[0],[a,b]=Math.random()<.5?pr:[pr[1],pr[0]];
-  const o=[b];for(const p of shuffle(OPP.filter(p=>p!==pr)))if(o.length<3)o.push(p[Math.random()*2|0]);
+  const o=[b];for(const p of shuffle(OPP.filter(p=>p!==pr)))if(o.length<(ST>=2?4:3))o.push(p[Math.random()*2|0]);
   return {w:b,answer:b,say:a+', '+b,show:`<span class="en">${esc(a)} ↔ ${esc(b)}</span> ${pic(b)}`,lead:`<div class="qq"><span class="en">${esc(a)}</span> ${pic(a)} 의 반대는?</div>`,opts:shuffle(o).map(x=>({w:x,e:easy?pic(x):'',label:1})),sayA:a}}
- if(t==='count'){const n=2+(Math.random()*(easy?4:8)|0),it=COUNTI.filter(known)[Math.random()*COUNTI.filter(known).length|0];const w=NUMW[n];
-  const o=[n];while(o.length<3){const k=Math.max(1,Math.min(10,n+(Math.random()<.5?-1:1)*(1+(Math.random()*2|0))));if(!o.includes(k))o.push(k)}
+ if(t==='count'){const n=2+(Math.random()*(easy&&ST<2?4:8)|0),it=COUNTI.filter(known)[Math.random()*COUNTI.filter(known).length|0];const w=NUMW[n];
+  const o=[n];while(o.length<(ST>=2?4:3)){const k=Math.max(1,Math.min(10,n+(Math.random()<.5?-1:1)*(1+(Math.random()*2|0))));if(!o.includes(k))o.push(k)}
   const q=`How many ${it}s?`;return {w,answer:w,say:q,show:`<span class="en">${esc(w)}</span> (${n})`,
-   lead:`<div class="qq"><span class="en">${esc(q)}</span></div><div class="qcount">${Array(n).fill(pic(it)).join(' ')}</div>`,opts:shuffle(o).map(k=>({w:NUMW[k],e:easy?String(k):'',label:1})),listen:1}}
+   lead:`<div class="qq"><span class="en">${esc(q)}</span></div><div class="qcount">${Array(n).fill(pic(it)).join(' ')}</div>`,opts:shuffle(o).map(k=>({w:NUMW[k],e:easy&&ST<3?String(k):'',label:1})),listen:1}}
  if(t==='place'){const pl=Object.keys(PLACE)[Math.random()*3|0],an=pickW(x=>['cat','dog','pig','fox','duck','hen','frog','bug','crab'].includes(x));
   const line=`The ${an} is ${pl} the box.`,sc=k=>`<span class="pscene p-${k}"><span class="pa">${pic(an)}</span><span class="pb">📦</span></span>`;
   if(easy)return {w:pl,answer:pl,say:line,show:`<span class="en">${esc(line)}</span>`,lead:`<div class="qq">문장을 듣고 그림을 골라요</div>`,opts:shuffle(Object.keys(PLACE)).map(k=>({w:k,e:sc(k),raw:1})),listen:1};
   return {w:pl,answer:pl,say:line,show:`<span class="en">${esc(line)}</span>`,lead:`<div class="qq"><span class="en">The ${esc(an)} is ___ the box.</span></div><div class="qbig sm">${sc(pl)}</div>`,opts:shuffle(Object.keys(PLACE)).map(k=>({w:k,e:'',label:1}))}}
  if(t==='blank'){const w=pickW(x=>WD[x]&&x.length>=3&&x.length<=5),i=1+(Math.random()*(w.length-1)|0),L=w[i];
-  const ab='abcdefghijklmnoprstuvwy'.split('').filter(c=>!w.includes(c));const o=shuffle([L,...shuffle(ab).slice(0,easy?1:2)]);
+  const ab='abcdefghijklmnoprstuvwy'.split('').filter(c=>!w.includes(c));const o=shuffle([L,...shuffle(ab).slice(0,(easy?1:2)+(ST>=2?1:0))]);
   const shown=w.split('').map((c,k)=>k===i?'_':c).join(' ');
   return {w,answer:L,say:w,show:`<span class="en">${esc(w)}</span> ${pic(w)}`,lead:`<div class="qq">빈 글자를 채워요</div><div class="qbig sm">${pic(w)}</div><div class="qq en" style="font-size:34px;letter-spacing:4px">${esc(shown)}</div>`,opts:o.map(x=>({w:x,e:'',label:1})),listen:1}}
  return null}
+/* 🧩 문장 만들기(7탄): 문장을 듣고 낱말 조각을 차례로 눌러 문장을 만들어요. 틀린 조각은 흔들리고 다시 고르면 돼요(실패 없음).
+   두 번 틀리면 다음 조각이 반짝여요. 쉬움은 낱말 3~5개, 어려움은 더 긴 문장도 나와요 */
+function build(box,head,level,finish){const easy=level==='easy';
+ const L=BUILD.filter(([s,w])=>known(w)&&s.split(' ').length<=(easy?(ST>=3?5:4):7));const [line,w]=L[Math.random()*L.length|0];
+ const toks=line.split(' ');let i=0,miss=0,fin=false;const chips=shuffle(toks.map((t,k)=>({t,k})));
+ const draw=()=>{box.innerHTML=head+`<div class="qq">잘 듣고 문장을 만들어요</div><div class="qbig sm">${pic(w)}</div><button class="qsay" type="button">${SPK} 다시 듣기</button>
+  <div class="bline en">${toks.map((t,k)=>`<span class="bw${k<i?' on':''}">${k<i?esc(t):'＿'}</span>`).join(' ')}</div>
+  <div class="qopts bchips">${chips.map((c,j)=>c.k<i?'':`<button type="button" class="qo word en bchip${miss>=2&&toks[c.k]===toks[i]?' hint':''}" data-j="${j}">${esc(c.t)}</button>`).join('')}</div><div class="qres"></div>`;
+  box.querySelector('.qsay').addEventListener('click',()=>speak(line));
+  box.querySelectorAll('.bchip').forEach(b=>b.addEventListener('click',()=>{if(fin)return;const c=chips[+b.dataset.j];
+   if(toks[c.k]===toks[i]){if(c.k!==i){const o=chips.find(x=>x.k===i);o.k=c.k;c.k=i}i++;miss=0;try{sfxHop()}catch(e){}
+    if(i>=toks.length){fin=true;draw();finish(true,{word:w})}else draw()}
+   else{miss++;b.classList.add('wrong');setTimeout(()=>{if(!fin)draw()},420)}}))};
+ draw();setTimeout(()=>speak(line),250);
+ if(TESTQ){window.__build=()=>toks[i];window.__qw=w}
+ return {w,line}}
 /* 짝 맞추기: 그림 카드와 단어 카드를 뒤집어 짝을 찾아요. 다 찾으면 끝(틀려도 다시 뒤집으면 돼요) */
-function memory(box,head,level,finish){const n=level==='easy'?3:5;const ws=shuffle(LIST.filter(w=>WD[w])).filter((w,i,a)=>a.findIndex(x=>pic(x)===pic(w))===i).slice(0,n);
+function memory(box,head,level,finish){const n=(level==='easy'?3:5)+(ST>=2?1:0);const ws=shuffle(LIST.filter(w=>WD[w])).filter((w,i,a)=>a.findIndex(x=>pic(x)===pic(w))===i).slice(0,n);
  const cards=shuffle(ws.flatMap(w=>[{k:w,t:'p'},{k:w,t:'w'}]));let open=[],got=[],busy=false,fin=false;
  box.innerHTML=head+`<div class="qq">그림과 단어 짝을 찾아요</div><div class="mgrid">${cards.map((c,i)=>`<button type="button" class="mcard" data-i="${i}" data-k="${esc(c.k)}"><span class="mf">?</span></button>`).join('')}</div><div class="qres"></div>`;
  const btns=[...box.querySelectorAll('.mcard')];
@@ -125,7 +151,7 @@ function ask(level,title,opt){
  opt=opt||{};
  return new Promise(res=>{
   const box=document.getElementById('quiz');let done=false;
-  const ty=opt.type;
+  const ty=opt.type;ST=Math.max(1,Math.min(3,opt.st|0||1));
   const cq=ty==='need'?careQ(level,NEEDS[opt.need]?opt.need:'hungry'):null;
   let w=cq?(cq.mode==='feel'||cq.mode==='spellNeed'?cq.need:cq.item):ty==='lock'?opt.seq[0][0]:ty==='note'?'':ty==='fish'?String(opt.c||'fish'):ty==='weather'?(WEATHER[opt.w]?opt.w:'rain'):ty==='stones'?chooseWord({len:level==='easy'?[3,3]:[4,5]}):chooseWord(opt);
   if(TESTQ)window.__qw=w;
@@ -148,6 +174,7 @@ function ask(level,title,opt){
   const sayBtn=`<button class="qsay" type="button">${SPK} 다시 듣기</button>`;
   /* 3탄 새 문제: 정해진 단어가 없는 보통 문제의 약 40% */
   const xt=!ty&&!opt.word&&!opt.pool&&!opt.len&&!cq?(opt.x||(Math.random()<(TESTQ?XQ:.4)?pickX():'')):'';
+  if(xt==='build'){const B=build(box,head,level,(ok,o)=>finish(ok,{...o,silent:false}));w=B.w;xSay=B.line;xShow=`<span class="en">${esc(B.line)}</span>`;if(TESTQ)window.__qx='build';return}
   if(xt==='memory'){const ws=memory(box,head,level,(ok,o)=>{w=o&&o.word||ws[0];finish(ok,o)});w=ws[0];if(TESTQ){window.__qw=w;window.__qx='memory'}return}
   const X=xt?makeX(xt,level):null;
   if(X){w=X.w;xAns=X.answer;xSay=X.say;xShow=X.show;if(TESTQ){window.__qw=w;window.__qa=X.answer;window.__qx=xt}
@@ -182,7 +209,7 @@ function ask(level,title,opt){
     pickBtns(shuffle(Object.keys(WEATHER).map(k=>({w:k,e:WEATHER[k][1]}))),false);
    wirePick();setTimeout(()=>speak(sayLine),250)}
   else if(level==='easy'){
-   const listen=Math.random()<.7;const opts=shuffle([w,...others(w,2)]);
+   const listen=Math.random()<.7;const opts=shuffle([w,...others(w,ST>=2?3:2)]);
    if(listen){
     box.innerHTML=head+`<div class="qq">잘 듣고 그림을 골라요</div>`+sayBtn+pickBtns(opts.map(o=>({w:o,e:pic(o)})),false);
     setTimeout(()=>speak(w),250)}
