@@ -59,13 +59,16 @@ function close(){cur=null;sel={};const p=$('play');if(p){p.hidden=true;p.querySe
 const isOpen=()=>cur;
 /* 냄비: 주문 카드 + 냄비 4칸 + 재료 */
 function pot(V,send){const x=V.x||{};const orders=(x.OR||[]).filter(o=>!o.d);const pot=x.PO||[];
- const cards=orders.length?orders.map(o=>`<div class="ord"><span class="oe">${esc(o.e)}</span><span class="en">${esc(orderLine(o.it))}</span>${BTN}${esc(orderLine(o.it))}">🔊</button></div>`).join(''):'<p class="ph">주문이 없어요. 길 잃은 친구를 구하면 주문을 해요</p>';
- const slots=[0,1,2,3].map(i=>`<button type="button" class="pslot" data-i="${i}">${pot[i]?FD(pot[i])[1]:''}</button>`).join('');
+ /* 7탄: 2장부터 반은 듣기 주문(🎧). 👀 를 누르면 글이 보여요(벌칙 없음) */
+ const rk=o=>o.e+orderLine(o.it),hid=o=>o.h&&!(sel.rv&&sel.rv[rk(o)]),anyH=orders.some(hid);
+ const cards=orders.length?orders.map(o=>`<div class="ord"><span class="oe">${esc(o.e)}</span><span class="en">${hid(o)?'<span class="ohid">🎧 잘 듣고 만들어요</span>':esc(orderLine(o.it))}</span>${BTN}${esc(orderLine(o.it))}">🔊</button>${hid(o)?`<button type="button" class="qsay sm" data-rv="${esc(rk(o))}">👀</button>`:''}</div>`).join('')+(anyH?'<p class="ph">🎧 듣기 주문은 🔊 를 눌러 듣고 만들어요 (👀 를 누르면 글이 보여요)</p>':''):'<p class="ph">주문이 없어요. 길 잃은 친구를 구하면 주문을 해요</p>';
+ const slots=[0,1,2,3,4,5].map(i=>`<button type="button" class="pslot" data-i="${i}">${pot[i]?FD(pot[i])[1]:''}</button>`).join('');
  const foods=FOOD.map(([k,e])=>`<button type="button" class="food${(V.inv[k]|0)?'':' no'}" data-k="${k}"><span>${e}</span><b>${V.inv[k]|0}</b></button>`).join('');
  shell('🍲 동물 친구 식당',`<div class="ords">${cards}</div><p class="ph">주문을 읽고 재료를 냄비에 넣어요 (넣은 것을 누르면 빼요)</p><div class="pot">${slots}</div><div class="foods">${foods}</div>
   <div class="row"><button type="button" class="btn mint" id="cookB" ${pot.length?'':'disabled'}>🍲 요리하기</button></div>`);
  document.querySelectorAll('#play .pslot').forEach(b=>b.onclick=()=>{if(pot[+b.dataset.i])send({t:'pot',a:'out',i:+b.dataset.i})});
- document.querySelectorAll('#play .food').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(!(V.inv[k]|0)||pot.length>=4)return;say(k);send({t:'pot',a:'in',k})});
+ document.querySelectorAll('#play .food').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(!(V.inv[k]|0)||pot.length>=6)return;say(k);send({t:'pot',a:'in',k})});
+ document.querySelectorAll('#play [data-rv]').forEach(b=>b.onclick=e=>{e.stopPropagation();sel.rv=sel.rv||{};sel.rv[b.dataset.rv]=1;redraw(V,send)});
  $('cookB').onclick=()=>send({t:'pot',a:'cook'})}
 /* 소원 게시판 */
 function board(V,send){const x=V.x||{};const B=x.BD||{p:{},done:[]};const act=BUNDLES.find(b=>!B.done.includes(b.id));
