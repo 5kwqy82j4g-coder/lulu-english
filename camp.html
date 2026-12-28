@@ -83,7 +83,7 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 #pauseB{pointer-events:auto;border:0;border-radius:999px;background:rgba(255,255,255,.88);width:44px;height:34px;padding:0;font-size:20px;line-height:34px;box-shadow:0 3px 0 rgba(31,42,90,.18)}
 #fsB{pointer-events:auto;border:0;border-radius:999px;background:rgba(255,255,255,.88);width:44px;height:34px;padding:0;font-size:22px;line-height:34px;box-shadow:0 3px 0 rgba(31,42,90,.18)}
 #fsB.on{background:#ffc23a}
-#stkB{pointer-events:auto;border:0}#tqP{pointer-events:auto;border:0;background:#fff3c4}
+#stkB,#libB{pointer-events:auto;border:0}#dyP{pointer-events:auto;border:0;background:#ffe0ec;font:inherit;font-size:17px}#hkP{pointer-events:auto;border:0;background:#e1f7d8;font:inherit;font-size:17px;cursor:pointer}#tqP{pointer-events:auto;border:0;background:#fff3c4}
 #rideB{width:86px;height:86px;border-radius:50%;border:0;background:#c98a4b;color:#fff;font-size:16px;box-shadow:0 6px 0 #9a6430;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}#rideB span{font-size:32px}
 #phC{width:100%;max-width:640px;aspect-ratio:8/5;border-radius:18px;box-shadow:0 4px 0 rgba(31,42,90,.18);display:block;margin:0 auto}
 .phrow{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:8px 0}.phrow button{border:0;background:#fff7dd;border-radius:14px;padding:3px 9px;font-size:26px;box-shadow:0 3px 0 #ecd9a0}
@@ -100,6 +100,41 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
 #rollB{background:#4fb3e6;box-shadow:0 6px 0 #2f86b4}#rollB.cd{opacity:.45}
 @media (max-height:520px){.acts2{bottom:140px}#supB,#rollB{width:64px;height:64px}#supB span,#rollB span{font-size:24px}}
 #pzQt{font-size:18px;line-height:1.5}
+/* ---------- 8탄 (docs/CAMP.md 31장) ---------- */
+#emoB,#spellB{width:78px;height:78px;border-radius:50%;border:0;color:#fff;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;touch-action:none}
+#emoB span,#spellB span{font-size:30px}#spellB b{font-weight:400}
+#emoB{background:#ffa94d;box-shadow:0 6px 0 #d9822b}#spellB{background:#9b6cf0;box-shadow:0 6px 0 #6e44c4}#spellB.cd{opacity:.5}
+@media (max-height:520px){#emoB,#spellB{width:64px;height:64px}#emoB span,#spellB span{font-size:24px}}
+#emoM{position:fixed;inset:0;z-index:11;background:rgba(20,29,69,.45)}
+.pill.blink{animation:careP 1.2s ease-in-out infinite}
+.frst{background:#fff7dd;border-radius:999px;padding:2px 14px;font-size:16px;color:#8a6a20}
+.frline{font-size:34px;background:#fff;border-radius:18px;padding:4px 16px}
+.wires{display:flex;gap:36px;align-items:center;justify-content:center}.wl,.wr{display:flex;flex-direction:column;gap:12px}
+.wplug{width:84px;height:62px;border-radius:18px;border:4px solid #fff;font-size:28px;box-shadow:0 5px 0 rgba(0,0,0,.2)}.wplug.sel{outline:6px solid #ffe066}.wplug.on{opacity:.75}
+.wname{min-width:150px}.wname.right{background:#fff;border-width:6px}
+.micq{font-size:19px;line-height:1.55;max-width:560px;background:#fff;border-radius:18px;padding:10px 16px}
+.mic-w{font-size:40px}.micb{font-size:70px;line-height:1;opacity:.45}.micb.live{opacity:1;animation:supP .5s infinite alternate}
+.qb.micx{border:0;border-radius:999px;background:#eef3fb;padding:8px 18px;font-size:18px}
+.igcard{max-width:600px}.igcard .en{font-size:32px}.igemo{font-size:min(9vw,54px)!important;line-height:1.1;word-break:break-all;padding:0 6px}
+.bkbox{text-align:center;width:min(720px,96vw)}.bkpic{font-size:min(22vw,130px);line-height:1.15;background:#fff;border-radius:28px;margin:4px auto 8px;display:inline-block;padding:0 24px}
+.bksay{border:0;background:#fff7dd;border-radius:18px;padding:8px 18px;font-size:28px;box-shadow:0 4px 0 #ecd9a0;margin:4px auto;display:block;max-width:96%}
+.bkko{color:var(--soft);font-size:18px;margin:6px 0}.bknav{margin-top:10px}.bkn{font-size:18px;min-width:70px}
+.bkq{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:10px 0}.bkc{border:5px solid transparent;background:#fff;border-radius:26px;padding:10px 18px;box-shadow:0 6px 0 rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;gap:4px;min-width:180px}
+.bkc span{font-size:70px;line-height:1.1}.bkc b{font-size:24px}.bkc.on{border-color:var(--mint);background:#d9fbef}.bkc.no{opacity:.45}
+.bkbuild .qq,.dybuild .qq{margin:6px 0}
+.dylist{display:flex;flex-direction:column;gap:10px;max-height:58vh;overflow:auto}.dyp{display:flex;gap:12px;align-items:center;background:#fff7dd;border-radius:18px;padding:8px}
+.dyp img{width:160px;border-radius:12px}.dyp.big img{width:240px}.dyni{width:160px;height:100px;display:grid;place-items:center;font-size:50px;background:#fff;border-radius:12px}
+.dys{border:0;background:#fff;border-radius:14px;padding:6px 12px;font-size:20px;text-align:left;margin-top:4px}
+.lkrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.lkrow>b{width:52px}
+.lki{border:3px solid transparent;background:#fff;border-radius:16px;padding:6px 8px;min-width:78px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 rgba(31,42,90,.18)}
+.lki span{font-size:34px;line-height:1.1}.lki small{font-size:11px;color:var(--soft)}.lki.on{border-color:var(--mint);background:#d9fbef}.lki.no{opacity:.5}
+.lkc{display:inline-block;width:32px;height:32px;border-radius:8px 8px 14px 14px}
+.lotbox{width:min(760px,98vw)}.lpal{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.lp{border:3px solid transparent;background:#fff;border-radius:14px;padding:4px 8px;display:flex;flex-direction:column;align-items:center;min-width:70px;box-shadow:0 3px 0 rgba(31,42,90,.18)}
+.lp span{font-size:28px;line-height:1.1}.lp b{font-size:14px}.lp small{font-size:11px;color:var(--soft)}.lp.on{border-color:#ffc23a;background:#fff7dd}.lp.no{opacity:.45}
+.lgrid{display:grid;gap:3px;margin:10px auto;width:min(560px,92vw);background:#d9bf8a;padding:6px;border-radius:14px}
+.lc{aspect-ratio:1;border:2px solid rgba(138,106,72,.25);background:#e8d3a4;border-radius:6px;font-size:22px;padding:0;line-height:1}.lc.f{border-width:3px}
+.pbturn{font-size:20px;margin:6px 0;color:#6a58c8}.luchips{margin-top:8px}.luchip{background:#ffe0ec;font-size:24px;padding:6px 14px;opacity:.85;border-radius:18px}.bw.fr{color:#ff6f9f}
+
 #skipB{pointer-events:auto;border:0;border-radius:999px;background:#6f7fe0;color:#fff;padding:4px 14px;font-size:16px;box-shadow:0 3px 0 #4a58b8}
 #pad{position:absolute;left:0;top:70px;bottom:0;width:55%;touch-action:none}
 #jbase{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.6);opacity:0;pointer-events:none;transition:opacity .15s}
@@ -343,6 +378,9 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
   <button type="button" class="pill" id="tqP" hidden aria-label="보물 지도 쪽지"></button>
   <button type="button" class="pill" id="armB" aria-label="무기 도감">🗡️</button>
   <button type="button" class="pill" id="stkB" aria-label="스티커북">🏅</button>
+  <button type="button" class="pill" id="libB" aria-label="캠프 책장">📚</button>
+  <button type="button" class="pill blink" id="dyP" hidden aria-label="오늘 일기 쓰기">📔 일기</button>
+  <button type="button" class="pill" id="hkP" hidden aria-label="숨바꼭질 다시 듣기"></button>
   <button type="button" id="skipB" hidden>바로 밤으로 🌙</button>
   <button type="button" id="mus" aria-label="배경 음악 켜고 끄기"></button>
   <button type="button" id="fsB" hidden aria-label="전체화면">⛶</button>
@@ -352,9 +390,16 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
  <div class="hint">왼쪽을 눌러 움직여요</div>
  <canvas id="mini" aria-hidden="true"></canvas>
  <div class="acts"><button type="button" id="sigB" aria-label="영어 신호"><span>💬</span>신호</button><button type="button" id="flB" hidden aria-label="손전등"><span>🔦</span><b class="fbt">켜기</b><i class="bat"><i></i></i></button><button type="button" id="wpB" hidden aria-label="무기 바꾸기"></button><button type="button" id="careB" hidden><span>💗</span>돌보기</button><button type="button" id="rideB" hidden aria-label="동물 친구 타기"><span>🐴</span>타기</button><button type="button" id="craftB"><span>🔨</span>만들기</button><button type="button" id="actB"><span class="ai">✋</span>행동</button></div>
- <div class="acts2"><button type="button" id="supB" hidden aria-label="필살기"><span>⚡</span><b>0%</b></button><button type="button" id="rollB" hidden aria-label="구르기"><span>🌀</span>구르기</button></div>
+ <div class="acts2"><button type="button" id="emoB" hidden aria-label="인사·춤"><span>😊</span>인사</button><button type="button" id="spellB" hidden aria-label="마법 주문"><span>🎤</span><b>마법</b></button><button type="button" id="supB" hidden aria-label="필살기"><span>⚡</span><b>0%</b></button><button type="button" id="rollB" hidden aria-label="구르기"><span>🌀</span>구르기</button></div>
  <div class="panel" id="play" hidden><div class="pbox"></div></div>
  <div id="sigM" hidden><div class="sring"></div></div>
+ <div id="emoM" hidden><div class="sring"></div></div>
+ <div class="panel" id="libM" hidden><div class="pbox"></div></div>
+ <div class="panel" id="bookM" hidden style="z-index:11"><div class="pbox bkbox"></div></div>
+ <div class="panel" id="diaryM" hidden style="z-index:11"><div class="pbox"></div></div>
+ <div class="panel" id="lookM" hidden style="z-index:11"><div class="pbox"></div></div>
+ <div class="panel" id="lotM" hidden><div class="pbox lotbox"></div></div>
+ <div class="panel" id="pbM" hidden><div class="pbox" style="text-align:center"></div></div>
  <div class="panel" id="craft" hidden><div class="pbox"><h2>🔨 무엇을 만들까요? <small style="color:var(--soft)">(영어 문제 1개)</small></h2><div id="craftList"></div><button type="button" class="x" id="craftX">닫기</button></div></div>
  <div id="coach" hidden><span class="ce"></span><div class="cx"><b class="ct" style="font-weight:400"></b><span class="cs"></span></div><div class="cb"><button type="button" id="coachN">다음 ▶</button><button type="button" id="coachX">건너뛰기</button></div></div>
  <div class="panel" id="pauseP" hidden style="z-index:13"><div class="pbox" style="text-align:center;width:min(480px,94vw)">
@@ -388,23 +433,25 @@ h2{font-size:21px;font-weight:400;margin:14px 0 8px}
   <div class="cards" id="cards"></div>
   <h2>🎨 다음 캠프 꾸미기 <small class="hint2" id="decoN"></small></h2>
   <div class="decos" id="decos"></div>
-  <div class="row"><button type="button" class="btn" id="againB">처음 화면으로</button></div>
+  <div class="row"><button type="button" class="btn mint" id="enB" hidden>🌌 끝없는 밤 이어 가기</button><button type="button" class="btn" id="againB">처음 화면으로</button></div>
+  <p class="sub" style="font-size:16px">🌌 끝없는 밤: 16번째 밤부터 밤마다 새 카드로 계속해요. 최고 기록이 남아요</p>
  </div>
 </section>
 <div class="quiz" id="quiz" hidden></div>
 <button type="button" id="qX" hidden aria-label="문제 그만하기">✖ 그만하기</button>
 <div id="banner"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="shared/content.js?v=20261227-163258"></script>
-<script src="shared/chars.js?v=20261227-163258"></script>
-<script src="shared/voice.js?v=20261227-163258"></script>
-<script src="shared/music.js?v=20261227-163258"></script>
+<script src="shared/content.js?v=20261229-004021"></script>
+<script src="shared/chars.js?v=20261229-004021"></script>
+<script src="shared/voice.js?v=20261229-004021"></script>
+<script src="shared/music.js?v=20261229-004021"></script>
 <script>/* 꾸민 모습만 읽기 전용으로(앱 기록 lulu-progress 에는 쓰지 않음) */
 let state={};try{const s=JSON.parse(localStorage.getItem('lulu-progress')||'{}');if(s&&typeof s==='object')state={me:s.me,luluLook:s.luluLook,game:s.game&&{equip:s.game.equip}}}catch(e){}</script>
-<script src="camp/net.js?v=20261227-163258"></script>
-<script src="camp/play.js?v=20261227-163258"></script>
-<script src="camp/words.js?v=20261227-163258"></script>
-<script src="camp/game.js?v=20261227-163258"></script>
+<script src="camp/net.js?v=20261229-004021"></script>
+<script src="camp/play.js?v=20261229-004021"></script>
+<script src="camp/words.js?v=20261229-004021"></script>
+<script src="camp/learn.js?v=20261229-004021"></script>
+<script src="camp/game.js?v=20261229-004021"></script>
 <script>document.title='루루 캠프: 15밤 버티기'</script>
 </body>
 </html>
