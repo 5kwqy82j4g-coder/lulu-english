@@ -63,7 +63,16 @@ function chooseWord(opt){
 /* ===== 3탄 새 문제 8가지 (docs/CAMP.md 12장): 보통 문제(정해진 단어가 없을 때) 중 일부로 섞여 나와요 =====
    sentence 문장 · first 첫소리 · rhyme 운 맞추기 · opposite 반대말 · count 세기 · place 위치 말 · blank 빈 글자 · memory 짝 맞추기
    모두 고르기(또는 뒤집기)라서 시간 제한도, 실패 벌칙도 없어요. 맞히면 그 문제의 단어가 단어 카드가 돼요. */
-const XTYPES=['sentence','first','rhyme','opposite','count','place','blank','memory','build'];
+const XTYPES=['sentence','first','rhyme','opposite','count','place','blank','memory','build','frame'];
+/* ===== 8탄 (docs/CAMP.md 31장): 장마다 문장 틀 · 도움 줄이기 =====
+   틀마다 [문장, 넣을 낱말, 처음 나오는 장]. 맞힌 횟수(lulu-camp-frame)에 따라 ① 낱말 바꾸기 → ② 소리·그림 보고 배열 → ③ 소리만 듣고 배열 → ④ 그림만 보고 배열 */
+const FRAMES=[['I see a {w}.',['cat','dog','fox','duck','bee','frog','owl','star','moon','tree'],1],['I have a {w}.',['ball','hat','bag','book','kite','cup','pen','box'],1],['I like the {w}.',['cake','pig','fish','bird','sun','boat','bus','car'],1],
+ ['Can you see the {w}?',['moon','ship','tent','bell','crab','snake','kite'],2],['The {w} is big.',['lion','whale','cake','tree','ship','horse'],2],['Where is the {w}?',['key','cat','duck','ball','sock','map'],2],
+ ['There is a {w} by the tent.',['fox','frog','duck','bug','dog'],3],["Let's find the {w}!",['key','star','map','egg','ring'],3],['The {w} is under the bed.',['cat','ball','sock','book','box'],3]];
+const FRKEY='lulu-camp-frame',FRSN=['① 낱말 바꾸기','② 소리·그림 보고 배열','③ 소리만 듣고 배열','④ 그림만 보고 배열'];
+function frLoad(){try{const o=JSON.parse(localStorage.getItem(FRKEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
+const frStage=i=>{const n=frLoad()[i]|0;return n<2?0:n<4?1:n<6?2:3};
+function frBump(i){const o=frLoad();o[i]=(o[i]|0)+1;try{localStorage.setItem(FRKEY,JSON.stringify(o))}catch(e){}}
 /* 7탄(docs/CAMP.md 28장): 장이 올라가면(opt.st 2·3) 보기가 늘고 문장이 길어져요. build(문장 만들기)는 2장부터 */
 let ST=1;
 const BUILD=[['I see a cat.','cat'],['I see a dog.','dog'],['I like the fox.','fox'],['I have a ball.','ball'],['I have a hat.','hat'],['Look at the moon!','moon'],
@@ -82,7 +91,8 @@ const firstL=w=>w[0];
 const NOTNOUN='red blue green black white yellow pink gray one two three four five six seven eight nine ten hot run swim hug dig look smile huge cute what'.split(' ');
 const aOrAn=w=>(/^[aeiou]/.test(w)?'an ':'a ')+w;
 let lastX='';
-function pickX(){const l=XTYPES.filter(t=>t!==lastX&&(t!=='build'||ST>=2));const t=l[Math.random()*l.length|0];lastX=t;return t}
+/* 8탄: 문장 틀(frame)은 사이 문제의 3분의 1쯤으로 더 자주 */
+function pickX(){if(lastX!=='frame'&&Math.random()<.33){lastX='frame';return 'frame'}const l=XTYPES.filter(t=>t!==lastX&&t!=='frame'&&(t!=='build'||ST>=2));const t=l[Math.random()*l.length|0];lastX=t;return t}
 /* 문제 하나를 만들어요: {w 카드 단어, answer 고를 값, say 읽어 줄 말, show 정답 보이기, lead 문제 글, opts 보기} */
 function makeX(t,level){const easy=level==='easy';
  const pickW=f=>{const l=LIST.filter(f||(()=>true));return pickFrom(l.length?l:LIST)};
@@ -116,21 +126,37 @@ function makeX(t,level){const easy=level==='easy';
   const shown=w.split('').map((c,k)=>k===i?'_':c).join(' ');
   return {w,answer:L,say:w,show:`<span class="en">${esc(w)}</span> ${pic(w)}`,lead:`<div class="qq">빈 글자를 채워요</div><div class="qbig sm">${pic(w)}</div><div class="qq en" style="font-size:34px;letter-spacing:4px">${esc(shown)}</div>`,opts:o.map(x=>({w:x,e:'',label:1})),listen:1}}
  return null}
-/* 🧩 문장 만들기(7탄): 문장을 듣고 낱말 조각을 차례로 눌러 문장을 만들어요. 틀린 조각은 흔들리고 다시 고르면 돼요(실패 없음).
-   두 번 틀리면 다음 조각이 반짝여요. 쉬움은 낱말 3~5개, 어려움은 더 긴 문장도 나와요 */
+/* 🧩 낱말 조각 판(7탄 문장 만들기, 8탄에서 여러 곳이 같이 써요): 문장을 듣고 낱말 조각을 차례로 눌러요. 틀린 조각은 흔들리고 다시 고르면 돼요(실패 없음).
+   두 번 틀리면 다음 조각이 반짝여요. cfg: line 문장, e 그림(없으면 안 보여요), audio 'auto'(바로 읽어 줌)·'btn'(버튼만)·'hint'(누르면 도움 받은 걸로)·'none', lead 위 글, tail 아래 글 */
+function buildUI(el,cfg,done){const toks=String(cfg.line).split(' ');let i=0,miss=0,tot=0,help=false,fin=false;const chips=shuffle(toks.map((t,k)=>({t,k})));
+ const draw=()=>{el.innerHTML=(cfg.lead||'')+(cfg.e?`<div class="qbig sm">${cfg.e}</div>`:'')+(cfg.audio==='none'?'':`<button class="qsay" type="button">${cfg.audio==='hint'?'💡 들어 보기':SPK+' 다시 듣기'}</button>`)+
+  `<div class="bline en">${toks.map((t,k)=>`<span class="bw${k<i?' on':''}">${k<i?esc(t):'＿'}</span>`).join(' ')}</div>
+  <div class="qopts bchips">${chips.map((c,j)=>c.k<i?'':`<button type="button" class="qo word en bchip${miss>=2&&toks[c.k]===toks[i]?' hint':''}" data-j="${j}">${esc(c.t)}</button>`).join('')}</div>`+(cfg.tail||'');
+  const sb=el.querySelector('.qsay');if(sb)sb.addEventListener('click',()=>{if(cfg.audio==='hint')help=true;speak(cfg.line)});
+  el.querySelectorAll('.bchip').forEach(b=>b.addEventListener('click',()=>{if(fin)return;const c=chips[+b.dataset.j];
+   if(toks[c.k]===toks[i]){if(c.k!==i){const o=chips.find(x=>x.k===i);o.k=c.k;c.k=i}i++;miss=0;try{sfxHop()}catch(e){}
+    if(i>=toks.length){fin=true;draw();done(true,{help,miss:tot})}else draw()}
+   else{miss++;tot++;if(miss>=2)help=true;b.classList.add('wrong');setTimeout(()=>{if(!fin)draw()},420)}}))};
+ draw();if(cfg.audio==='auto')setTimeout(()=>speak(cfg.line),250);
+ if(TESTQ)window.__build=()=>toks[i];
+ return {stop(){fin=true}}}
 function build(box,head,level,finish){const easy=level==='easy';
  const L=BUILD.filter(([s,w])=>known(w)&&s.split(' ').length<=(easy?(ST>=3?5:4):7));const [line,w]=L[Math.random()*L.length|0];
- const toks=line.split(' ');let i=0,miss=0,fin=false;const chips=shuffle(toks.map((t,k)=>({t,k})));
- const draw=()=>{box.innerHTML=head+`<div class="qq">잘 듣고 문장을 만들어요</div><div class="qbig sm">${pic(w)}</div><button class="qsay" type="button">${SPK} 다시 듣기</button>
-  <div class="bline en">${toks.map((t,k)=>`<span class="bw${k<i?' on':''}">${k<i?esc(t):'＿'}</span>`).join(' ')}</div>
-  <div class="qopts bchips">${chips.map((c,j)=>c.k<i?'':`<button type="button" class="qo word en bchip${miss>=2&&toks[c.k]===toks[i]?' hint':''}" data-j="${j}">${esc(c.t)}</button>`).join('')}</div><div class="qres"></div>`;
-  box.querySelector('.qsay').addEventListener('click',()=>speak(line));
-  box.querySelectorAll('.bchip').forEach(b=>b.addEventListener('click',()=>{if(fin)return;const c=chips[+b.dataset.j];
-   if(toks[c.k]===toks[i]){if(c.k!==i){const o=chips.find(x=>x.k===i);o.k=c.k;c.k=i}i++;miss=0;try{sfxHop()}catch(e){}
-    if(i>=toks.length){fin=true;draw();finish(true,{word:w})}else draw()}
-   else{miss++;b.classList.add('wrong');setTimeout(()=>{if(!fin)draw()},420)}}))};
- draw();setTimeout(()=>speak(line),250);
- if(TESTQ){window.__build=()=>toks[i];window.__qw=w}
+ buildUI(box,{line,e:pic(w),audio:'auto',lead:head+'<div class="qq">잘 듣고 문장을 만들어요</div>',tail:'<div class="qres"></div>'},()=>finish(true,{word:w}));
+ if(TESTQ)window.__qw=w;
+ return {w,line}}
+/* 📝 문장 틀(8탄): 처음엔 빈칸 낱말 하나만 고르고, 익숙해지면 문장 전체를 배열해요. 소리·그림 도움이 단계마다 줄어요 */
+function frameQ(box,head,level,finish){const pool=FRAMES.map((f,i)=>[f,i]).filter(([f])=>f[2]<=ST&&f[1].some(known));
+ const low=pool.filter(([,i])=>frStage(i)<3),src=low.length&&Math.random()<.7?low:pool,[F,fi]=src[Math.random()*src.length|0];
+ const ws=F[1].filter(known),w=pickFrom(ws),line=F[0].replace('{w}',w),st=frStage(fi);
+ const tag=`<div class="frst">⭐ ${FRSN[st]}</div>`;
+ if(TESTQ){window.__qw=w;window.__qa=w;window.__frame={fi,st,line}}
+ if(st===0){const o=shuffle([w,...shuffle(ws.filter(x=>x!==w&&pic(x)!==pic(w))).slice(0,ST>=2?3:2)]);
+  box.innerHTML=head+tag+`<div class="qq">문장을 듣고 빈칸 낱말을 골라요</div><div class="qq en frline">${esc(F[0].replace('{w}','＿＿'))}</div><button class="qsay" type="button">${SPK} 다시 듣기</button><div class="qopts">${o.map(x=>`<button type="button" class="qo pic" data-w="${esc(x)}"><span class="emo">${pic(x)}</span><span class="en qlab">${esc(x)}</span></button>`).join('')}</div><div class="qres"></div>`;
+  box.querySelector('.qsay').addEventListener('click',()=>speak(line));setTimeout(()=>speak(line),250);let wr=0;
+  box.querySelectorAll('.qo').forEach(b=>b.addEventListener('click',()=>{const ok=b.dataset.w===w;if(ok){b.classList.add('right');if(!wr)frBump(fi);finish(true,{word:w})}else{wr++;b.classList.add('wrong');b.disabled=true;speak(line)}}));
+  return {w,line}}
+ buildUI(box,{line,e:st===2?'':pic(w),audio:st===3?'hint':'auto',lead:head+tag+`<div class="qq">${st===2?'잘 듣고 문장을 만들어요':st===3?'그림을 보고 문장을 만들어요':'잘 듣고 그림을 보며 문장을 만들어요'}</div>`,tail:'<div class="qres"></div>'},(ok,o)=>{if(!o.help)frBump(fi);finish(true,{word:w})});
  return {w,line}}
 /* 짝 맞추기: 그림 카드와 단어 카드를 뒤집어 짝을 찾아요. 다 찾으면 끝(틀려도 다시 뒤집으면 돼요) */
 function memory(box,head,level,finish){const n=(level==='easy'?3:5)+(ST>=2?1:0);const ws=shuffle(LIST.filter(w=>WD[w])).filter((w,i,a)=>a.findIndex(x=>pic(x)===pic(w))===i).slice(0,n);
@@ -173,7 +199,8 @@ function ask(level,title,opt){
   const wirePick=()=>box.querySelectorAll('.qo').forEach(b=>b.addEventListener('click',()=>{if(done)return;const ok=b.dataset.w===answer;b.classList.add(ok?'right':'wrong');if(!ok){const r=box.querySelector(`.qo[data-w="${CSS.escape(answer)}"]`);if(r)r.classList.add('right')}finish(ok)}));
   const sayBtn=`<button class="qsay" type="button">${SPK} 다시 듣기</button>`;
   /* 3탄 새 문제: 정해진 단어가 없는 보통 문제의 약 40% */
-  const xt=!ty&&!opt.word&&!opt.pool&&!opt.len&&!cq?(opt.x||(Math.random()<(TESTQ?XQ:.4)?pickX():'')):'';
+  const xt=!ty&&!opt.word&&!opt.pool&&!opt.len&&!opt.line&&!cq?(opt.x||(Math.random()<(TESTQ?XQ:.4)?pickX():'')):'';
+  if(xt==='frame'){const B=frameQ(box,head,level,(ok,o)=>finish(ok,{...o}));w=B.w;xSay=B.line;xShow=`<span class="en">${esc(B.line)}</span>`;if(TESTQ)window.__qx='frame';return}
   if(xt==='build'){const B=build(box,head,level,(ok,o)=>finish(ok,{...o,silent:false}));w=B.w;xSay=B.line;xShow=`<span class="en">${esc(B.line)}</span>`;if(TESTQ)window.__qx='build';return}
   if(xt==='memory'){const ws=memory(box,head,level,(ok,o)=>{w=o&&o.word||ws[0];finish(ok,o)});w=ws[0];if(TESTQ){window.__qw=w;window.__qx='memory'}return}
   const X=xt?makeX(xt,level):null;
@@ -183,6 +210,13 @@ function ask(level,title,opt){
    const sb=box.querySelector('.qsay');if(sb)sb.addEventListener('click',()=>speak(X.sayA&&!X.listen?X.sayA:X.say));
    if(X.listen)setTimeout(()=>speak(X.say),250);else if(X.sayA)setTimeout(()=>speak(X.sayA),250);
    return}
+  /* 8탄: 놀이 중 배열(만들기·마법) · 💡 전선 잇기 · 🎤 마법 주문 · 📮 부탁 쪽지 */
+  if(opt.line&&!ty){w=known(opt.w)?opt.w:w;xSay=String(opt.line);xShow=`<span class="en">${esc(xSay)}</span>`;if(TESTQ){window.__qx='line';window.__qw=w}
+   buildUI(box,{line:xSay,e:opt.e?esc(opt.e):pic(w),audio:'auto',lead:head+`<div class="qq">${esc(opt.lead||'문장을 만들면 이루어져요!')}</div>`,tail:'<div class="qres"></div>'},()=>finish(true,{word:w}));return}
+  if(ty==='wire'){wire(box,head,opt,level,(ok,o)=>{w=o&&o.word||w;finish(ok,o)});return}
+  if(ty==='spell'){spell(box,head,opt,level,(ok,o)=>{const S=SP(o&&o.word);w=S[0];xSay=o&&o.line||S[2];xShow=`<span class="en">${esc(xSay)}</span> ${S[1]}`;finish(ok,o)},()=>done);return}
+  if(ty==='igtell'){igTell(box,head,opt,level);return}
+  if(ty==='igdo'){igDo(box,head,opt,level,(ok,o)=>{w=o&&o.word||w;xSay=String(opt.line||'');xShow=`<span class="en">${esc(xSay)}</span>`;finish(ok,o)});return}
   if(ty==='half'){half(box,head,w,opt,level,finish);return}
   if(ty==='stones'){stones(box,head,w,level,finish);return}
   if(ty==='lock'){lock(box,head,opt,level,finish);return}
@@ -331,6 +365,59 @@ function fish(box,head,opt,finish){const c=CAMPD.CR(opt.c)||CAMPD.CRIT[0];let bi
   clearTimeout(tm);box.querySelector('.pond').innerHTML=`<span class="catch">${c[1]}</span>`;box.querySelector('.qnow').remove();box.querySelector('.qq').innerHTML=`<span class="en">${esc(c[0])}!</span>`;
   r.innerHTML=`<b class="good en">${esc(c[3])}</b>`;speak(c[3]);finish(true,{silent:true,ms:2300})});
  if(TESTQ)window.__bite=()=>bite;wait()}
+/* ===== 8탄 (docs/CAMP.md 31장) ===== */
+/* 💡 전선 잇기: 왼쪽 색 전선을 누르고 오른쪽 영어 색 이름을 눌러 이어요. 다 이으면 불이 들어와요(틀려도 다시) */
+const WCOL=[['red','#ff5a5a'],['blue','#4d8bff'],['green','#3cc46a'],['yellow','#ffd23a'],['pink','#ff8fc8'],['gray','#9a9aa8'],['black','#3a3a48'],['white','#f4f4f8']];
+function wire(box,head,opt,level,finish){const n=Math.max(2,Math.min(WCOL.length,opt.n|0||3)),cs=shuffle(WCOL.filter(c=>known(c[0]))).slice(0,n),rs=shuffle(cs);let sel=-1,got=[],fin=false;
+ const draw=msg=>{box.innerHTML=head+`<div class="qq">💡 전선을 같은 색 영어 이름에 이어요</div><div class="wires"><div class="wl">${cs.map((c,i)=>`<button type="button" class="wplug${got.includes(c[0])?' on':''}${sel===i?' sel':''}" data-i="${i}" style="background:${c[1]}">${got.includes(c[0])?'⚡':'🔌'}</button>`).join('')}</div>
+  <div class="wr">${rs.map(c=>`<button type="button" class="qo word en wname${got.includes(c[0])?' right':''}" data-c="${c[0]}"${got.includes(c[0])?` style="border-color:${c[1]}"`:''}>${esc(c[0])}</button>`).join('')}</div></div><div class="qres">${msg||''}</div>`;
+  box.querySelectorAll('.wplug').forEach(b=>b.addEventListener('click',()=>{if(fin)return;const i=+b.dataset.i;if(got.includes(cs[i][0]))return;sel=i;draw()}));
+  box.querySelectorAll('.wname').forEach(b=>b.addEventListener('click',()=>{if(fin)return;const c=b.dataset.c;speak(c);if(got.includes(c))return;if(sel<0){draw('<b class="bad">왼쪽 🔌 전선을 먼저 눌러요</b>');return}
+   if(cs[sel][0]===c){got.push(c);sel=-1;try{sfxHop()}catch(e){}if(got.length===cs.length){fin=true;draw('<b class="good">💡 불이 들어왔어요! ⭐</b>');finish(true,{silent:true,ms:1300,word:c})}else draw()}
+   else{b.classList.add('wrong');setTimeout(()=>{if(!fin)draw()},420)}}))};
+ draw();if(TESTQ)window.__wire=()=>({cs:cs.map(c=>c[0]),got:[...got],sel})}
+/* 🎤 마법 주문: 주문을 고르고 소리 내 말해요(크롬 음성 인식, 목소리가 구글로 가요). 마이크를 안 쓰거나 두 번 안 들리면 낱말 조각으로 주문 문장을 만들어요 */
+const SPELLS=[['fire','🔥','Fire!','Fire, go!'],['ice','🧊','Ice!','Ice, freeze!'],['light','💡','Light!','Light, shine!'],['star','⭐','Star!','Stars, fall down!']];
+const SP=k=>SPELLS.find(s=>s[0]===k)||SPELLS[0];
+const SAYOK={fire:['fire','fires','fired','fair','far','fiar','fine','five','fly','fiery'],ice:['ice','eyes','nice','rice','ace','ise','is','i'],light:['light','lights','lite','night','right','like','white','line','late'],star:['star','stars','start','store','stop','tar','stair','sta','starr']};
+const MICKEY='lulu-camp-mic';
+function micGet(){try{return localStorage.getItem(MICKEY)}catch(e){return null}}
+function micSet(v){try{localStorage.setItem(MICKEY,v)}catch(e){}}
+const srOK=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+function heard(alts,k){const ok=SAYOK[k]||[k];return alts.some(a=>String(a).toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).some(t=>t&&ok.includes(t)))}
+function listen(cb){const R=window.SpeechRecognition||window.webkitSpeechRecognition;let r,end=false;const fin=x=>{if(end)return;end=true;cb(x)};
+ try{r=new R()}catch(e){fin({err:'x'});return}r.lang='en-US';r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
+ r.onresult=e=>{const a=[];for(const res of e.results)for(let j=0;j<res.length;j++)a.push(String(res[j].transcript||''));fin({alts:a})};
+ r.onerror=e=>fin({err:e&&e.error||'x'});r.onend=()=>fin({alts:[]});
+ try{r.start()}catch(e){fin({err:'x'});return}setTimeout(()=>{try{r.stop()}catch(e){}},6500)}
+function spell(box,head,opt,level,finish,isDone){let k=null,tries=0;
+ const pick=()=>{box.innerHTML=head+`<div class="qq">어떤 마법을 걸까요?</div><div class="qopts">${SPELLS.map(s=>`<button type="button" class="qo pic spk" data-k="${s[0]}"><span class="emo">${s[1]}</span><span class="en qlab">${esc(s[2])}</span></button>`).join('')}</div><div class="qres"></div>`;
+  box.querySelectorAll('.spk').forEach(b=>b.addEventListener('click',()=>{if(isDone())return;k=b.dataset.k;if(srOK()&&micGet()==='1')mic();else bld('')}))};
+ const consent=()=>{box.innerHTML=head+`<div class="qq">🎤 말로 주문 걸기</div><div class="qq ko micq">영어로 소리 내 말하면 마법이 나가요.<br>크롬 음성 인식을 써서 <b>목소리가 구글 서버로 가요.</b><br>어른과 같이 정해요. 📚 책장에서 언제든 바꿔요.</div><div class="row"><button type="button" class="btn mint" id="micY">🎤 말로 할래요</button><button type="button" class="btn alt" id="micN">🧩 낱말로 할래요</button></div><div class="qres"></div>`;
+  box.querySelector('#micY').onclick=()=>{micSet('1');pick()};box.querySelector('#micN').onclick=()=>{micSet('0');pick()}};
+ const bld=msg=>{const S=SP(k);buildUI(box,{line:S[3],e:S[1],audio:'auto',lead:head+(msg?`<div class="qq ko">${msg}</div>`:'')+'<div class="qq">주문 문장을 만들면 마법이 나가요</div>',tail:'<div class="qres"></div>'},()=>finish(true,{word:k,line:S[3]}))};
+ const mic=()=>{const S=SP(k);box.innerHTML=head+`<div class="qbig sm">${S[1]}</div><div class="qq">🎤 크게 말해요: <span class="en mic-w">${esc(S[2])}</span></div><div class="micb">🎤</div><button type="button" class="qb micx">🧩 낱말로 할래요</button><div class="qres"></div>`;
+  box.querySelector('.micx').onclick=()=>bld('');speak(S[2]);
+  setTimeout(()=>{if(isDone()||!box.querySelector('.micb'))return;const el=box.querySelector('.micb');el.classList.add('live');
+   listen(r=>{if(isDone()||!box.contains(el))return;el.classList.remove('live');
+    if(r.err==='not-allowed'||r.err==='service-not-allowed'||r.err==='audio-capture'){micSet('0');bld('마이크를 쓸 수 없어서 낱말로 걸어요');return}
+    if(heard(r.alts||[],k)){finish(true,{word:k,line:S[2]});return}
+    tries++;if(tries>=2){bld('괜찮아요! 이번엔 낱말로 걸어요');return}
+    const q=box.querySelector('.qres');if(q)q.innerHTML='<b class="bad">잘 안 들렸어요. 한 번 더 크게!</b>';setTimeout(()=>{if(!isDone()&&box.contains(el))mic()},1100)})},1500)};
+ if(TESTQ)window.__sp={pick:x=>{k=x;bld('')},heard:(a,x)=>heard(a,x)};
+ if(srOK()&&micGet()==null)consent();else pick()}
+/* 📮 부탁 쪽지(둘이 말로 협동): 한 명만 영어 부탁을 봐요. 소리 내 말해 주면 친구가 그림을 골라요. 쪽지 창은 친구가 맞히면 방을 만든 쪽이 닫아요 */
+function igTell(box,head,opt,level){const line=String(opt.line||'');
+ box.innerHTML=head+`<div class="mnote igcard"><div class="en">${esc(line)}</div>${level==='easy'&&opt.e?`<div class="npics">${esc(opt.e)}</div>`:''}</div><button class="qsay" type="button">${SPK} 들어 보기</button><div class="qq">📢 친구에게 소리 내 말해 줘요! <span class="ko">(친구는 쪽지를 못 봐요)</span></div><div class="qres"></div>`;
+ box.querySelector('.qsay').addEventListener('click',()=>speak(line))}
+function igDo(box,head,opt,level,finish){const os=Array.isArray(opt.opts)?opt.opts.slice(0,4):[],line=String(opt.line||'');let wr=0,fin=false;
+ const draw=msg=>{box.innerHTML=head+(opt.solo?`<div class="qq">🔊 루루 부탁을 잘 듣고 골라요</div><button class="qsay" type="button">${SPK} 다시 듣기</button>${wr>=2?`<div class="qq en">${esc(line)}</div>`:''}`:`<div class="qq">👂 친구가 말하는 부탁을 잘 듣고 골라요</div>`)+
+  `<div class="qopts">${os.map((o,i)=>`<button type="button" class="qo pic igo" data-i="${i}"><span class="emo igemo">${esc(o.e)}</span></button>`).join('')}</div><div class="qres">${msg||''}</div>`;
+  const sb=box.querySelector('.qsay');if(sb)sb.addEventListener('click',()=>speak(line));
+  box.querySelectorAll('.igo').forEach(b=>b.addEventListener('click',()=>{if(fin)return;const o=os[+b.dataset.i];
+   if(o&&o.ok){fin=true;b.classList.add('right');try{sfxHop()}catch(e){}finish(true,{word:opt.w,silent:false})}
+   else{wr++;b.classList.add('wrong');setTimeout(()=>{if(!fin)draw(opt.solo?(wr>=2?'👀 글로도 보여 줄게요':'다시 들어 봐요'):wr>=2?'<b class="bad">친구에게 한 번 더 말해 달라고 해요 🗣️</b>':'다시 골라 봐요')},450)}}))};
+ draw();if(opt.solo)setTimeout(()=>speak(line),300);if(TESTQ)window.__ig=()=>os.findIndex(o=>o.ok)}
 function sfxHop(){const a=ac(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(900,t+.1);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.16)}
-return {ask,close,LIST,pic,ko,speak,known,NEEDS,WEATHER,XTYPES};
+return {ask,close,LIST,pic,ko,speak,known,NEEDS,WEATHER,XTYPES,buildUI,FRAMES,SPELLS,micGet,micSet,srOK,heard,BUILDS:()=>BUILD};
 })();
