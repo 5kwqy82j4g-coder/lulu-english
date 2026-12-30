@@ -98,7 +98,10 @@ function startGame(map){curMap=map;const two=ROLE==='host'&&!!link;const hum={da
  G=RS.newGame({map,human:hum,bonus:{...bonusNext}});bonusNext.dad=bonusNext.kid=0;
  V=RS.view(G);prevV=null;vAt=performance.now();vInt=RS.DT*1000;closeModals();enterGame();
  if(link)link.send({t:'start',map,side:other(mySide)})}
-function enterGame(){sel.clear();placing=null;fx=[];marks=[];pings=[];metW=-1;wonShown=false;lostShown=false;lastWave=-1;lastSh=-1;
+let selBld=null;
+function bldHit(x,y,own){for(const b of V.b){if(own?b[2]!==mySide:b[2]===mySide)continue;const h=BH[b[1]]||150;if(Math.abs(b[3]-x)<h*.48&&y<b[4]+28&&y>b[4]-h*.92)return b}return null}
+function openBld(b){if(b[1]==='lab')labPanel();else if(['tower','store','farm'].includes(b[1]))toast(`${BLD[b[1]].ko}: ${BLD[b[1]].d}`);else if(b[7]<100)toast(`${b[1]==='hq'?'본부':BLD[b[1]].ko}를 짓는 중이에요 (${b[7]}%)`);else friendPanel()}
+function enterGame(){selBld=null;sel.clear();placing=null;fx=[];marks=[];pings=[];metW=-1;wonShown=false;lostShown=false;lastWave=-1;lastSh=-1;
  grid=RS.grid(MAPS.find(m=>m.id===curMap));fog=new Uint8Array(RS.GW*RS.GH);fogDirty=true;show('game');
  const M=MAPS.find(m=>m.id===curMap);const [hx,hy]=M.hq[mySide];resize();centerOn(hx,hy-200);
  banner(`${curMap}. ${M.name}`,`${whoName(mySide)} 기지를 맡았어요! 일꾼이 자원을 캐는 동안 친구를 만들어요`,3800);
@@ -228,7 +231,7 @@ function giftPanel(){const r=myRes();$('pop').hidden=false;
  document.querySelectorAll('#popC .pick').forEach(b=>b.onclick=()=>{act({t:'gift',r:b.dataset.r});$('pop').hidden=true})}
 $('mkB').onclick=friendPanel;$('bdB').onclick=buildPanel;$('giftB').onclick=giftPanel;
 $('helpB').onclick=()=>{const M=MAPS.find(m=>m.id===curMap);const [x,y]=M.hq[mySide];act({t:'ping',x,y:y-120,h:1});toast(`${whoName(other(mySide))}에게 도와 달라고 했어요`)};
-$('allB').onclick=()=>{const mine=myEnts().filter(e=>e[1]!=='worker');if(sel.size&&mine.every(e=>sel.has(e[0]))){sel.clear()}else{sel=new Set(mine.map(e=>e[0]));if(mine.length)toast('모두 골랐어요! 갈 곳을 눌러요');else toast('아직 친구가 없어요. 친구 만들기를 눌러요')}drawSel()};
+$('allB').onclick=()=>{selBld=null;const mine=myEnts().filter(e=>e[1]!=='worker');if(sel.size&&mine.every(e=>sel.has(e[0]))){sel.clear()}else{sel=new Set(mine.map(e=>e[0]));if(mine.length)toast('모두 골랐어요! 갈 곳을 눌러요');else toast('아직 친구가 없어요. 친구 만들기를 눌러요')}drawSel()};
 $('pzB').onclick=()=>{act({t:'pz',on:1});$('pause').hidden=false;helpUI()};
 $('resumeB').onclick=()=>{act({t:'pz',on:0});$('pause').hidden=true};
 $('quitB').onclick=leave;
@@ -302,6 +305,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-(fra
   else if(n[4]<RS.NODE_MAX[n[1]]*.35){cx.fillStyle='rgba(255,248,220,.95)';cx.font='18px Jua';cx.textAlign='center';cx.fillText(n[4]<8?'🌱 다시 자라는 중':'🌱 조금 남았어요',n[2],n[3]+66)}}});
  for(const b of V.b){const [id,k,s,x,y,hp,mhp,prog,ql,qk,qp,hit]=b;L.push({y,f:()=>{
   const im=k==='hq'?ART[s==='dad'?'b_hq_dad':'b_hq_kid']:ART[BIMG[k]];const h=BH[k]||150;
+  if(id===selBld){cx.strokeStyle='rgba(120,255,140,.95)';cx.lineWidth=5;cx.beginPath();cx.ellipse(x,y+6,h*.5,h*.2,0,0,6.29);cx.stroke()}
   cx.globalAlpha=prog<100?.55:1;drawImg(im,x,y+50,h);cx.globalAlpha=1;
   if(hit){cx.fillStyle='rgba(255,80,60,.25)';cx.beginPath();cx.ellipse(x,y,70,40,0,0,6.29);cx.fill()}
   if(k==='hq')drawImg(ART[s==='dad'?'dad_idle':'kid_idle'],x+(s==='dad'?110:-110),y+60,92,s==='kid');
@@ -389,7 +393,10 @@ function hud(){const r=myRes();const c=V.cnt[mySide];const wv=V.wave;
 /* ---------- 고른 친구 ---------- */
 function drawSel(){const ids=[...sel];const es=V?V.e.filter(e=>sel.has(e[0])):[];sel=new Set(es.map(e=>e[0]));
  const el=$('selB');$('allB').classList.toggle('on',!!sel.size);
- if(!sel.size){el.hidden=true;return}
+ if(!sel.size){const b=selBld&&V?V.b.find(b=>b[0]===selBld):null;if(!b){selBld=null;el.hidden=true;return}
+  const nm=b[1]==='hq'?'본부':BLD[b[1]].ko,im=b[1]==='hq'?(b[2]==='dad'?'b_hq_dad':'b_hq_kid'):BIMG[b[1]];const busy=b[8]?` · 만드는 중 ${b[10]}%`:'';
+  el.hidden=false;el.innerHTML=`<img src="rts/art/${im}.webp" alt=""><span>${nm}</span> <span class="qleft">체력 ${Math.ceil(b[5])}/${b[6]}${busy}</span><button id="selO">열기</button><button id="selX">✕</button>`;
+  $('selO').onclick=()=>openBld(b);$('selX').onclick=()=>{selBld=null;drawSel()};return}
  const cnt={};for(const e of es)cnt[e[1]]=(cnt[e[1]]||0)+1;
  el.hidden=false;el.innerHTML=Object.entries(cnt).map(([k,n])=>`<img src="rts/art/${k==='worker'?'w_none':IMG[k]}.webp" alt=""><span><span class="en">${UNIT[k].en}</span> ${n}</span>`).join(' ')+` <span class="qleft">갈 곳을 눌러요</span><button id="selX">✕</button>`;
  $('selX').onclick=()=>{sel.clear();drawSel()}}
@@ -418,7 +425,9 @@ function tap(x,y){if(!V||V.ph!=='play')return;const T=performance.now()/1000;
  if(me){const e=me.a;const k=e[1];
   if(lastTap.id===e[0]&&T-lastTap.t<.45){const vw=CW/cam.z,vh=CH/cam.z;sel=new Set(ents.filter(E=>E.a[2]===mySide&&E.a[1]===k&&E.x>cam.x&&E.x<cam.x+vw&&E.y>cam.y&&E.y<cam.y+vh).map(E=>E.a[0]));toast(`${UNIT[k].ko} ${sel.size}마리를 골랐어요`)}
   else{if(sel.has(e[0])&&sel.size===1)sel.clear();else{sel=new Set([e[0]]);speak(UNIT[k].en)}}
-  lastTap={id:e[0],t:T};drawSel();return}
+  selBld=null;lastTap={id:e[0],t:T};drawSel();return}
+ // 내 건물: 친구를 고른 중이어도 건물로 바로 바꿔요
+ {const b=bldHit(x,y,true);if(b){sel.clear();selBld=b[0];drawSel();openBld(b);return}}
  // 먼지
  const mo=hitEnt(x,y,e=>e[2]==='m'&&e[10]);
  if(mo&&sel.size){act({t:'o',ids:[...sel],x:Math.round(mo.x),y:Math.round(mo.y),tk:'mon',tid:mo.a[0]});marks.push({x:mo.x,y:mo.y,t0:T,c:'#ff6a4a'});return}
@@ -433,9 +442,9 @@ function tap(x,y){if(!V||V.ph!=='play')return;const T=performance.now()/1000;
   if(wk.length){act({t:'o',ids:wk,x:n[2],y:n[3],tk:'node',tid:n[0]});marks.push({x:n[2],y:n[3]+30,t0:T});toast(`일꾼이 ${jo(RN[{fish:'f',wood:'w',gem:'g'}[n[1]]],'을','를')} 캐러 가요`);return}
   if(!sel.size){toast(`${jo(RN[{fish:'f',wood:'w',gem:'g'}[n[1]]],'이','가')} ${n[4]}개 남았어요. 일꾼을 고르고 누르면 캐요`);return}
   break}}
- // 내 건물
- if(!sel.size){for(const b of V.b){if(b[2]!==mySide)continue;if(Math.hypot(b[3]-x,b[4]-y)<(b[1]==='hq'?95:70)){if(b[1]==='lab')labPanel();else if(['tower','store','farm'].includes(b[1]))toast(`${BLD[b[1]].ko}: ${BLD[b[1]].d}`);else friendPanel();return}}
-  for(const b of V.b){if(b[2]===mySide)continue;if(Math.hypot(b[3]-x,b[4]-y)<90){toast(`${whoName(b[2])} 기지예요`);return}}}
+ // 상대 기지 건물
+ if(!sel.size){const b=bldHit(x,y,false);if(b){toast(`${whoName(b[2])} 기지예요`);return}}
+ if(!sel.size&&selBld){selBld=null;drawSel()}
  if(sel.size){act({t:'o',ids:[...sel],x:Math.round(x),y:Math.round(y),tk:'',tid:0});marks.push({x,y,t0:T});return}}
 
 /* ---------- 방장 돌리기 ---------- */
@@ -447,5 +456,5 @@ setInterval(()=>{if(!$('game').hidden&&V)drawSel()},500);
 requestAnimationFrame(frame);
 homeUI();
 /* 자동 시험용 (tools/ui-test.js) */
-window.RTS_DEBUG={G:()=>G,V:()=>V,cam,sel:()=>sel};
+window.RTS_DEBUG={G:()=>G,V:()=>V,cam,sel:()=>sel,setSel:a=>{sel=new Set(a)},selBld:()=>selBld};
 })();
