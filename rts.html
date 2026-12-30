@@ -71,6 +71,16 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
 #pzB{pointer-events:auto;min-height:46px;min-width:52px;padding:4px 12px;font-size:20px;border-radius:14px}
 #mini{position:absolute;right:10px;top:calc(62px + env(safe-area-inset-top));width:200px;height:150px;border:4px solid #8a5a2b;border-radius:12px;box-shadow:0 4px 0 rgba(0,0,0,.3);z-index:3;background:#4d6b34;touch-action:none}
 @media (max-width:760px){#mini{width:132px;height:99px}}
+#heroB{position:absolute;left:10px;top:calc(64px + env(safe-area-inset-top));z-index:3;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+#heroB button{border:4px solid var(--wood);border-radius:16px;background:rgba(251,241,220,.95);box-shadow:0 3px 0 rgba(0,0,0,.25);font-size:16px;padding:2px 8px;display:flex;align-items:center;gap:6px;min-height:46px}
+#heroB button img{height:40px}#heroB .xp{display:block;height:6px;border-radius:4px;background:#e6d3ad;overflow:hidden;width:60px}#heroB .xp i{display:block;height:100%;background:#ffb347}
+#heroB button.off{filter:grayscale(.9);opacity:.75}#heroB #skB.ready{background:#fff2b0;border-color:#e0a32a}
+#grp{position:absolute;left:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:6px}
+#grp button{width:54px;height:46px;border:4px solid var(--wood);border-radius:14px;background:rgba(251,241,220,.92);font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.25);line-height:1}
+#grp button small{display:block;font-size:12px;color:#7a5a3a}#grp button.has{background:#e6f6d8}
+.deal{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#fbf1dc;border-radius:14px;padding:6px 10px;margin:6px 0;font-size:19px}
+.deal img{height:30px;vertical-align:middle}.deal .n{display:flex;align-items:center;gap:4px}.deal .n button{width:38px;height:38px;border-radius:10px;border:0;background:#f3e2bf;font-size:20px}
+.deal .go{border:0;border-radius:12px;background:#ffd36a;padding:6px 12px;font-size:18px}.deal .go:disabled{opacity:.4}
 .bar{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:3;pointer-events:none;padding:0 8px}
 .bar .btn{pointer-events:auto;min-height:60px;font-size:21px;padding:6px 16px;border-radius:18px;display:flex;align-items:center;gap:6px}
 .bar .btn img{height:34px}
@@ -171,6 +181,8 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
  </div>
  <canvas id="mini" aria-label="작은 지도"></canvas>
  <div id="selB" hidden></div>
+ <div id="heroB"><button id="hpB" aria-label="대장 고양이"></button><button id="skB" aria-label="대장 기술"></button></div>
+ <div id="grp"><button data-g="0">1<small>부대</small></button><button data-g="1">2<small>부대</small></button><button data-g="2">3<small>부대</small></button></div>
  <div id="mq" hidden></div>
  <div class="bar">
   <button class="btn" id="allB">🐾 모두 출동</button>
@@ -190,15 +202,15 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
 <div class="toast" id="toast" hidden></div>
 <div id="banner"></div>
 
-<script src="shared/content.js?v=20261230-093535"></script>
-<script src="shared/voice.js?v=20261230-093535"></script>
+<script src="shared/content.js?v=20261230-100912"></script>
+<script src="shared/voice.js?v=20261230-100912"></script>
 <script>/* Claude 앱 미리보기 안에서는 기기 음성(speechSynthesis)이 없을 수 있어 Claude 목소리를 씀: voice.js 의 T. GitHub Pages 에서는 claude 가 없어 그냥 넘어감 */
 (function(){var tried=0;function hook(){if(typeof T==='undefined'||T||tried>3)return;try{if(window.claude&&claude.use){tried++;claude.use('tts').then(function(t){if(t)T=t}).catch(function(){})}}catch(e){}}
 hook();window.addEventListener('pointerdown',hook,true)})();</script>
-<script src="camp/net.js?v=20261230-093535"></script>
-<script src="rts/quiz.js?v=20261230-093535"></script>
-<script src="rts/maps.js?v=20261230-093535"></script>
-<script src="rts/sim.js?v=20261230-093535"></script>
-<script src="rts/game.js?v=20261230-093535"></script>
+<script src="camp/net.js?v=20261230-100912"></script>
+<script src="rts/quiz.js?v=20261230-100912"></script>
+<script src="rts/maps.js?v=20261230-100912"></script>
+<script src="rts/sim.js?v=20261230-100912"></script>
+<script src="rts/game.js?v=20261230-100912"></script>
 </body>
 </html>

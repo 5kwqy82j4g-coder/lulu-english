@@ -27,18 +27,18 @@ const mapUnlocked=id=>id===1||(SAVE.stars[id-1]|0)>0;
 
 /* ---------- 그림 ---------- */
 const ART={};
-['world1_0.jpg','world1_1.jpg','world1_2.jpg','world1_3.jpg','world2_0.jpg','world2_1.jpg','world2_2.jpg','world2_3.jpg','mini1.jpg','mini2.jpg','u_bear.webp','u_turtle.webp','u_rabbit.webp','u_fox.webp','b_lab.webp','b_den.webp','b_store.webp','b_farm.webp','m_bat.webp','m_wind.webp','kid_idle.webp','dad_idle.webp','u_dog.webp','u_sq.webp','u_hog.webp','u_owl.webp',
+['b_market.webp','camp_nest.webp','guard.webp','g_cat.webp','world1_0.jpg','world1_1.jpg','world1_2.jpg','world1_3.jpg','world2_0.jpg','world2_1.jpg','world2_2.jpg','world2_3.jpg','mini1.jpg','mini2.jpg','u_bear.webp','u_turtle.webp','u_rabbit.webp','u_fox.webp','b_lab.webp','b_den.webp','b_store.webp','b_farm.webp','m_bat.webp','m_wind.webp','kid_idle.webp','dad_idle.webp','u_dog.webp','u_sq.webp','u_hog.webp','u_owl.webp',
  'w_none.webp','w_fish.webp','w_wood.webp','w_gem.webp','b_hq_dad.webp','b_hq_kid.webp','b_house.webp','b_nest.webp','acorn.webp',
  'r_fish.webp','r_wood.webp','r_gem.webp','r_gold.webp','i_fish.webp','i_wood.webp','i_gem.webp','i_star.webp','i_heart.webp','i_paw.webp','star.webp',
  'm_soot.webp','m_bunny.webp','m_split.webp','m_shade.webp']
  .forEach(f=>{const im=new Image();im.decoding='async';im.src='rts/art/'+f;ART[f.replace(/\..*$/,'')]=im});
 const ok=im=>im&&im.complete&&im.naturalWidth>0;
-const IMG={dog:'u_dog',sq:'u_sq',hog:'u_hog',owl:'u_owl',bear:'u_bear',turtle:'u_turtle',rabbit:'u_rabbit',fox:'u_fox',bat:'m_bat',wind:'m_wind',soot:'m_soot',bunny:'m_bunny',split:'m_split',mini:'m_soot',shade:'m_shade'};
-const HT={dog:96,sq:90,hog:76,owl:86,bear:124,turtle:106,rabbit:86,fox:94,bat:70,wind:160,worker:62,soot:70,bunny:64,split:92,mini:44,shade:76};
+const IMG={hero_dad:'dad_idle',hero_kid:'kid_idle',knight:'g_cat',dog:'u_dog',sq:'u_sq',hog:'u_hog',owl:'u_owl',bear:'u_bear',turtle:'u_turtle',rabbit:'u_rabbit',fox:'u_fox',bat:'m_bat',wind:'m_wind',soot:'m_soot',bunny:'m_bunny',split:'m_split',mini:'m_soot',shade:'m_shade'};
+const HT={hero_dad:112,hero_kid:106,knight:94,dog:96,sq:90,hog:76,owl:86,bear:124,turtle:106,rabbit:86,fox:94,bat:70,wind:160,worker:62,soot:70,bunny:64,split:92,mini:44,shade:76};
 const RI={f:'i_fish',w:'i_wood',g:'i_gem'},RN={f:'생선',w:'장작',g:'반짝돌'};
 const NI={fish:'r_fish',wood:'r_wood',gem:'r_gem',gold:'r_gold'},NH={fish:150,wood:120,gem:120,gold:118};
-const EM={dog:'🐶',sq:'🐿️',hog:'🦔',owl:'🦉',bear:'🐻',turtle:'🐢',rabbit:'🐰',fox:'🦊'};
-const BIMG={house:'b_house',lab:'b_lab',den:'b_den',tower:'acorn',store:'b_store',farm:'b_farm'},BH={hq:210,house:150,lab:175,den:170,tower:150,store:140,farm:120};
+const EM={knight:'🐱',hero_dad:'😺',hero_kid:'😺',dog:'🐶',sq:'🐿️',hog:'🦔',owl:'🦉',bear:'🐻',turtle:'🐢',rabbit:'🐰',fox:'🦊'};
+const BIMG={market:'b_market',house:'b_house',lab:'b_lab',den:'b_den',tower:'acorn',store:'b_store',farm:'b_farm'},BH={market:150,hq:210,house:150,lab:175,den:170,tower:150,store:140,farm:120};
 const icon=(r,h)=>`<img src="rts/art/${RI[r]}.webp" alt="${RN[r]}" style="height:${h||24}px">`;
 const costHTML=(c,res)=>['f','w','g'].filter(k=>c[k]).map(k=>`<span class="cost${res&&res[k]<c[k]?' no':''}">${icon(k)}${c[k]}</span>`).join(' ');
 
@@ -100,8 +100,9 @@ function startGame(map){curMap=map;const two=ROLE==='host'&&!!link;const hum={da
  if(link)link.send({t:'start',map,side:other(mySide)})}
 let selBld=null;
 function bldHit(x,y,own){for(const b of V.b){if(own?b[2]!==mySide:b[2]===mySide)continue;const h=BH[b[1]]||150;if(Math.abs(b[3]-x)<h*.48&&y<b[4]+28&&y>b[4]-h*.92)return b}return null}
-function openBld(b){if(b[1]==='lab')labPanel();else if(['tower','store','farm'].includes(b[1]))toast(`${BLD[b[1]].ko}: ${BLD[b[1]].d}`);else if(b[7]<100)toast(`${b[1]==='hq'?'본부':BLD[b[1]].ko}를 짓는 중이에요 (${b[7]}%)`);else friendPanel()}
-function enterGame(){selBld=null;sel.clear();placing=null;fx=[];marks=[];pings=[];metW=-1;wonShown=false;lostShown=false;lastWave=-1;lastSh=-1;
+function openBld(b){if(b[1]==='market')marketPanel();else if(b[1]==='lab')labPanel();else if(['tower','store','farm'].includes(b[1]))toast(`${BLD[b[1]].ko}: ${BLD[b[1]].d}`);else if(b[7]<100)toast(`${b[1]==='hq'?'본부':BLD[b[1]].ko}를 짓는 중이에요 (${b[7]}%)`);else friendPanel()}
+let rallying=false,groups=[[],[],[]];
+function enterGame(){selBld=null;rallying=false;groups=[[],[],[]];grpUI();sel.clear();placing=null;fx=[];marks=[];pings=[];metW=-1;wonShown=false;lostShown=false;lastWave=-1;lastSh=-1;
  grid=RS.grid(MAPS.find(m=>m.id===curMap));fog=new Uint8Array(RS.GW*RS.GH);fogDirty=true;show('game');
  const M=MAPS.find(m=>m.id===curMap);const [hx,hy]=M.hq[mySide];resize();centerOn(hx,hy-200);
  banner(`${curMap}. ${M.name}`,`${whoName(mySide)} 기지를 맡았어요! 일꾼이 자원을 캐는 동안 친구를 만들어요`,3800);
@@ -114,7 +115,7 @@ function closeModals(){['pop','pause','lost','won','gone','parent'].forEach(m=>$
 
 function act(m){if(ROLE==='guest'){link&&link.send(m);return}if(G)doAct(mySide,m)}
 function tell(side,t){if(side===mySide||ROLE==='solo')toast(t);else if(link)link.send({t:'msg',m:t})}
-const NO={res:'자원이 모자라요. 일꾼이 더 캐 올 때까지 기다려요',cap:'친구가 가득해요 (20마리까지)',role:'이 친구는 다른 기지에서 만들어요. 서로 부탁해요!',lock:'다음 지도에서 만날 수 있어요',nohouse:'친구의 집이 있어야 해요',noden:'큰 굴이 있어야 해요',req:'먼저 지어야 하는 건물이 있어요',nolab:'별빛 연구소가 있어야 해요',
+const NO={res:'자원이 모자라요. 일꾼이 더 캐 올 때까지 기다려요',cap:'친구가 가득해요 (20마리까지)',role:'이 친구는 다른 기지에서 만들어요. 서로 부탁해요!',lock:'다음 지도에서 만날 수 있어요',nohouse:'친구의 집이 있어야 해요',noden:'큰 굴이 있어야 해요',req:'먼저 지어야 하는 건물이 있어요',nolab:'별빛 연구소가 있어야 해요',hqlv:'본부를 2단계로 올리면 만들 수 있어요',
  max:'더는 지을 수 없어요',far:'본부 가까이에 지어요',spot:'여기엔 지을 수 없어요. 빈 풀밭을 눌러요',busy:'본부가 바빠요. 조금 뒤에 눌러요',no:'지금은 할 수 없어요',gone:'친구가 먼저 가져갔어요!',late:'별똥별 시간이 지났어요'};
 function doAct(side,m){if(!G||!m||typeof m!=='object')return;
  if(m.t==='pz'){G.pz=m.on?1:0;return}
@@ -124,6 +125,11 @@ function doAct(side,m){if(!G||!m||typeof m!=='object')return;
  if(m.t==='o'){RS.order(G,side,(Array.isArray(m.ids)?m.ids:[]).slice(0,60).map(x=>x|0),m.x,m.y,String(m.tk||''),m.tid|0)}
  else if(m.t==='mk'){const k=String(m.k||''),r=RS.makeUnit(G,side,k,!!m.fast);if(r==='ok'){tell(side,m.fast?`${jo(UNIT[k].ko,'이','가')} 바로 와요!`:`${jo(UNIT[k].ko,'을','를')} 만드는 중이에요 (10초)`);ding()}else tell(side,NO[r]||NO.no)}
  else if(m.t==='up'){const k=String(m.k||''),r=RS.research(G,side,k,!!m.fast);tell(side,r==='ok'?`${RS.UPG[k].ko} 연구를 시작했어요${m.fast?' (3초!)':''}`:r==='busy'?'연구소가 다른 연구 중이에요':r==='max'?'다 키웠어요!':NO[r]||NO.no);if(r==='ok')ding()}
+ else if(m.t==='hqup'){const r=RS.hqUp(G,side,m.n|0);tell(side,r==='ok'?((m.n|0)>=3?'3개 모두 맞혔어요! 본부가 바로 커져요':`${m.n|0}개 맞혔어요. 본부를 올리는 중이에요`):r==='max'?'본부가 이미 가장 커요':r==='busy'?'벌써 올리는 중이에요':NO[r]||NO.no);if(r==='ok')ding()}
+ else if(m.t==='trade'){const r=RS.trade(G,side,m.i|0,m.n|0,!!m.good);if(r!=='ok')tell(side,r==='nomarket'?'고양이 시장이 있어야 해요':NO[r]||NO.no)}
+ else if(m.t==='tame'){const r=RS.tame(G,side,m.id|0,!!m.good);if(r==='tfar')tell(side,'내 친구나 일꾼이 더 가까이 가야 해요');else if(r==='miss')tell(side,'앗, 숨어 버렸어요. 8초 뒤에 다시 해 봐요');else if(r==='wait')tell(side,'아직 숨어 있어요');else if(r==='gone')tell(side,'벌써 다른 곳으로 갔어요');else if(r!=='ok')tell(side,NO[r]||NO.no)}
+ else if(m.t==='skill'){const r=RS.skill(G,side,!!m.good);if(r==='cd')tell(side,'기술을 다시 쓰려면 조금 기다려요');else if(r==='nohero')tell(side,'대장 고양이가 쉬는 중이에요')}
+ else if(m.t==='rally'){RS.rally(G,side,m.x,m.y)}
  else if(m.t==='wk'){const r=RS.makeWorker(G,side);tell(side,r==='ok'?'꼬마 일꾼을 부르는 중이에요':NO[r]||NO.no)}
  else if(m.t==='bd'){const k=RS.BUILDABLE.includes(m.k)?m.k:'tower';const r=RS.build(G,side,k,m.x,m.y);tell(side,r==='ok'?`${jo(BLD[k].ko,'을','를')} 짓기 시작했어요!`:NO[r]||NO.no);if(r==='ok')ding()}
  else if(m.t==='gold'){const r=RS.gold(G,side,m.id|0);if(r==='ok'){tell(side,'금빛 바위! 생선 20·장작 20·반짝돌 10을 받았어요');ding(true)}else tell(side,NO[r]||NO.no)}
@@ -178,7 +184,7 @@ function drawQ(el,q,head,sub,done){const isMath=q.subj==='math'&&/^[\d ]+[+−×
    const F=el.querySelector('.qf');if(good){F.textContent='딩동! 맞았어요';F.className='qf ok';ding(true)}else{F.innerHTML='정답: <b>'+esc(q.explain)+'</b>';F.className='qf no'}
    if(q.subj==='en'&&q.say&&!c.say)setTimeout(()=>speak(q.say),300);done(good)};C.appendChild(b)})}
 let quiz=null;
-function askQ(head,sub,onDone,closeLabel){const q=makeQ();quiz={q};$('pop').hidden=false;const C=$('popC');
+function askQ(head,sub,onDone,closeLabel,fixed){const q=fixed||makeQ();quiz={q};$('pop').hidden=false;const C=$('popC');
  C.innerHTML=`<button class="x" id="qx" aria-label="닫기">✕</button><div id="qBody"></div>`;
  $('qx').onclick=()=>{$('pop').hidden=true;quiz=null;onDone(null)};
  drawQ($('qBody'),q,head,sub,good=>{setTimeout(()=>{if(!quiz)return;$('pop').hidden=true;quiz=null;onDone(good)},good?900:2300)})}
@@ -195,20 +201,38 @@ function newMet(){const el=$('mq');el.hidden=false;const q=makeQ();
 
 /* ---------- 단추·창 ---------- */
 const myRes=()=>V&&V.res?V.res[mySide]:{f:0,w:0,g:0};
-const myUnits=()=>Object.keys(UNIT).filter(k=>UNIT[k].side===mySide);
+const myUnits=()=>Object.keys(UNIT).filter(k=>(UNIT[k].side===mySide||UNIT[k].side==='both')&&!UNIT[k].hero);
 function friendPanel(){if(!V)return;const r=myRes();const cnt=V.cnt[mySide];
  const mb=k=>(V.b||[]).filter(b=>b[2]===mySide&&b[1]===k&&b[7]>=100);
  const busy=(V.b||[]).filter(b=>b[2]===mySide&&(b[1]==='house'||b[1]==='den')&&b[8]).map(b=>`${EM[b[9]]||''} ${b[10]}%`).join(' · ');
- const cards=myUnits().map(k=>{const U=UNIT[k];const lk=!mb(U.from).length;
-  return`<button class="pick" data-k="${k}"${lk?' disabled':''}><img src="rts/art/${IMG[k]}.webp" alt=""><b>${esc(U.ko)}</b><small class="en">${U.en}</small><small>${esc(DESC[k])}</small><div>${lk?(U.from==='den'?'🔒 큰 굴이 있어야 해요':'🔒 친구의 집이 있어야 해요'):costHTML(U.cost,r)}</div></button>`}).join('');
+ const hl=V.hqlv?V.hqlv[mySide]:1;
+ const cards=myUnits().map(k=>{const U=UNIT[k];const lk=U.from==='hq'?hl<(U.hqlv||1):!mb(U.from).length;
+  return`<button class="pick" data-k="${k}"${lk?' disabled':''}><img src="rts/art/${IMG[k]}.webp" alt=""><b>${esc(U.ko)}</b><small class="en">${U.en}</small><small>${esc(DESC[k])}</small><div>${lk?(U.from==='hq'?'🔒 본부를 2단계로 올리면 만나요':U.from==='den'?'🔒 큰 굴이 있어야 해요':'🔒 친구의 집이 있어야 해요'):costHTML(U.cost,r)}</div></button>`}).join('');
  const lab=mb('lab').length;
- $('pop').hidden=false;$('popC').innerHTML=`<button class="x" id="px">✕</button><h3>친구 만들기</h3><div class="qleft">친구 ${cnt.f}/${RS.CAP_F} · 문제를 맞히면 바로 와요! 틀려도 조금 뒤에 와요${busy?' · 만드는 중 '+busy:''}</div><div class="picks">${cards}</div>
-  <div class="row"><button class="btn alt" id="pw"><img src="rts/art/w_none.webp" alt="" style="height:34px;vertical-align:middle"> 꼬마 일꾼 (${costHTML(UNIT.worker.cost,r)}) ${V.cnt[mySide].w}/${RS.CAP_W}</button>${lab?'<button class="btn night" id="pl">🔭 연구소</button>':''}</div>`;
+ $('pop').hidden=false;$('popC').innerHTML=`<button class="x" id="px">✕</button><h3>친구 만들기</h3><div class="qleft">친구 ${cnt.f}/${V.cap[mySide]} · 문제를 맞히면 바로 와요! 틀려도 조금 뒤에 와요${busy?' · 만드는 중 '+busy:''}</div><div class="picks">${cards}</div>
+  <div class="row"><button class="btn alt" id="pw"><img src="rts/art/w_none.webp" alt="" style="height:34px;vertical-align:middle"> 꼬마 일꾼 (${costHTML(UNIT.worker.cost,r)}) ${V.cnt[mySide].w}/${V.capW[mySide]}</button>${lab?'<button class="btn night" id="pl">🔭 연구소</button>':''}<button class="btn night" id="ph">🏰 본부 ${hl}단계${hl<3?' → 올리기':''}</button></div>`;
  $('px').onclick=()=>$('pop').hidden=true;
- $('pw').onclick=()=>{act({t:'wk'});$('pop').hidden=true};if($('pl'))$('pl').onclick=labPanel;
+ $('pw').onclick=()=>{act({t:'wk'});$('pop').hidden=true};if($('pl'))$('pl').onclick=labPanel;$('ph').onclick=hqPanel;
  document.querySelectorAll('#popC .pick').forEach(b=>b.onclick=()=>{const k=b.dataset.k,U=UNIT[k];
-  if(!RS.canPay(myRes(),U.cost)){toast(NO.res);return}if(V.cnt[mySide].f>=RS.CAP_F){toast(NO.cap);return}
+  if(!RS.canPay(myRes(),U.cost)){toast(NO.res);return}if(V.cnt[mySide].f>=V.cap[mySide]){toast(NO.cap);return}
   speak(U.en);askQ(`${EM[k]} ${esc(U.ko)} 만들기`,'맞히면 바로 와요!',good=>act({t:'mk',k,fast:!!good}))})}
+function hqPanel(){if(!V)return;const r=myRes();const lv=V.hqlv[mySide];const h=(V.b||[]).find(b=>b[2]===mySide&&b[1]==='hq');const busy=h&&h[9]&&String(h[9]).startsWith('hq:');
+ const nx=lv+1,c=RS.HQUP[nx];
+ const eff=nx===2?'친구 +4마리, 일꾼 +2마리, 지을 수 있는 땅이 넓어지고, 고양이 기사를 만날 수 있어요':'친구 +4마리, 일꾼 +2마리, 땅이 더 넓어지고 본부가 더 튼튼해져요';
+ $('pop').hidden=false;$('popC').innerHTML=`<button class="x" id="px">✕</button><h3>🏰 본부 올리기</h3>`+(lv>=3?`<div class="qt">본부가 가장 큰 3단계예요! 🎉</div>`:busy?`<div class="qt">본부를 올리는 중이에요 (${h[10]}%)</div>`:
+  `<div class="qt">${lv}단계 → <b>${nx}단계</b></div><div class="qleft">${eff}</div><div class="qleft">문제 3개를 연달아 풀어요. 3개 모두 맞히면 2초, 아니면 맞힌 만큼 빨라져요 (모두 틀리면 30초)</div><div class="row"><button class="btn" id="hgo">${costHTML(c,r)} 올리기 시작</button></div>`);
+ $('px').onclick=()=>$('pop').hidden=true;
+ if($('hgo'))$('hgo').onclick=()=>{if(!RS.canPay(myRes(),c)){toast(NO.res);return}let n=0;const one=i=>askQ(`🏰 본부 올리기 문제 ${i}/3`,`지금까지 ${n}개 맞혔어요`,good=>{if(good)n++;if(good===null){toast('본부 올리기를 그만뒀어요');return}if(i<3)setTimeout(()=>one(i+1),150);else act({t:'hqup',n})});one(1)}}
+function marketPanel(){if(!V)return;const r=myRes();const st=marketPanel.n||(marketPanel.n={});
+ const row=(D,i)=>{const n=st[i]||1;return`<div class="deal"><span><img src="rts/art/${RI[D.from]}.webp" alt="">${D.a}개 → <img src="rts/art/${RI[D.to]}.webp" alt="">${D.b}개</span><span class="n"><button data-m="${i}">−</button><b class="en">×${n}</b><button data-p="${i}">+</button></span><button class="go" data-i="${i}"${r[D.from]<D.a*n?' disabled':''}>바꾸기</button></div>`};
+ $('pop').hidden=false;$('popC').innerHTML=`<button class="x" id="px">✕</button><h3>🛒 고양이 시장</h3><div class="qleft">몇 번 바꿀지 고르고 바꾸기를 눌러요. 셈 문제를 맞히면 한 번에 1개씩 덤을 줘요</div>${RS.DEALS.map(row).join('')}`;
+ $('px').onclick=()=>$('pop').hidden=true;
+ document.querySelectorAll('#popC [data-m]').forEach(b=>b.onclick=()=>{const i=+b.dataset.m;st[i]=Math.max(1,(st[i]||1)-1);marketPanel()});
+ document.querySelectorAll('#popC [data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;st[i]=Math.min(5,(st[i]||1)+1);marketPanel()});
+ document.querySelectorAll('#popC .go').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,D=RS.DEALS[i],n=st[i]||1;if(myRes()[D.from]<D.a*n){toast(NO.res);return}
+  const giveQ=D.a>1;const a=giveQ?D.a:D.b,res=giveQ?D.from:D.to,ans=a*n;
+  const q={subj:'math',title:'시장 셈',text:`${RN[res]} ${a}개씩 ${n}번${giveQ?' 내면':' 받으면'} 모두 몇 개일까요?`,big:'🛒',choices:nums(ans,[a,-a,1,-1,2]),answer:ans,explain:`${a} × ${n} = ${ans}`};
+  askQ('🛒 시장에서 바꾸기','맞히면 덤을 줘요!',good=>{if(good!==null)act({t:'trade',i,n,good:!!good})},null,q)})}
 function labPanel(){if(!V)return;const r=myRes();const up=V.up[mySide];const lab=(V.b||[]).find(b=>b[2]===mySide&&b[1]==='lab'&&b[7]>=100);
  if(!lab){toast('별빛 연구소를 먼저 지어요');return}
  const busy=lab[8]?`지금 연구 중: ${RS.UPG[lab[9].slice(3)].ko} ${lab[10]}%`:'';
@@ -218,7 +242,7 @@ function labPanel(){if(!V)return;const r=myRes();const up=V.up[mySide];const lab
  $('px').onclick=()=>$('pop').hidden=true;
  document.querySelectorAll('#popC .pick').forEach(b=>b.onclick=()=>{const k=b.dataset.k,U=RS.UPG[k];if(!RS.canPay(myRes(),U.cost[up[k]])){toast(NO.res);return}
   askQ(`🔭 ${U.ko} 연구`,'맞히면 3초 만에 끝나요!',good=>act({t:'up',k,fast:!!good}))})}
-const DESC={dog:'튼튼해요. 맨 앞에서 막아요',sq:'멀리서 도토리를 던져요. 박쥐도 맞혀요',hog:'가시로 둘레 먼지를 밀어내요',owl:'날아다니며 그림자 먼지를 찾아요',bear:'아주 세요. 둥지와 웅덩이를 두 배로 쳐요',turtle:'엄청 튼튼해요. 먼지가 거북이를 먼저 노려요',rabbit:'다친 친구를 고쳐 줘요 (아빠 친구도!)',fox:'멀리서 불꽃을 쏘아 여럿을 한꺼번에'};
+const DESC={knight:'방패와 국자로 싸우는 든든한 기사. 본부 2단계부터 아빠도 아이도 만들어요',dog:'튼튼해요. 맨 앞에서 막아요',sq:'멀리서 도토리를 던져요. 박쥐도 맞혀요',hog:'가시로 둘레 먼지를 밀어내요',owl:'날아다니며 그림자 먼지를 찾아요',bear:'아주 세요. 둥지와 웅덩이를 두 배로 쳐요',turtle:'엄청 튼튼해요. 먼지가 거북이를 먼저 노려요',rabbit:'다친 친구를 고쳐 줘요 (아빠 친구도!)',fox:'멀리서 불꽃을 쏘아 여럿을 한꺼번에'};
 function buildPanel(){const r=myRes();const mine=k=>(V.b||[]).filter(b=>b[2]===mySide&&b[1]===k);
  const card=k=>{const B=BLD[k];const n=mine(k).length;const needs=B.req&&!mine(B.req).some(b=>b[7]>=100);
   return`<button class="pick" data-k="${k}"${n>=B.max||needs?' disabled':''}><img src="rts/art/${BIMG[k]}.webp" alt=""><b>${B.ko}</b><small>${esc(B.d)}</small><div>${needs?'🔒 '+BLD[B.req].ko+'가 먼저 있어야 해요':costHTML(B.cost,r)+` <small>(${n}/${B.max})</small>`}</div></button>`};
@@ -237,7 +261,7 @@ $('resumeB').onclick=()=>{act({t:'pz',on:0});$('pause').hidden=true};
 $('quitB').onclick=leave;
 $('retryB').onclick=()=>{act({t:'retry'});$('lost').hidden=true};
 $('lostHome').onclick=leave;
-function helpUI(){$('helpList').innerHTML=[['u_dog','내 친구를 누르면 골라요. 두 번 누르면 같은 친구가 모두 골라져요'],['i_star','고른 다음 땅을 누르면 가요. 먼지나 둥지를 누르면 싸워요'],['w_fish','일꾼을 고르고 연못·장작·반짝돌을 누르면 그걸 캐요'],['r_gold','금빛 바위를 누르고 문제를 맞히면 자원을 듬뿍 받아요'],['b_nest','방패가 약해지면 아빠와 '+esc(whoName('kid'))+'의 친구가 함께 둥지로 가요'],['b_lab','별빛 연구소를 지으면 큰 굴을 지을 수 있고, 친구를 더 강하게 키워요'],['r_wood','자원 더미는 시간이 지나면 다시 자라요. 먼 곳에는 창고를 지어요'],['i_paw','지도를 길게 누르면 상대 화면에 별 표시가 떠요']].map(([i,t])=>`<div><img src="rts/art/${i}.webp" alt="">${t}</div>`).join('')}
+function helpUI(){$('helpList').innerHTML=[['u_dog','내 친구를 누르면 골라요. 두 번 누르면 같은 친구가 모두 골라져요'],['i_star','고른 다음 땅을 누르면 가요. 먼지나 둥지를 누르면 싸워요'],['w_fish','일꾼을 고르고 연못·장작·반짝돌을 누르면 그걸 캐요'],['r_gold','금빛 바위를 누르고 문제를 맞히면 자원을 듬뿍 받아요'],['b_nest','방패가 약해지면 아빠와 '+esc(whoName('kid'))+'의 친구가 함께 둥지로 가요'],['b_lab','별빛 연구소를 지으면 큰 굴을 지을 수 있고, 친구를 더 강하게 키워요'],['r_wood','자원 더미는 시간이 지나면 다시 자라요. 먼 곳에는 창고를 지어요'],['dad_idle','왼쪽 위 대장 고양이를 누르면 대장을 골라요. 기술 단추는 문제를 맞히면 더 세져요'],['guard','거점 깃발 곁에 친구들이 머물면 차지해서 자원이 저절로 들어와요'],['camp_nest','야생 친구 자리에 내 친구가 가까이 가서 문제를 맞히면 친구가 돼요'],['b_market','고양이 시장에서 자원을 바꿔요. 셈을 맞히면 덤을 줘요'],['g_cat','본부를 올리면 친구를 더 많이 데려오고 고양이 기사를 만나요'],['i_heart','아빠 친구와 '+esc(whoName('kid'))+' 친구가 가까이 있으면 💞 둘 다 세져요'],['i_star','친구를 고른 채 왼쪽 아래 부대 단추를 누르면 저장돼요. 다시 누르면 한 번에 골라요'],['i_paw','지도를 길게 누르면 상대 화면에 별 표시가 떠요']].map(([i,t])=>`<div><img src="rts/art/${i}.webp" alt="">${t}</div>`).join('')}
 
 /* 이김·짐 */
 let wonShown=false,lostShown=false;
@@ -283,7 +307,7 @@ function bar(x,y,w,p,col){cx.fillStyle='rgba(40,25,10,.7)';cx.fillRect(x-w/2-2,y
 const SIDECOL={dad:'#4f8dff',kid:'#f07ea3'};
 function updFog(){if(!V)return;const R=RS.CS;let ch=false;const mark=(x,y,r)=>{const c0=Math.floor((x-r)/R),c1=Math.floor((x+r)/R),r0=Math.floor((y-r)/R),r1=Math.floor((y+r)/R);
   for(let cy=Math.max(0,r0);cy<=Math.min(RS.GH-1,r1);cy++)for(let cx2=Math.max(0,c0);cx2<=Math.min(RS.GW-1,c1);cx2++){const i=cy*RS.GW+cx2;if(fog[i])continue;if(Math.hypot(cx2*R+R/2-x,cy*R+R/2-y)<r){fog[i]=1;ch=true}}};
- for(const b of V.b)mark(b[3],b[4],440);for(const e of V.e)if(e[2]!=='m')mark(e[3],e[4],e[1]==='owl'?420:e[1]==='worker'?240:300);
+ for(const b of V.b)mark(b[3],b[4],440);for(const f of V.flags||[])if(f[3])mark(f[1],f[2],480);for(const e of V.e)if(e[2]!=='m')mark(e[3],e[4],e[1]==='owl'?420:e[1]==='worker'?240:300);
  if(ch||!fogCv){fogDirty=true}}
 function fogCanvas(){if(!fogCv){fogCv=document.createElement('canvas');fogCv.width=RS.GW;fogCv.height=RS.GH}
  if(fogDirty){fogDirty=false;const c=fogCv.getContext('2d');const id=c.createImageData(RS.GW,RS.GH);for(let i=0;i<fog.length;i++){id.data[i*4]=20;id.data[i*4+1]=28;id.data[i*4+2]=18;id.data[i*4+3]=fog[i]?0:190}c.putImageData(id,0,0)}return fogCv}
@@ -291,14 +315,14 @@ let lastWave=-1,lastSh=-1;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-(frame.t||now))/1000);frame.t=now;
  if($('game').hidden||!V)return;
  if(G&&ROLE!=='guest')hostTick(dt);
- updFog();hud();metUI();endUI();
+ updFog();hud();heroUI();metUI();endUI();
  ents=lerpMap();
  cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#1b2618';cx.fillRect(0,0,CW,CH);
  cx.save();cx.scale(cam.z,cam.z);cx.translate(-cam.x,-cam.y);
  for(let i=0;i<4;i++){const im=ART[`world${curMap}_${i}`];if(ok(im))cx.drawImage(im,(i%2)*W/2,(i>>1)*H/2,W/2+1,H/2+1)}
  const T=now/1000;
  // 짓기 자리
- if(placing){const M=MAPS.find(m=>m.id===curMap);const [hx,hy]=M.hq[mySide];cx.setLineDash([14,10]);cx.lineWidth=4;cx.strokeStyle='rgba(255,248,220,.9)';cx.beginPath();cx.arc(hx,hy,RS.BUILD_R,0,6.29);cx.stroke();for(const b of V.b)if(b[2]===mySide&&b[1]==='store'&&b[7]>=100){cx.beginPath();cx.arc(b[3],b[4],420,0,6.29);cx.stroke()}cx.setLineDash([])}
+ if(placing){const M=MAPS.find(m=>m.id===curMap);const [hx,hy]=M.hq[mySide];cx.setLineDash([14,10]);cx.lineWidth=4;cx.strokeStyle='rgba(255,248,220,.9)';cx.beginPath();cx.arc(hx,hy,V.buildR?V.buildR[mySide]:RS.BUILD_R,0,6.29);cx.stroke();for(const b of V.b)if(b[2]===mySide&&b[1]==='store'&&b[7]>=100){cx.beginPath();cx.arc(b[3],b[4],420,0,6.29);cx.stroke()}cx.setLineDash([])}
  // 그릴 것 모아 y 순서로
  const L=[];
  for(const n of V.n)L.push({y:n[3],f:()=>{drawImg(ART[NI[n[1]]],n[2],n[3]+40,NH[n[1]]);if(n[1]==='gold'){cx.globalAlpha=.5+.4*Math.sin(T*4);drawImg(ART.star,n[2]+40,n[3]-80,34);cx.globalAlpha=1}
@@ -308,27 +332,38 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-(fra
   if(id===selBld){cx.strokeStyle='rgba(120,255,140,.95)';cx.lineWidth=5;cx.beginPath();cx.ellipse(x,y+6,h*.5,h*.2,0,0,6.29);cx.stroke()}
   cx.globalAlpha=prog<100?.55:1;drawImg(im,x,y+50,h);cx.globalAlpha=1;
   if(hit){cx.fillStyle='rgba(255,80,60,.25)';cx.beginPath();cx.ellipse(x,y,70,40,0,0,6.29);cx.fill()}
-  if(k==='hq')drawImg(ART[s==='dad'?'dad_idle':'kid_idle'],x+(s==='dad'?110:-110),y+60,92,s==='kid');
+
   cx.fillStyle=SIDECOL[s];cx.beginPath();cx.arc(x,y+62,7,0,6.29);cx.fill();
   if(prog<100)bar(x,y-h+40,90,prog/100,'#ffd25a');else if(hp<mhp)bar(x,y-h+40,90,hp/mhp,hp/mhp>.4?'#7fd25a':'#ff6a4a');
-  if(ql&&qk){drawImg(ART[qk==='worker'?'w_none':qk.startsWith('up:')?'i_star':IMG[qk]],x,y-h+20,40);bar(x,y-h+26,50,qp/100,'#9ad0ff')}}})}
+  if(ql&&qk){drawImg(ART[qk==='worker'?'w_none':qk.startsWith('up:')||qk.startsWith('hq:')?'i_star':IMG[qk]],x,y-h+20,40);bar(x,y-h+26,50,qp/100,'#9ad0ff')}}})}
  for(const d of V.dens||[]){const [id,x,y,hp,mhp,hit]=d;if(hp<=0)continue;L.push({y,f:()=>{drawImg(ART.b_nest,x,y+40,150);bar(x,y-120,110,hp/mhp,'#b06cff');if(hit){cx.fillStyle='rgba(255,255,255,.3)';cx.beginPath();cx.arc(x,y-30,60,0,6.29);cx.fill()}}})}
  const N=V.nest;L.push({y:N[1],f:()=>{drawImg(ART.b_nest,N[0],N[1]+60,250);
   if(V.sh<2){cx.save();cx.globalAlpha=.28+.08*Math.sin(T*2);cx.fillStyle=V.sh===0?'#b8c6ff':'#ffe08a';cx.beginPath();cx.ellipse(N[0],N[1]-40,170,150,0,0,6.29);cx.fill();cx.globalAlpha=.8;cx.lineWidth=5;cx.strokeStyle=V.sh===0?'#e8eeff':'#ffd25a';if(V.sh===1)cx.setLineDash([20,14]);cx.stroke();cx.restore()}
   bar(N[0],N[1]-210,160,N[2]/N[3],'#b06cff');if(N[4]){cx.fillStyle='rgba(255,255,255,.3)';cx.beginPath();cx.arc(N[0],N[1]-60,110,0,6.29);cx.fill()}}});
- for(const E of ents){const e=E.a,[id,k,s,,,hp,mhp,carry,face,atk,flag,hit]=e;const x=E.x,y=E.y;
+ for(const f of V.flags||[]){const [id,x,y,own,cp,p]=f;L.push({y,f:()=>{const col=own?SIDECOL[own]:cp?SIDECOL[cp]:'#e9dcc0';
+   cx.save();cx.globalAlpha=.35;cx.fillStyle=col;cx.beginPath();cx.ellipse(x,y+4,170,64,0,0,6.29);cx.fill();cx.restore();
+   drawImg(ART.guard,x,y+10,150);cx.fillStyle=col;cx.strokeStyle='#5a3a1a';cx.lineWidth=3;cx.beginPath();cx.moveTo(x+44,y-150);cx.lineTo(x+92,y-136);cx.lineTo(x+44,y-120);cx.closePath();cx.fill();cx.stroke();
+   if(!own&&cp&&p>0){bar(x,y-170,110,p/100,SIDECOL[cp])}else if(own&&p<100)bar(x,y-170,110,p/100,SIDECOL[own])}})}
+ for(const c of V.camps||[]){const [id,x,y,wk,miss]=c;L.push({y,f:()=>{drawImg(ART.camp_nest,x,y+50,130);
+   if(wk){const h=(HT[wk]||80)*.85;drawImg(ART[IMG[wk]],x,y+18+Math.sin(T*3+id)*2,h,false,miss>0?.35:null);
+    cx.fillStyle='rgba(255,252,235,.95)';cx.strokeStyle='#5f8a3a';cx.lineWidth=3;cx.beginPath();cx.arc(x+h*.42,y-h-4,17,0,6.29);cx.fill();cx.stroke();cx.font='20px Jua';cx.textAlign='center';cx.fillStyle='#3d6a22';cx.fillText(miss>0?'💤':'🍃',x+h*.42,y-h+3)}}})}
+ {const rp=V.rally&&V.rally[mySide];if(rp)L.push({y:rp[1],f:()=>{cx.strokeStyle='#5a3a1a';cx.lineWidth=4;cx.beginPath();cx.moveTo(rp[0],rp[1]);cx.lineTo(rp[0],rp[1]-70);cx.stroke();cx.fillStyle=SIDECOL[mySide];cx.beginPath();cx.moveTo(rp[0],rp[1]-70);cx.lineTo(rp[0]+38,rp[1]-58);cx.lineTo(rp[0],rp[1]-46);cx.closePath();cx.fill();cx.stroke()}})}
+ for(const E of ents){const e=E.a,[id,k,s,,,hp,mhp,carry,face,atk,flag,hit]=e;const bits=e[12]|0;const x=E.x,y=E.y;
   if(s==='m'&&!flag)continue;
   L.push({y:y+(UNIT[k]&&UNIT[k].fly?120:0),f:()=>{
    const h=HT[k]||56;const bob=Math.sin(T*10+id)*2.5;
    if(s!=='m'){cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(x,y+2,h*.32,h*.12,0,0,6.29);cx.fill();
     cx.strokeStyle=SIDECOL[s];cx.lineWidth=3;cx.beginPath();cx.ellipse(x,y+2,h*.34,h*.13,0,0,6.29);cx.stroke()}
    if(sel.has(id)){cx.strokeStyle='#ffe14a';cx.lineWidth=4;cx.beginPath();cx.ellipse(x,y+2,h*.45,h*.18,0,0,6.29);cx.stroke()}
+   if(bits&2){cx.save();cx.globalAlpha=.35+.15*Math.sin(T*8);cx.fillStyle='#ffd84a';cx.beginPath();cx.ellipse(x,y+2,h*.5,h*.2,0,0,6.29);cx.fill();cx.restore()}
    const im=k==='worker'?ART[carry?RI[carry].replace('i_','w_'):'w_none']:ART[IMG[k]];
    const fy=UNIT[k]&&UNIT[k].fly?-36+Math.sin(T*4+id)*5:0;
    const sc=atk?1.12:1;
    drawImg(im,x,y+bob+fy,h*sc,s==='m'?face===0:face===1,k==='shade'?.6:null);
    if(hit){cx.globalAlpha=.4;drawImg(im,x,y+bob+fy,h*sc,face===1);cx.globalAlpha=1}
-   if(hp<mhp)bar(x,y-h+fy-6,h*.8,hp/mhp,s==='m'?'#b06cff':hp/mhp>.4?'#7fd25a':'#ff6a4a')}})}
+   if(hp<mhp)bar(x,y-h+fy-6,h*.8,hp/mhp,s==='m'?'#b06cff':hp/mhp>.4?'#7fd25a':'#ff6a4a')
+   if(bits&1){cx.font='18px Jua';cx.textAlign='center';cx.fillText('💞',x+h*.32,y-h*.75+fy)}
+   if(UNIT[k]&&UNIT[k].hero&&V.hero){cx.font='17px Jua';cx.textAlign='center';cx.fillStyle='#fff6d8';cx.strokeStyle='rgba(60,35,10,.8)';cx.lineWidth=4;const tx=`👑 ${V.hero[s].lv}`;cx.strokeText(tx,x,y-h-14+fy);cx.fillText(tx,x,y-h-14+fy)}}})}
  L.sort((a,b)=>a.y-b.y);for(const o of L)o.f();
  drawFx(T,dt);
  // 안개
@@ -349,6 +384,17 @@ function addFx(f){if(!f||typeof f!=='object')return;const t=performance.now()/10
  else if(f.k==='build')fx.push({k:'spark',x:f.x,y:f.y,t0:t,d:.8});
  else if(f.k==='gold')fx.push({k:'spark',x:f.x,y:f.y,big:1,t0:t,d:1.2});
  else if(f.k==='spike')fx.push({k:'ring',x:f.x,y:f.y,t0:t,d:.35});
+ else if(f.k==='lvup'){fx.push({k:'spark',x:f.x,y:f.y,big:1,t0:t,d:1});if(f.s===mySide){banner(`👑 대장 고양이 ${f.lv}단계!`,'더 튼튼하고 세졌어요',2400);ding(true)}}
+ else if(f.k==='herodown'){if(f.s===mySide)toast('대장 고양이가 지쳐서 본부로 돌아갔어요. 25초 뒤에 다시 와요')}
+ else if(f.k==='heroback'){fx.push({k:'spark',x:f.x,y:f.y,t0:t,d:.8});if(f.s===mySide)toast('대장 고양이가 다시 왔어요! 👑')}
+ else if(f.k==='cheer'){fx.push({k:'ring',x:f.x,y:f.y,c:'120,220,90',t0:t,d:.9,r:320});if(f.s!==mySide)toast(`📣 ${whoName(f.s)}의 대장 고양이가 응원했어요!`);ding(true)}
+ else if(f.k==='starfall'){fx.push({k:'ring',x:f.x,y:f.y,c:'255,215,80',t0:t,d:.9,r:280});for(let i=0;i<8;i++)fx.push({k:'spark',x:f.x+Math.cos(i*.8)*140*Math.random(),y:f.y+Math.sin(i*.8)*120*Math.random(),t0:t+i*.05,d:.7});ding(true)}
+ else if(f.k==='tame'){fx.push({k:'spark',x:f.x,y:f.y,big:1,t0:t,d:1});if(f.s===mySide){banner(`🍃 ${jo(UNIT[f.u].ko,'이','가')} 친구가 됐어요!`,'이제 내 친구예요',2600);ding(true);speak(UNIT[f.u].en)}else toast(`${whoName(f.s)}가 야생 ${jo(UNIT[f.u].ko,'을','를')} 길들였어요!`)}
+ else if(f.k==='tamemiss')fx.push({k:'ring',x:f.x,y:f.y,t0:t,d:.4});
+ else if(f.k==='flag'){fx.push({k:'spark',x:f.x,y:f.y-80,big:1,t0:t,d:1});banner(`🚩 ${whoName(f.s)}${f.s==='dad'?'가':'가'} 거점 깃발을 차지했어요!`,'4초마다 생선·장작 2개씩, 가끔 반짝돌도 들어와요',2800);ding(true)}
+ else if(f.k==='flaglost'){if(f.s===mySide)toast('먼지가 거점 깃발을 빼앗았어요! 다시 가서 차지해요')}
+ else if(f.k==='hqup'){if(f.s===mySide){banner(`🏰 본부 ${f.lv}단계!`,f.lv===2?'고양이 기사를 만날 수 있고, 친구도 더 많이 데려와요':'친구를 더 많이 데려오고 땅도 더 넓어졌어요',3000);ding(true)}else toast(`${whoName(f.s)}의 본부가 ${f.lv}단계가 됐어요!`)}
+ else if(f.k==='trade'){if(f.s===mySide){toast(`🛒 ${jo(RN[f.r],'을','를')} ${f.n}개 받았어요`);ding()}}
  else if(f.k==='boom')fx.push({k:'ring',x:f.x,y:f.y,c:'255,140,40',t0:t,d:.4});
  else if(f.k==='heal')fx.push({k:'txt',x:f.x,y:f.y-60,txt:'+',ic:'i_heart',t0:t,d:.8});
  else if(f.k==='up'){if(f.s===mySide){banner(`🔭 ${RS.UPG[f.u].ko} ${f.lv}단계!`,f.u==='carry'?'일꾼이 더 많이 날라요':'친구들이 더 강해졌어요',2400);ding(true)}}
@@ -365,7 +411,7 @@ function drawFx(T,dt){fx=fx.filter(f=>T<f.t0+f.d);
   else if(f.k==='poof'){cx.fillStyle=`rgba(80,80,90,${.5*(1-p)})`;for(let i=0;i<6;i++){const a=i*1.05,r=(f.big?60:28)*p;cx.beginPath();cx.arc(f.x+Math.cos(a)*r,f.y-20+Math.sin(a)*r*.6,(f.big?26:14)*(1-p*.5),0,6.29);cx.fill()}}
   else if(f.k==='txt'){cx.globalAlpha=1-p;drawImg(ART[f.ic],f.x-18,f.y-p*50,30);cx.fillStyle='#fff8e8';cx.strokeStyle='#5a3a18';cx.lineWidth=4;cx.font='26px "Baloo 2",Jua';cx.textAlign='left';cx.strokeText(f.txt,f.x,f.y-p*50-8);cx.fillText(f.txt,f.x,f.y-p*50-8);cx.globalAlpha=1}
   else if(f.k==='spark'){cx.globalAlpha=1-p;for(let i=0;i<6;i++){const a=i*1.05+p*2,r=(f.big?90:50)*p;drawImg(ART.i_star,f.x+Math.cos(a)*r,f.y-30+Math.sin(a)*r,f.big?30:20)}cx.globalAlpha=1}
-  else if(f.k==='ring'){cx.strokeStyle=`rgba(${f.c||'160,110,60'},${1-p})`;cx.lineWidth=5;cx.beginPath();cx.ellipse(f.x,f.y,62*p+10,28*p+6,0,0,6.29);cx.stroke()}
+  else if(f.k==='ring'){cx.strokeStyle=`rgba(${f.c||'160,110,60'},${1-p})`;cx.lineWidth=5;cx.beginPath();cx.ellipse(f.x,f.y,(f.r||62)*p+10,(f.r||62)*.45*p+6,0,0,6.29);cx.stroke()}
   else if(f.k==='met'){const y=f.y-400*(1-p);drawImg(ART.i_star,f.x+120*(1-p),y,40);if(p>.85){cx.fillStyle='rgba(255,230,120,.5)';cx.beginPath();cx.arc(f.x,f.y-20,50,0,6.29);cx.fill()}}}
  pings=pings.filter(g=>T<g.t0+5);
  for(const g of pings){const p=((T-g.t0)%1);cx.strokeStyle=SIDECOL[g.s];cx.lineWidth=6;cx.globalAlpha=1-p;cx.beginPath();cx.arc(g.x,g.y,30+p*70,0,6.29);cx.stroke();cx.globalAlpha=1;drawImg(ART.i_star,g.x,g.y+18,46)}
@@ -374,7 +420,7 @@ function drawMini(){const w=mini.width,h=mini.height,sx=w/W,sy=h/H;const im=ART[
  mx.globalAlpha=.75;mx.imageSmoothingEnabled=true;mx.drawImage(fogCanvas(),0,0,w,h);mx.globalAlpha=1;
  const dot=(x,y,c,r)=>{mx.fillStyle=c;mx.beginPath();mx.arc(x*sx,y*sy,r*DPR,0,6.29);mx.fill()};
  for(const b of V.b)dot(b[3],b[4],SIDECOL[b[2]],b[1]==='hq'?6:4);
- dot(V.nest[0],V.nest[1],'#4a3a5a',7);for(const d of V.dens||[])if(d[3]>0)dot(d[1],d[2],'#5a4a6a',4.5);
+ dot(V.nest[0],V.nest[1],'#4a3a5a',7);for(const f of V.flags||[])dot(f[1],f[2],f[3]?SIDECOL[f[3]]:'#f4ead2',5);for(const c of V.camps||[])if(c[3])dot(c[1],c[2],'#7ccf4a',4);for(const d of V.dens||[])if(d[3]>0)dot(d[1],d[2],'#5a4a6a',4.5);
  for(const e of V.e){if(e[2]==='m'){if(e[10])dot(e[3],e[4],'#2a1a2a',2.5)}else dot(e[3],e[4],SIDECOL[e[2]],e[1]==='worker'?1.5:2.5)}
  for(const g of pings){mx.strokeStyle='#ffe14a';mx.lineWidth=2*DPR;mx.beginPath();mx.arc(g.x*sx,g.y*sy,6*DPR,0,6.29);mx.stroke()}
  mx.strokeStyle='#fff8e8';mx.lineWidth=2*DPR;mx.strokeRect(cam.x*sx,cam.y*sy,CW/cam.z*sx,CH/cam.z*sy)}
@@ -382,21 +428,43 @@ function drawMini(){const w=mini.width,h=mini.height,sx=w/W,sy=h/H;const im=ART[
 /* ---------- 위 알림줄 ---------- */
 let hudKey='';
 function hud(){const r=myRes();const c=V.cnt[mySide];const wv=V.wave;
- const k=[r.f,r.w,r.g,c.f,wv.next,V.sh,V.shAt,V.nest[2]].join();if(k===hudKey)return;hudKey=k;
- $('hF').textContent=r.f;$('hW').textContent=r.w;$('hG').textContent=r.g;$('hU').textContent=`${c.f}/${RS.CAP_F}`;
+ const k=[r.f,r.w,r.g,c.f,wv.next,V.sh,V.shAt,V.nest[2],V.cap&&V.cap[mySide]].join();if(k===hudKey)return;hudKey=k;
+ $('hF').textContent=r.f;$('hW').textContent=r.w;$('hG').textContent=r.g;$('hU').textContent=`${c.f}/${V.cap?V.cap[mySide]:RS.CAP_F}`;
  const nx=Math.max(0,wv.next);const mm=`${Math.floor(nx/60)}:${String(nx%60).padStart(2,'0')}`;
  const hw=$('hWave');hw.className='pill'+(nx<=20?' warn':'');hw.innerHTML=`<img src="rts/art/m_soot.webp" alt="">${nx<=20?'곧 와요':'먼지까지'} <span class="en">${mm}</span>`;
  const hn=$('hNest');const sa=Math.max(0,V.shAt);
  hn.innerHTML=`<img src="rts/art/b_nest.webp" alt="">`+(V.sh===0?`방패 <span class="en">${Math.floor(sa/60)}:${String(sa%60).padStart(2,'0')}</span>`:V.sh===1?'둘이 함께 가요!':`둥지 <span class="en">${Math.round(V.nest[2]/V.nest[3]*100)}%</span>`);
  hn.className='pill'+(V.sh===1?' warn':' calm')}
 
+/* ---------- 대장 고양이 단추 ---------- */
+let heroKey='';
+function heroUI(){if(!V||!V.hero)return;const H=V.hero[mySide];const k=[H.lv,H.xp,H.cd,H.back].join();if(k===heroKey)return;heroKey=k;
+ const pb=$('hpB'),sb=$('skB');pb.classList.toggle('off',!!H.back);
+ pb.innerHTML=`<img src="rts/art/${mySide==='dad'?'dad_idle':'kid_idle'}.webp" alt=""><span>${H.back?`<span class="en">${H.back}</span>초 뒤`:`👑 ${H.lv}`}${H.nx&&!H.back?`<span class="xp"><i style="width:${Math.min(100,Math.round(H.xp/H.nx*100))}%"></i></span>`:''}</span>`;
+ const nm=mySide==='dad'?'📣 응원':'✨ 별빛';sb.classList.toggle('ready',!H.cd&&!H.back);sb.classList.toggle('off',!!H.back);
+ sb.innerHTML=H.cd?`${nm} <span class="en">${H.cd}</span>초`:nm}
+$('hpB').onclick=()=>{const h=V&&V.e.find(e=>e[2]===mySide&&e[1]==='hero_'+mySide);if(!h){toast('대장 고양이가 본부에서 쉬는 중이에요');return}
+ selBld=null;sel=new Set([h[0]]);drawSel();cam.x=h[3]-CW/cam.z/2;cam.y=h[4]-CH/cam.z/2;clampCam();speak('cat')};
+$('skB').onclick=()=>{if(!V||!V.hero)return;const H=V.hero[mySide];if(H.back){toast('대장 고양이가 쉬는 중이에요');return}if(H.cd){toast(`${H.cd}초 뒤에 다시 쓸 수 있어요`);return}
+ const dad=mySide==='dad';askQ(dad?'📣 대장 고양이의 응원 함성':'✨ 대장 고양이의 별빛 소나기',dad?'곁의 친구들(둘 다!)이 낫고 더 세져요. 맞히면 두 배!':'곁의 먼지에게 별빛이 쏟아져요. 맞히면 두 배!',good=>{if(good!==null)act({t:'skill',good:!!good})})};
+/* ---------- 부대 단추 ---------- */
+function grpUI(){document.querySelectorAll('#grp button').forEach(b=>{const g=+b.dataset.g;const ids=groups[g].filter(id=>!V||V.e.some(e=>e[0]===id));groups[g]=ids;b.classList.toggle('has',!!ids.length);b.innerHTML=`${g+1}<small>${ids.length?ids.length+'마리':'부대'}</small>`})}
+{let downT=0,lastG=-1,lastT=0;document.querySelectorAll('#grp button').forEach(b=>{const g=+b.dataset.g;
+ b.onpointerdown=()=>{downT=performance.now()};
+ b.onclick=()=>{const now=performance.now(),long=now-downT>600;const ids=groups[g].filter(id=>V&&V.e.some(e=>e[0]===id));
+  if((long||!ids.length)&&sel.size){groups[g]=[...sel];toast(`${g+1}번 부대에 ${sel.size}마리를 저장했어요`);grpUI();return}
+  if(!ids.length){toast('친구를 고른 다음 누르면 부대로 저장돼요');return}
+  selBld=null;sel=new Set(ids);drawSel();
+  if(lastG===g&&now-lastT<450){const es=V.e.filter(e=>sel.has(e[0]));const mx=es.reduce((a,e)=>a+e[3],0)/es.length,my=es.reduce((a,e)=>a+e[4],0)/es.length;cam.x=mx-CW/cam.z/2;cam.y=my-CH/cam.z/2;clampCam()}
+  else toast(`${g+1}번 부대 ${ids.length}마리! 두 번 누르면 그곳으로 가요`);lastG=g;lastT=now}})}
+setInterval(()=>{if(!$('game').hidden&&V)grpUI()},1500);
 /* ---------- 고른 친구 ---------- */
 function drawSel(){const ids=[...sel];const es=V?V.e.filter(e=>sel.has(e[0])):[];sel=new Set(es.map(e=>e[0]));
  const el=$('selB');$('allB').classList.toggle('on',!!sel.size);
  if(!sel.size){const b=selBld&&V?V.b.find(b=>b[0]===selBld):null;if(!b){selBld=null;el.hidden=true;return}
   const nm=b[1]==='hq'?'본부':BLD[b[1]].ko,im=b[1]==='hq'?(b[2]==='dad'?'b_hq_dad':'b_hq_kid'):BIMG[b[1]];const busy=b[8]?` · 만드는 중 ${b[10]}%`:'';
-  el.hidden=false;el.innerHTML=`<img src="rts/art/${im}.webp" alt=""><span>${nm}</span> <span class="qleft">체력 ${Math.ceil(b[5])}/${b[6]}${busy}</span><button id="selO">열기</button><button id="selX">✕</button>`;
-  $('selO').onclick=()=>openBld(b);$('selX').onclick=()=>{selBld=null;drawSel()};return}
+  el.hidden=false;el.innerHTML=`<img src="rts/art/${im}.webp" alt=""><span>${nm}</span> <span class="qleft">체력 ${Math.ceil(b[5])}/${b[6]}${busy}</span><button id="selO">열기</button>${['hq','house','den'].includes(b[1])?'<button id="selF">🚩 모이는 곳</button>':''}<button id="selX">✕</button>`;
+  $('selO').onclick=()=>openBld(b);if($('selF'))$('selF').onclick=()=>{rallying=true;banner('🚩 새 친구가 모일 곳을 눌러요','지도에서 원하는 자리를 누르면 깃발이 꽂혀요',2600)};$('selX').onclick=()=>{selBld=null;drawSel()};return}
  const cnt={};for(const e of es)cnt[e[1]]=(cnt[e[1]]||0)+1;
  el.hidden=false;el.innerHTML=Object.entries(cnt).map(([k,n])=>`<img src="rts/art/${k==='worker'?'w_none':IMG[k]}.webp" alt=""><span><span class="en">${UNIT[k].en}</span> ${n}</span>`).join(' ')+` <span class="qleft">갈 곳을 눌러요</span><button id="selX">✕</button>`;
  $('selX').onclick=()=>{sel.clear();drawSel()}}
@@ -420,6 +488,7 @@ window.addEventListener('keydown',e=>{if($('game').hidden)return;const s=60/cam.
 function hitEnt(x,y,pred){let best=null,bd=1e9;for(const E of ents){const e=E.a;if(!pred(e))continue;const h=HT[e[1]]||56;const fy=UNIT[e[1]]&&UNIT[e[1]].fly?-36:0;const d=Math.hypot(E.x-x,(E.y+fy-h*.4)-y);if(d<Math.max(36,h*.6)&&d<bd){bd=d;best=E}}return best}
 function tap(x,y){if(!V||V.ph!=='play')return;const T=performance.now()/1000;
  if(placing){const k=placing;placing=null;act({t:'bd',k,x:Math.round(x),y:Math.round(y)});return}
+ if(rallying){rallying=false;act({t:'rally',x:Math.round(x),y:Math.round(y)});marks.push({x,y,t0:T,c:SIDECOL[mySide]});toast('🚩 새 친구가 여기로 모여요');return}
  // 내 친구·일꾼
  const me=hitEnt(x,y,e=>e[2]===mySide);
  if(me){const e=me.a;const k=e[1];
@@ -442,6 +511,17 @@ function tap(x,y){if(!V||V.ph!=='play')return;const T=performance.now()/1000;
   if(wk.length){act({t:'o',ids:wk,x:n[2],y:n[3],tk:'node',tid:n[0]});marks.push({x:n[2],y:n[3]+30,t0:T});toast(`일꾼이 ${jo(RN[{fish:'f',wood:'w',gem:'g'}[n[1]]],'을','를')} 캐러 가요`);return}
   if(!sel.size){toast(`${jo(RN[{fish:'f',wood:'w',gem:'g'}[n[1]]],'이','가')} ${n[4]}개 남았어요. 일꾼을 고르고 누르면 캐요`);return}
   break}}
+ // 야생 친구 자리
+ for(const c of V.camps||[]){if(Math.hypot(c[1]-x,c[2]-40-y)>100)continue;
+  if(!c[3]){toast('야생 친구 자리예요. 조금 있으면 새 친구가 찾아와요');return}
+  const near=V.e.some(e=>e[2]===mySide&&Math.hypot(e[3]-c[1],e[4]-c[2])<380);
+  if(!near){if(sel.size){act({t:'o',ids:[...sel],x:c[1],y:c[2]+120,tk:'',tid:0});marks.push({x:c[1],y:c[2]+120,t0:T});toast('가까이 가면 다시 눌러 길들여요')}else toast(`야생 ${UNIT[c[3]].ko}예요. 내 친구나 일꾼이 가까이 가야 길들일 수 있어요`);return}
+  if(c[4]>0){toast(`${UNIT[c[3]].ko}가 숨어 있어요. ${c[4]}초 뒤에 다시 해 봐요`);return}
+  speak(UNIT[c[3]].en);askQ(`🍃 야생 ${UNIT[c[3]].ko} 길들이기`,'맞히면 내 친구가 돼요!',good=>{if(good!==null)act({t:'tame',id:c[0],good:!!good})});return}
+ // 거점 깃발
+ for(const f of V.flags||[]){if(Math.hypot(f[1]-x,f[2]-50-y)>90)continue;
+  if(sel.size){act({t:'o',ids:[...sel],x:f[1],y:f[2]+60,tk:'',tid:0});marks.push({x:f[1],y:f[2]+60,t0:T});toast('깃발 곁에 머물면 차지해요')}
+  else toast(f[3]?`${whoName(f[3])}의 깃발이에요. 4초마다 생선·장작 2개씩 들어와요`:'거점 깃발이에요. 친구들이 곁에 머물면 차지해요');return}
  // 상대 기지 건물
  if(!sel.size){const b=bldHit(x,y,false);if(b){toast(`${whoName(b[2])} 기지예요`);return}}
  if(!sel.size&&selBld){selBld=null;drawSel()}
@@ -456,5 +536,5 @@ setInterval(()=>{if(!$('game').hidden&&V)drawSel()},500);
 requestAnimationFrame(frame);
 homeUI();
 /* 자동 시험용 (tools/ui-test.js) */
-window.RTS_DEBUG={G:()=>G,V:()=>V,cam,sel:()=>sel,setSel:a=>{sel=new Set(a)},selBld:()=>selBld};
+window.RTS_DEBUG={G:()=>G,V:()=>V,cam,sel:()=>sel,setSel:a=>{sel=new Set(a)},selBld:()=>selBld,qi:()=>quiz?quiz.q.choices.findIndex(c=>checkQ(quiz.q,c.v)):-1,groups:()=>groups};
 })();

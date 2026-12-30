@@ -1,6 +1,6 @@
-/* 냥냥 모닥불 지키기 — 초등 3학년 문제 만들기 (docs/CAMPFIRE.md 3장, 화면과 상관없는 순수 함수)
+/* 냥냥 기지 대작전 — 문제 만들기 (모닥불 게임의 문제에서 나눗셈을 뺀 것. 초등 2학년이라 나눗셈은 내지 않음) (docs/CAMPFIRE.md 3장, 화면과 상관없는 순수 함수)
    Q3.make({subj:'math'|'en'|'know'|'mix'}, rnd) → {kind, subj, title, text, say, big, choices:[{v,label,em}], answer, explain}
-   - 수학: 세 자리 덧셈·뺄셈(받아올림·받아내림 포함), 두 자리×한 자리, 나눗셈(구구 범위, 3-2 나머지),
+   - 수학: 세 자리 덧셈·뺄셈(받아올림·받아내림 포함), 두 자리×한 자리, 
            분수 읽기, 단위(cm·mm, km·m, L·mL, kg·g), 시간 더하기, 모닥불 이야기 문장제
    - 영어: 단어 듣고 그림 고르기, 짧은 문장 듣고 그림 고르기, 그림 보고 문장 고르기 (철자 입력 없음)
    - 상식: 3학년 과학·생활 상식 은행
@@ -20,10 +20,6 @@ const MATH={
  add(r){const a=ri(r,128,689),b=ri(r,105,309);const ans=a+b;return{title:'세 자리 덧셈',text:`${a} + ${b} = ?`,choices:num3(r,ans),answer:ans,explain:`${a} + ${b} = ${ans}`}},
  sub(r){const a=ri(r,402,935),b=ri(r,118,a-60);const ans=a-b;return{title:'세 자리 뺄셈',text:`${a} − ${b} = ?`,choices:num3(r,ans),answer:ans,explain:`${a} − ${b} = ${ans}`}},
  mul(r){const a=ri(r,12,49),b=ri(r,3,9);const ans=a*b;return{title:'곱셈',text:`${a} × ${b} = ?`,choices:num3(r,ans),answer:ans,explain:`${a} × ${b} = ${ans}`}},
- div(r){const b=ri(r,3,9),q=ri(r,3,9);const a=b*q;return{title:'나눗셈',text:`${a} ÷ ${b} = ?`,choices:opts(r,q,[q-1,q+1,q+2,b]),answer:q,explain:`${b} × ${q} = ${a} 이니까 ${a} ÷ ${b} = ${q}`}},
- divr(r){const b=ri(r,3,7),q=ri(r,3,9),m=ri(r,1,b-1);const a=b*q+m;const ans=`몫 ${q}, 나머지 ${m}`;
-  const w=[`몫 ${q}, 나머지 ${m+1>=b?m-1||b-1:m+1}`,`몫 ${q+1}, 나머지 ${m}`,`몫 ${q-1}, 나머지 ${m}`];
-  return{title:'나머지가 있는 나눗셈',text:`${a} ÷ ${b} = ?`,choices:opts(r,ans,w),answer:ans,explain:`${b} × ${q} = ${b*q}, 남는 수는 ${m}`}},
  frac(r){const n=pick(r,[2,3,4,5,6,8]),m=ri(r,1,n-1);const pie='🟧'.repeat(m)+'⬜'.repeat(n-m);const ans=`${m}/${n}`;
   return{title:'분수',text:`색칠한 부분은 전체의 얼마일까요?`,big:pie,choices:opts(r,ans,[`${n-m}/${n}`,`${m}/${n+1}`,`${n}/${m}`].filter(x=>x!==ans)),answer:ans,explain:`똑같이 ${n}칸 중 ${m}칸 → ${m}/${n}`}},
  unit(r){const t=pick(r,[
@@ -38,8 +34,7 @@ const MATH={
  story(r){const t=pick(r,[
    ()=>{const a=ri(r,135,480),b=ri(r,120,390);return[`장작이 ${a}개 있었는데 아빠 고양이가 ${b}개를 더 가져왔어요. 장작은 모두 몇 개일까요?`,a+b,'🪵',`${a} + ${b} = ${a+b}`]},
    ()=>{const a=ri(r,420,900),b=ri(r,130,a-80);return[`별사탕이 ${a}개 있었는데 등불 탑을 짓느라 ${b}개를 썼어요. 남은 별사탕은 몇 개일까요?`,a-b,'🍬',`${a} − ${b} = ${a-b}`]},
-   ()=>{const a=ri(r,12,38),b=ri(r,3,8);return[`도토리 망루 한 개에 도토리가 ${a}개씩 들어가요. 망루 ${b}개에는 도토리가 모두 몇 개 필요할까요?`,a*b,'🌰',`${a} × ${b} = ${a*b}`]},
-   ()=>{const b=ri(r,3,8),q=ri(r,3,9);return[`털실 뭉치 ${b*q}개를 투석기 ${b}대에 똑같이 나누어 담으면 한 대에 몇 개씩일까요?`,q,'🧶',`${b*q} ÷ ${b} = ${q}`]}])();
+   ()=>{const a=ri(r,12,38),b=ri(r,3,8);return[`도토리 망루 한 개에 도토리가 ${a}개씩 들어가요. 망루 ${b}개에는 도토리가 모두 몇 개 필요할까요?`,a*b,'🌰',`${a} × ${b} = ${a*b}`]}])();
   return{title:'모닥불 이야기 문제',text:t[0],big:t[2],choices:num3(r,t[1]),answer:t[1],explain:t[3]}},
 };
 
