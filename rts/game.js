@@ -294,6 +294,21 @@ const cv=$('cv'),cx=cv.getContext('2d'),mini=$('mini'),mx=mini.getContext('2d');
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);CW=cv.clientWidth;CH=cv.clientHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);
  mini.width=mini.clientWidth*DPR;mini.height=mini.clientHeight*DPR;cam.z=Math.max(.3,Math.min(1.25,cam.z||CH/950));clampCam()}
 window.addEventListener('resize',()=>{if(!$('game').hidden)resize()});
+/* 전체 화면: 안드로이드 크롬·아이패드는 단추로, 아이폰은 홈 화면에 추가해서 */
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const fsCan=()=>{const d=document.documentElement;return !!(d.requestFullscreen||d.webkitRequestFullscreen)&&document.fullscreenEnabled!==false};
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function fsHelp(){toast(IOS?'이 기기에서는 전체 화면 단추가 안 돼요. Safari의 공유 단추 → 홈 화면에 추가로 열면 주소창 없이 넓게 열려요':'전체 화면이 안 돼요. 브라우저 메뉴의 홈 화면에 추가(앱 설치)로 열면 주소창 없이 열려요')}
+function toggleFS(){const d=document.documentElement;
+ if(fsOn()){const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document);return}
+ if(!fsCan()){fsHelp();return}
+ try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(fsHelp)}catch(e){fsHelp()}}
+function fsUI(){const on=fsOn();for(const id of ['fsB','fsH']){const b=$(id);if(!b)continue;b.classList.toggle('on',on);b.setAttribute('aria-label',on?'전체 화면 끄기':'전체 화면')}
+ $('fsB').textContent=on?'🗗':'⛶';$('fsH').textContent=on?'🗗 작게 보기':'⛶ 전체 화면';
+ if(window.matchMedia&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches&&!on){$('fsH').hidden=true}
+ setTimeout(()=>{if(!$('game').hidden)resize()},120)}
+$('fsB').onclick=toggleFS;$('fsH').onclick=toggleFS;
+document.addEventListener('fullscreenchange',fsUI);document.addEventListener('webkitfullscreenchange',fsUI);fsUI();
 function clampCam(){const vw=CW/cam.z,vh=CH/cam.z;cam.x=vw>=W?(W-vw)/2:Math.max(0,Math.min(W-vw,cam.x));cam.y=vh>=H?(H-vh)/2:Math.max(0,Math.min(H-vh,cam.y))}
 function centerOn(x,y){cam.x=x-CW/cam.z/2;cam.y=y-CH/cam.z/2;clampCam()}
 const toW=(sx,sy)=>({x:cam.x+sx/cam.z,y:cam.y+sy/cam.z});
@@ -470,7 +485,7 @@ function drawSel(){const ids=[...sel];const es=V?V.e.filter(e=>sel.has(e[0])):[]
  $('selX').onclick=()=>{sel.clear();drawSel()}}
 
 /* ---------- 손가락 ---------- */
-const ptr=new Map();let drag=null,pinch=null,lp=null,lastTap={id:0,t:0};
+const ptr=new Map();let drag=null,pinch=null,lp=null,lastTap={id:0,k:'',t:0,x:0,y:0};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
  if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z};drag=null;clearTimeout(lp);return}
  drag={x0:e.offsetX,y0:e.offsetY,x:e.offsetX,y:e.offsetY,moved:false,long:false};
@@ -492,9 +507,10 @@ function tap(x,y){if(!V||V.ph!=='play')return;const T=performance.now()/1000;
  // 내 친구·일꾼
  const me=hitEnt(x,y,e=>e[2]===mySide);
  if(me){const e=me.a;const k=e[1];
-  if(lastTap.id===e[0]&&T-lastTap.t<.45){const vw=CW/cam.z,vh=CH/cam.z;sel=new Set(ents.filter(E=>E.a[2]===mySide&&E.a[1]===k&&E.x>cam.x&&E.x<cam.x+vw&&E.y>cam.y&&E.y<cam.y+vh).map(E=>E.a[0]));toast(`${UNIT[k].ko} ${sel.size}마리를 골랐어요`)}
+  if(lastTap.k===k&&T-lastTap.t<.55&&Math.hypot(lastTap.x-x,lastTap.y-y)<90/cam.z){const vw=CW/cam.z,vh=CH/cam.z;sel=new Set(ents.filter(E=>E.a[2]===mySide&&E.a[1]===k&&E.x>cam.x&&E.x<cam.x+vw&&E.y>cam.y&&E.y<cam.y+vh).map(E=>E.a[0]));toast(`${UNIT[k].ko} ${sel.size}마리를 골랐어요`)}
   else{if(sel.has(e[0])&&sel.size===1)sel.clear();else{sel=new Set([e[0]]);speak(UNIT[k].en)}}
-  selBld=null;lastTap={id:e[0],t:T};drawSel();return}
+  selBld=null;lastTap={id:e[0],k,t:T,x,y};drawSel();return}
+ lastTap.t=0;
  // 내 건물: 친구를 고른 중이어도 건물로 바로 바꿔요
  {const b=bldHit(x,y,true);if(b){sel.clear();selBld=b[0];drawSel();openBld(b);return}}
  // 먼지

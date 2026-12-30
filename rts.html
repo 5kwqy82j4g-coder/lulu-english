@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>냥냥 기지 대작전</title>
 <meta name="theme-color" content="#2b3a24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="rts.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <meta name="claude:search" content="그림책풍 손그림 그림체의 협동 전략 게임 미리보기. 아빠 고양이와 아이 고양이가 넓은 숲 양쪽에 기지를 하나씩 맡아 일꾼으로 생선·장작·반짝돌을 캐고, 집·연구소·큰 굴·망루·창고·양식장을 지으며, 문제를 맞혀 강아지·곰·다람쥐·여우 등 동물 친구 8종을 바로 만들고, 먼지 무리를 막은 뒤 둘의 친구가 함께 가야 깨지는 먼지 구름 둥지를 무너뜨린다. 지도 두 장(도토리 숲, 갈대 연못), 태블릿 두 대를 방 번호로 연결.">
 <script>/* 설치한 Lulu 앱 창 안에서 열렸을 때 시작 화면에서 멈추지 않게: tower.html 과 같은 처리 */
@@ -68,6 +72,8 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
 .pill.calm{background:linear-gradient(#6a8fd6,#4b6fb0);box-shadow:0 3px 0 #33508a}
 @keyframes pulse{to{transform:scale(1.06)}}
 .top .grow{flex:1}
+#fsB{pointer-events:auto;min-height:46px;min-width:52px;padding:4px 10px;font-size:22px;border-radius:14px}
+.corner.fsc{left:auto;right:auto;left:12px}
 #pzB{pointer-events:auto;min-height:46px;min-width:52px;padding:4px 12px;font-size:20px;border-radius:14px}
 #mini{position:absolute;right:10px;top:calc(62px + env(safe-area-inset-top));width:200px;height:150px;border:4px solid #8a5a2b;border-radius:12px;box-shadow:0 4px 0 rgba(0,0,0,.3);z-index:3;background:#4d6b34;touch-action:none}
 @media (max-width:760px){#mini{width:132px;height:99px}}
@@ -129,6 +135,7 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
 <body>
 <section id="home" class="scr">
  <button class="corner" id="parentB">⚙️ 부모 메뉴</button>
+ <button class="corner fsc" id="fsH" aria-label="전체 화면">⛶ 전체 화면</button>
  <h1>냥냥 기지 대작전</h1>
  <div class="paper">
   <p class="sub">넓은 숲 양쪽에 기지를 하나씩 맡아요. 꼬마 일꾼이 생선·장작·반짝돌을 캐 오면 집과 연구소를 짓고, 강아지·곰·다람쥐·여우 같은 동물 친구 8종을 만들어 먼지 무리를 막아요. 자원은 시간이 지나면 다시 자라요. 마지막엔 둘의 친구가 함께 가야 먼지 구름 둥지의 방패가 깨져요!</p>
@@ -177,6 +184,7 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
   <span class="pill" id="hWave"></span>
   <span class="pill calm" id="hNest"></span>
   <span class="grow"></span>
+  <button class="btn alt" id="fsB" aria-label="전체 화면">⛶</button>
   <button class="btn alt" id="pzB" aria-label="멈춤">⏸</button>
  </div>
  <canvas id="mini" aria-label="작은 지도"></canvas>
@@ -202,15 +210,15 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
 <div class="toast" id="toast" hidden></div>
 <div id="banner"></div>
 
-<script src="shared/content.js?v=20261230-100912"></script>
-<script src="shared/voice.js?v=20261230-100912"></script>
+<script src="shared/content.js?v=20261230-103502"></script>
+<script src="shared/voice.js?v=20261230-103502"></script>
 <script>/* Claude 앱 미리보기 안에서는 기기 음성(speechSynthesis)이 없을 수 있어 Claude 목소리를 씀: voice.js 의 T. GitHub Pages 에서는 claude 가 없어 그냥 넘어감 */
 (function(){var tried=0;function hook(){if(typeof T==='undefined'||T||tried>3)return;try{if(window.claude&&claude.use){tried++;claude.use('tts').then(function(t){if(t)T=t}).catch(function(){})}}catch(e){}}
 hook();window.addEventListener('pointerdown',hook,true)})();</script>
-<script src="camp/net.js?v=20261230-100912"></script>
-<script src="rts/quiz.js?v=20261230-100912"></script>
-<script src="rts/maps.js?v=20261230-100912"></script>
-<script src="rts/sim.js?v=20261230-100912"></script>
-<script src="rts/game.js?v=20261230-100912"></script>
+<script src="camp/net.js?v=20261230-103502"></script>
+<script src="rts/quiz.js?v=20261230-103502"></script>
+<script src="rts/maps.js?v=20261230-103502"></script>
+<script src="rts/sim.js?v=20261230-103502"></script>
+<script src="rts/game.js?v=20261230-103502"></script>
 </body>
 </html>

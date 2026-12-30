@@ -1,0 +1,19 @@
+{
+  "name": "냥냥 기지 대작전",
+  "short_name": "냥냥 기지",
+  "description": "두 태블릿으로 함께하는 동물 친구 협동 전략 게임",
+  "start_url": "./rts.html",
+  "scope": "./rts",
+  "id": "./rts.html",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "lang": "ko",
+  "background_color": "#2b3a24",
+  "theme_color": "#2b3a24",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
