@@ -72,6 +72,8 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
 .pill.calm{background:linear-gradient(#6a8fd6,#4b6fb0);box-shadow:0 3px 0 #33508a}
 @keyframes pulse{to{transform:scale(1.06)}}
 .top .grow{flex:1}
+#musB{pointer-events:auto;min-height:46px;min-width:52px;padding:4px 10px;font-size:22px;border-radius:14px}#musB.off{opacity:.7}
+.corner.msc{right:auto;left:150px}
 #fsB{pointer-events:auto;min-height:46px;min-width:52px;padding:4px 10px;font-size:22px;border-radius:14px}
 .corner.fsc{left:auto;right:auto;left:12px}
 #pzB{pointer-events:auto;min-height:46px;min-width:52px;padding:4px 12px;font-size:20px;border-radius:14px}
@@ -95,6 +97,9 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
 #selB img{height:32px}#selB button{border:0;background:#f3e2bf;border-radius:12px;padding:4px 12px;font-size:18px}
 #mq{position:absolute;left:10px;top:calc(60px + env(safe-area-inset-top));width:min(340px,44vw);z-index:4;background:var(--paper);border:5px solid #6a6fd6;border-radius:22px;padding:8px 12px 12px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.3)}
 #mq h3{margin:0;font-weight:400;font-size:20px;color:#4b4fb0}
+#bq{position:absolute;left:10px;top:calc(176px + env(safe-area-inset-top));width:min(300px,40vw);z-index:4;background:var(--paper);border:5px solid #e0a32a;border-radius:22px;padding:8px 12px 12px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+#bq.open{top:calc(60px + env(safe-area-inset-top));width:min(340px,44vw)}#bq h3{margin:0;font-weight:400;font-size:19px;color:#b06c10}#bq .x{position:absolute;right:6px;top:4px}
+#bq .qt{font-size:17px}#bq .qmath{font-size:30px}#bq .qbig{font-size:32px}#bq .qo{min-height:44px;font-size:19px}#bq .qc.em .qo{min-height:60px;font-size:34px}#bq .btn{margin-top:6px}
 /* 문제 */
 .qleft{font-size:15px;color:var(--soft)}
 .qt{font-size:21px;line-height:1.35;margin:6px 0 2px;word-break:keep-all}
@@ -136,6 +141,7 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
 <section id="home" class="scr">
  <button class="corner" id="parentB">⚙️ 부모 메뉴</button>
  <button class="corner fsc" id="fsH" aria-label="전체 화면">⛶ 전체 화면</button>
+ <button class="corner msc" id="musH" aria-label="배경 음악">🎵 음악 켜짐</button>
  <h1>냥냥 기지 대작전</h1>
  <div class="paper">
   <p class="sub">넓은 숲 양쪽에 기지를 하나씩 맡아요. 꼬마 일꾼이 생선·장작·반짝돌을 캐 오면 집과 연구소를 짓고, 강아지·곰·다람쥐·여우 같은 동물 친구 8종을 만들어 먼지 무리를 막아요. 자원은 시간이 지나면 다시 자라요. 마지막엔 둘의 친구가 함께 가야 먼지 구름 둥지의 방패가 깨져요!</p>
@@ -184,6 +190,7 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
   <span class="pill" id="hWave"></span>
   <span class="pill calm" id="hNest"></span>
   <span class="grow"></span>
+  <button class="btn alt" id="musB" aria-label="배경 음악">🎵</button>
   <button class="btn alt" id="fsB" aria-label="전체 화면">⛶</button>
   <button class="btn alt" id="pzB" aria-label="멈춤">⏸</button>
  </div>
@@ -192,6 +199,7 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
  <div id="heroB"><button id="hpB" aria-label="대장 고양이"></button><button id="skB" aria-label="대장 기술"></button></div>
  <div id="grp"><button data-g="0">1<small>부대</small></button><button data-g="1">2<small>부대</small></button><button data-g="2">3<small>부대</small></button></div>
  <div id="mq" hidden></div>
+ <div id="bq" hidden></div>
  <div class="bar">
   <button class="btn" id="allB">🐾 모두 출동</button>
   <button class="btn leaf" id="mkB"><img src="rts/art/b_house.webp" alt="">친구 만들기</button>
@@ -210,15 +218,16 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
 <div class="toast" id="toast" hidden></div>
 <div id="banner"></div>
 
-<script src="shared/content.js?v=20261231-155139"></script>
-<script src="shared/voice.js?v=20261231-155139"></script>
+<script src="shared/content.js?v=20261231-161134"></script>
+<script src="shared/voice.js?v=20261231-161134"></script>
 <script>/* Claude 앱 미리보기 안에서는 기기 음성(speechSynthesis)이 없을 수 있어 Claude 목소리를 씀: voice.js 의 T. GitHub Pages 에서는 claude 가 없어 그냥 넘어감 */
 (function(){var tried=0;function hook(){if(typeof T==='undefined'||T||tried>3)return;try{if(window.claude&&claude.use){tried++;claude.use('tts').then(function(t){if(t)T=t}).catch(function(){})}}catch(e){}}
 hook();window.addEventListener('pointerdown',hook,true)})();</script>
-<script src="camp/net.js?v=20261231-155139"></script>
-<script src="rts/quiz.js?v=20261231-155139"></script>
-<script src="rts/maps.js?v=20261231-155139"></script>
-<script src="rts/sim.js?v=20261231-155139"></script>
-<script src="rts/game.js?v=20261231-155139"></script>
+<script src="rts/bgm.js?v=20261231-161134"></script>
+<script src="camp/net.js?v=20261231-161134"></script>
+<script src="rts/quiz.js?v=20261231-161134"></script>
+<script src="rts/maps.js?v=20261231-161134"></script>
+<script src="rts/sim.js?v=20261231-161134"></script>
+<script src="rts/game.js?v=20261231-161134"></script>
 </body>
 </html>

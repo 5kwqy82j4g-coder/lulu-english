@@ -9,7 +9,7 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='lulu-rts';
-const SUBJ=[['mix','섞어서'],['math','수학'],['en','영어'],['know','상식']];
+const SUBJ=[['mix','섞어서'],['math','수학'],['en','영어'],['know','상식'],['nons','넌센스']];
 function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(!s||s.v!==1)s={v:1};s.set=s.set&&typeof s.set==='object'?s.set:{};
  if(typeof s.set.name!=='string')s.set.name='';s.set.name=String(s.set.name).slice(0,8);
@@ -27,14 +27,14 @@ const mapUnlocked=id=>id===1||(SAVE.stars[id-1]|0)>0;
 
 /* ---------- 그림 ---------- */
 const ART={};
-['b_market.webp','camp_nest.webp','guard.webp','g_cat.webp','world1_0.jpg','world1_1.jpg','world1_2.jpg','world1_3.jpg','world2_0.jpg','world2_1.jpg','world2_2.jpg','world2_3.jpg','mini1.jpg','mini2.jpg','u_bear.webp','u_turtle.webp','u_rabbit.webp','u_fox.webp','b_lab.webp','b_den.webp','b_store.webp','b_farm.webp','m_bat.webp','m_wind.webp','kid_idle.webp','dad_idle.webp','u_dog.webp','u_sq.webp','u_hog.webp','u_owl.webp',
+['m_rock.webp','m_spit.webp','m_mender.webp','m_mole.webp','b_market.webp','camp_nest.webp','guard.webp','g_cat.webp','world1_0.jpg','world1_1.jpg','world1_2.jpg','world1_3.jpg','world2_0.jpg','world2_1.jpg','world2_2.jpg','world2_3.jpg','mini1.jpg','mini2.jpg','u_bear.webp','u_turtle.webp','u_rabbit.webp','u_fox.webp','b_lab.webp','b_den.webp','b_store.webp','b_farm.webp','m_bat.webp','m_wind.webp','kid_idle.webp','dad_idle.webp','u_dog.webp','u_sq.webp','u_hog.webp','u_owl.webp',
  'w_none.webp','w_fish.webp','w_wood.webp','w_gem.webp','b_hq_dad.webp','b_hq_kid.webp','b_house.webp','b_nest.webp','acorn.webp',
  'r_fish.webp','r_wood.webp','r_gem.webp','r_gold.webp','i_fish.webp','i_wood.webp','i_gem.webp','i_star.webp','i_heart.webp','i_paw.webp','star.webp',
  'm_soot.webp','m_bunny.webp','m_split.webp','m_shade.webp']
  .forEach(f=>{const im=new Image();im.decoding='async';im.src='rts/art/'+f;ART[f.replace(/\..*$/,'')]=im});
 const ok=im=>im&&im.complete&&im.naturalWidth>0;
-const IMG={hero_dad:'dad_idle',hero_kid:'kid_idle',knight:'g_cat',dog:'u_dog',sq:'u_sq',hog:'u_hog',owl:'u_owl',bear:'u_bear',turtle:'u_turtle',rabbit:'u_rabbit',fox:'u_fox',bat:'m_bat',wind:'m_wind',soot:'m_soot',bunny:'m_bunny',split:'m_split',mini:'m_soot',shade:'m_shade'};
-const HT={hero_dad:112,hero_kid:106,knight:94,dog:96,sq:90,hog:76,owl:86,bear:124,turtle:106,rabbit:86,fox:94,bat:70,wind:160,worker:62,soot:70,bunny:64,split:92,mini:44,shade:76};
+const IMG={rock:'m_rock',spit:'m_spit',mender:'m_mender',mole:'m_mole',hero_dad:'dad_idle',hero_kid:'kid_idle',knight:'g_cat',dog:'u_dog',sq:'u_sq',hog:'u_hog',owl:'u_owl',bear:'u_bear',turtle:'u_turtle',rabbit:'u_rabbit',fox:'u_fox',bat:'m_bat',wind:'m_wind',soot:'m_soot',bunny:'m_bunny',split:'m_split',mini:'m_soot',shade:'m_shade'};
+const HT={rock:84,spit:62,mender:72,mole:72,hero_dad:112,hero_kid:106,knight:94,dog:96,sq:90,hog:76,owl:86,bear:124,turtle:106,rabbit:86,fox:94,bat:70,wind:160,worker:62,soot:70,bunny:64,split:92,mini:44,shade:76};
 const RI={f:'i_fish',w:'i_wood',g:'i_gem'},RN={f:'생선',w:'장작',g:'반짝돌'};
 const NI={fish:'r_fish',wood:'r_wood',gem:'r_gem',gold:'r_gold'},NH={fish:150,wood:120,gem:120,gold:118};
 const EM={knight:'🐱',hero_dad:'😺',hero_kid:'😺',dog:'🐶',sq:'🐿️',hog:'🦔',owl:'🦉',bear:'🐻',turtle:'🐢',rabbit:'🐰',fox:'🦊'};
@@ -51,7 +51,7 @@ let sel=new Set(),placing=null,pings=[],fx=[],marks=[],fog=null,fogCv=null,fogDi
 
 /* ---------- 화면 전환·알림 ---------- */
 function show(id){['home','wait','join','game'].forEach(s=>$(s).hidden=s!==id);document.body.classList.toggle('playing',id==='game');
- if(id==='game')requestAnimationFrame(resize);if(id==='home')homeUI()}
+ if(id==='game')requestAnimationFrame(resize);if(id==='home'){homeUI();if(typeof bgmStop==='function'&&bgm.timer)bgmStop()}}
 const toasts=[];let toastOn=false;
 function toast(t){if(!t)return;if(toasts.length>3)toasts.shift();toasts.push(t);if(!toastOn)nextToast()}
 function nextToast(){const t=toasts.shift();if(!t){toastOn=false;$('toast').hidden=true;return}toastOn=true;$('toast').textContent=t;$('toast').hidden=false;setTimeout(nextToast,2300)}
@@ -102,7 +102,7 @@ let selBld=null;
 function bldHit(x,y,own){for(const b of V.b){if(own?b[2]!==mySide:b[2]===mySide)continue;const h=BH[b[1]]||150;if(Math.abs(b[3]-x)<h*.48&&y<b[4]+28&&y>b[4]-h*.92)return b}return null}
 function openBld(b){if(b[1]==='market')marketPanel();else if(b[1]==='lab')labPanel();else if(['tower','store','farm'].includes(b[1]))toast(`${BLD[b[1]].ko}: ${BLD[b[1]].d}`);else if(b[7]<100)toast(`${b[1]==='hq'?'본부':BLD[b[1]].ko}를 짓는 중이에요 (${b[7]}%)`);else friendPanel()}
 let rallying=false,groups=[[],[],[]];
-function enterGame(){selBld=null;rallying=false;groups=[[],[],[]];grpUI();sel.clear();placing=null;fx=[];marks=[];pings=[];metW=-1;wonShown=false;lostShown=false;lastWave=-1;lastSh=-1;
+function enterGame(){if(typeof bgmStart==='function'){bgmSong('calm');bgmStart()}bonusOn=null;bonusAt=0;bonusPlay=0;if($('bq'))$('bq').hidden=true;selBld=null;rallying=false;groups=[[],[],[]];grpUI();sel.clear();placing=null;fx=[];marks=[];pings=[];metW=-1;wonShown=false;lostShown=false;lastWave=-1;lastSh=-1;
  grid=RS.grid(MAPS.find(m=>m.id===curMap));fog=new Uint8Array(RS.GW*RS.GH);fogDirty=true;show('game');
  const M=MAPS.find(m=>m.id===curMap);const [hx,hy]=M.hq[mySide];resize();centerOn(hx,hy-200);
  banner(`${curMap}. ${M.name}`,`${whoName(mySide)} 기지를 맡았어요! 일꾼이 자원을 캐는 동안 친구를 만들어요`,3800);
@@ -123,13 +123,14 @@ function doAct(side,m){if(!G||!m||typeof m!=='object')return;
  if(m.t==='bonus'){bonusNext[side]=Math.max(0,Math.min(30,(m.n|0)*10));return}
  if(G.pz||G.ph!=='play')return;
  if(m.t==='o'){RS.order(G,side,(Array.isArray(m.ids)?m.ids:[]).slice(0,60).map(x=>x|0),m.x,m.y,String(m.tk||''),m.tid|0)}
- else if(m.t==='mk'){const k=String(m.k||''),r=RS.makeUnit(G,side,k,!!m.fast);if(r==='ok'){tell(side,m.fast?`${jo(UNIT[k].ko,'이','가')} 바로 와요!`:`${jo(UNIT[k].ko,'을','를')} 만드는 중이에요 (10초)`);ding()}else tell(side,NO[r]||NO.no)}
- else if(m.t==='up'){const k=String(m.k||''),r=RS.research(G,side,k,!!m.fast);tell(side,r==='ok'?`${RS.UPG[k].ko} 연구를 시작했어요${m.fast?' (3초!)':''}`:r==='busy'?'연구소가 다른 연구 중이에요':r==='max'?'다 키웠어요!':NO[r]||NO.no);if(r==='ok')ding()}
- else if(m.t==='hqup'){const r=RS.hqUp(G,side,m.n|0);tell(side,r==='ok'?((m.n|0)>=3?'3개 모두 맞혔어요! 본부가 바로 커져요':`${m.n|0}개 맞혔어요. 본부를 올리는 중이에요`):r==='max'?'본부가 이미 가장 커요':r==='busy'?'벌써 올리는 중이에요':NO[r]||NO.no);if(r==='ok')ding()}
+ else if(m.t==='mk'){const k=String(m.k||''),r=RS.makeUnit(G,side,k,!!m.fast);if(r==='ok'){const sec=UNIT[k].from==='den'?9:UNIT[k].from==='hq'?8:6;tell(side,`${jo(UNIT[k].ko,'을','를')} 만드는 중이에요 (${sec}초)`);ding()}else tell(side,NO[r]||NO.no)}
+ else if(m.t==='up'){const k=String(m.k||''),r=RS.research(G,side,k,!!m.fast);tell(side,r==='ok'?`${RS.UPG[k].ko} 연구를 시작했어요 (12초)`:r==='busy'?'연구소가 다른 연구 중이에요':r==='max'?'다 키웠어요!':NO[r]||NO.no);if(r==='ok')ding()}
+ else if(m.t==='hqup'){const r=RS.hqUp(G,side,m.n|0);tell(side,r==='ok'?'본부를 올리는 중이에요':r==='max'?'본부가 이미 가장 커요':r==='busy'?'벌써 올리는 중이에요':NO[r]||NO.no);if(r==='ok')ding()}
  else if(m.t==='trade'){const r=RS.trade(G,side,m.i|0,m.n|0,!!m.good);if(r!=='ok')tell(side,r==='nomarket'?'고양이 시장이 있어야 해요':NO[r]||NO.no)}
- else if(m.t==='tame'){const r=RS.tame(G,side,m.id|0,!!m.good);if(r==='tfar')tell(side,'내 친구나 일꾼이 더 가까이 가야 해요');else if(r==='miss')tell(side,'앗, 숨어 버렸어요. 8초 뒤에 다시 해 봐요');else if(r==='wait')tell(side,'아직 숨어 있어요');else if(r==='gone')tell(side,'벌써 다른 곳으로 갔어요');else if(r!=='ok')tell(side,NO[r]||NO.no)}
+ else if(m.t==='tame'){const r=RS.tame(G,side,m.id|0,!!m.good);if(r==='tfar')tell(side,'내 친구나 일꾼이 더 가까이 가야 해요');else if(r==='miss')tell(side,'앗, 숨어 버렸어요. 8초 뒤에 다시 해 봐요');else if(r==='petmax')tell(side,'영웅 친구는 3마리까지예요');else if(r==='wait')tell(side,'아직 숨어 있어요');else if(r==='gone')tell(side,'벌써 다른 곳으로 갔어요');else if(r!=='ok')tell(side,NO[r]||NO.no)}
  else if(m.t==='skill'){const r=RS.skill(G,side,!!m.good);if(r==='cd')tell(side,'기술을 다시 쓰려면 조금 기다려요');else if(r==='nohero')tell(side,'대장 고양이가 쉬는 중이에요')}
  else if(m.t==='rally'){RS.rally(G,side,m.x,m.y)}
+ else if(m.t==='bonus'){const k=['res','rush','heal','hero','boost'].includes(m.r)?m.r:'res';RS.bonus(G,side,k)}
  else if(m.t==='fix'){const r=RS.fix(G,side,m.id|0);tell(side,r==='ok'?'🔨 가까운 일꾼이 고치러 가요 (체력 10마다 장작 1)':r==='full'?'벌써 튼튼해요':r==='nowk'?'고칠 일꾼이 없어요':NO.no)}
  else if(m.t==='wk'){const r=RS.makeWorker(G,side);tell(side,r==='ok'?'꼬마 일꾼을 부르는 중이에요':NO[r]||NO.no)}
  else if(m.t==='bd'){const k=RS.BUILDABLE.includes(m.k)?m.k:'tower';const r=RS.build(G,side,k,m.x,m.y);tell(side,r==='ok'?`${jo(BLD[k].ko,'을','를')} 짓기 시작했어요!`:NO[r]||NO.no);if(r==='ok')ding()}
@@ -200,6 +201,20 @@ function newMet(){const el=$('mq');el.hidden=false;const q=makeQ();
  drawQ(el,q,'⭐ 함께 문제! <span class="qleft" id="mqLeft"></span>',V&&V.hum&&V.hum.dad&&V.hum.kid?'둘이 모두 맞히면 별똥별이 먼지에게 떨어져요':'맞히면 별똥별이 먼지에게 떨어져요',good=>{
   if(good)act({t:'met'});else setTimeout(()=>{if(V&&V.met&&V.met.w===metW&&!metDone)newMet()},2200)})}
 
+/* ---------- 보너스 문제: 가끔 왼쪽에 나와요. 맞히면 이득, 안 풀어도 그만 ---------- */
+const BONUS_TXT=(k,n)=>k==='rush'?'만드는 중인 친구·연구·본부가 바로 끝났어요':k==='heal'?'내 친구 모두 다 나았고 10초 동안 더 세져요':k==='hero'?'대장 기술을 바로 다시 쓸 수 있어요':k==='boost'?'일꾼이 45초 동안 두 배로 빨리 캐요':`생선·장작 ${n}개, 반짝돌 ${Math.round(n/2)}개를 받았어요`;
+const BONUS_ASK={res:'생선·장작·반짝돌 듬뿍',rush:'만드는 중인 것 바로 완성',heal:'내 친구 모두 회복 + 힘 세짐',hero:'대장 기술 바로 다시 쓰기',boost:'일꾼 45초 동안 두 배 빨리'};
+let bonusAt=0,bonusOn=null,bonusPlay=0;
+function bonusPick(){const mine=(V.b||[]).filter(b=>b[2]===mySide);const c=[];if(mine.some(b=>b[8]))c.push('rush','rush');const H=V.hero&&V.hero[mySide];if(H&&(H.cd>8||H.back))c.push('hero');
+ if(V.e.some(e=>e[2]===mySide&&e[1]!=='worker'&&e[5]<e[6]*.7))c.push('heal','heal');c.push('res','res','boost');return c[Math.floor(Math.random()*c.length)]}
+function bonusTick(dt){if(!V||V.ph!=='play'||V.pz)return;bonusPlay+=dt;const el=$('bq');
+ if(!bonusOn){if(!bonusAt)bonusAt=35;if(bonusPlay>=bonusAt&&$('mq').hidden){bonusOn={k:bonusPick(),until:bonusPlay+30,open:false};bonusCard()}return}
+ if(!bonusOn.open){const L=$('bqLeft');if(L)L.textContent=Math.max(0,Math.ceil(bonusOn.until-bonusPlay))+'초';if(bonusPlay>bonusOn.until||!$('mq').hidden)bonusEnd()}}
+function bonusEnd(){bonusOn=null;bonusAt=bonusPlay+40+Math.random()*25;$('bq').hidden=true}
+function bonusCard(){const el=$('bq');el.hidden=false;el.className='';
+ el.innerHTML=`<button class="x" id="bqx" aria-label="닫기">✕</button><h3>⭐ 보너스 문제 <span class="qleft" id="bqLeft"></span></h3><div class="qt">맞히면: <b>${BONUS_ASK[bonusOn.k]}</b></div><button class="btn" id="bqGo">풀기</button>`;
+ $('bqx').onclick=bonusEnd;$('bqGo').onclick=()=>{bonusOn.open=true;el.className='open';const q=makeQ();
+  drawQ(el,q,'⭐ 보너스 문제','맞히면: '+BONUS_ASK[bonusOn.k],good=>{if(good)act({t:'bonus',r:bonusOn.k});setTimeout(bonusEnd,good?1100:2800)})}}
 /* ---------- 단추·창 ---------- */
 const myRes=()=>V&&V.res?V.res[mySide]:{f:0,w:0,g:0};
 const myUnits=()=>Object.keys(UNIT).filter(k=>(UNIT[k].side===mySide||UNIT[k].side==='both')&&!UNIT[k].hero);
@@ -210,39 +225,37 @@ function friendPanel(){if(!V)return;const r=myRes();const cnt=V.cnt[mySide];
  const cards=myUnits().map(k=>{const U=UNIT[k];const lk=U.from==='hq'?hl<(U.hqlv||1):!mb(U.from).length;
   return`<button class="pick" data-k="${k}"${lk?' disabled':''}><img src="rts/art/${IMG[k]}.webp" alt=""><b>${esc(U.ko)}</b><small class="en">${U.en}</small><small>${esc(DESC[k])}</small><div>${lk?(U.from==='hq'?'🔒 본부를 2단계로 올리면 만나요':U.from==='den'?'🔒 큰 굴이 있어야 해요':'🔒 친구의 집이 있어야 해요'):costHTML(U.cost,r)}</div></button>`}).join('');
  const lab=mb('lab').length;
- $('pop').hidden=false;$('popC').innerHTML=`<button class="x" id="px">✕</button><h3>친구 만들기</h3><div class="qleft">친구 ${cnt.f}/${V.cap[mySide]} · 문제를 맞히면 바로 와요! 틀려도 조금 뒤에 와요${busy?' · 만드는 중 '+busy:''}</div><div class="picks">${cards}</div>
+ $('pop').hidden=false;$('popC').innerHTML=`<button class="x" id="px">✕</button><h3>친구 만들기</h3><div class="qleft">친구 ${cnt.f}/${V.cap[mySide]} · 친구의 집은 6초, 큰 굴은 9초 걸려요. 보너스 문제를 맞히면 바로 완성될 때도 있어요${busy?' · 만드는 중 '+busy:''}</div><div class="picks">${cards}</div>
   <div class="row"><button class="btn alt" id="pw"><img src="rts/art/w_none.webp" alt="" style="height:34px;vertical-align:middle"> 꼬마 일꾼 (${costHTML(UNIT.worker.cost,r)}) ${V.cnt[mySide].w}/${V.capW[mySide]}</button>${lab?'<button class="btn night" id="pl">🔭 연구소</button>':''}<button class="btn night" id="ph">🏰 본부 ${hl}단계${hl<3?' → 올리기':''}</button></div>`;
  $('px').onclick=()=>$('pop').hidden=true;
  $('pw').onclick=()=>{act({t:'wk'});$('pop').hidden=true};if($('pl'))$('pl').onclick=labPanel;$('ph').onclick=hqPanel;
  document.querySelectorAll('#popC .pick').forEach(b=>b.onclick=()=>{const k=b.dataset.k,U=UNIT[k];
   if(!RS.canPay(myRes(),U.cost)){toast(NO.res);return}if(V.cnt[mySide].f>=V.cap[mySide]){toast(NO.cap);return}
-  speak(U.en);askQ(`${EM[k]} ${esc(U.ko)} 만들기`,'맞히면 바로 와요!',good=>act({t:'mk',k,fast:!!good}))})}
+  speak(U.en);act({t:'mk',k})})}
 function hqPanel(){if(!V)return;const r=myRes();const lv=V.hqlv[mySide];const h=(V.b||[]).find(b=>b[2]===mySide&&b[1]==='hq');const busy=h&&h[9]&&String(h[9]).startsWith('hq:');
  const nx=lv+1,c=RS.HQUP[nx];
  const eff=nx===2?'친구 +4마리, 일꾼 +2마리, 지을 수 있는 땅이 넓어지고, 고양이 기사를 만날 수 있어요':'친구 +4마리, 일꾼 +2마리, 땅이 더 넓어지고 본부가 더 튼튼해져요';
  $('pop').hidden=false;$('popC').innerHTML=`<button class="x" id="px">✕</button><h3>🏰 본부 올리기</h3>`+(lv>=3?`<div class="qt">본부가 가장 큰 3단계예요! 🎉</div>`:busy?`<div class="qt">본부를 올리는 중이에요 (${h[10]}%)</div>`:
-  `<div class="qt">${lv}단계 → <b>${nx}단계</b></div><div class="qleft">${eff}</div><div class="qleft">문제 3개를 연달아 풀어요. 3개 모두 맞히면 2초, 아니면 맞힌 만큼 빨라져요 (모두 틀리면 30초)</div><div class="row"><button class="btn" id="hgo">${costHTML(c,r)} 올리기 시작</button></div>`);
+  `<div class="qt">${lv}단계 → <b>${nx}단계</b></div><div class="qleft">${eff}</div><div class="qleft">${nx===2?15:20}초 걸려요. 보너스 문제를 맞히면 바로 끝날 때도 있어요</div><div class="row"><button class="btn" id="hgo">${costHTML(c,r)} 올리기 시작</button></div>`);
  $('px').onclick=()=>$('pop').hidden=true;
- if($('hgo'))$('hgo').onclick=()=>{if(!RS.canPay(myRes(),c)){toast(NO.res);return}let n=0;const one=i=>askQ(`🏰 본부 올리기 문제 ${i}/3`,`지금까지 ${n}개 맞혔어요`,good=>{if(good)n++;if(good===null){toast('본부 올리기를 그만뒀어요');return}if(i<3)setTimeout(()=>one(i+1),150);else act({t:'hqup',n})});one(1)}}
+ if($('hgo'))$('hgo').onclick=()=>{if(!RS.canPay(myRes(),c)){toast(NO.res);return}act({t:'hqup',n:0});$('pop').hidden=true}}
 function marketPanel(){if(!V)return;const r=myRes();const st=marketPanel.n||(marketPanel.n={});
  const row=(D,i)=>{const n=st[i]||1;return`<div class="deal"><span><img src="rts/art/${RI[D.from]}.webp" alt="">${D.a}개 → <img src="rts/art/${RI[D.to]}.webp" alt="">${D.b}개</span><span class="n"><button data-m="${i}">−</button><b class="en">×${n}</b><button data-p="${i}">+</button></span><button class="go" data-i="${i}"${r[D.from]<D.a*n?' disabled':''}>바꾸기</button></div>`};
- $('pop').hidden=false;$('popC').innerHTML=`<button class="x" id="px">✕</button><h3>🛒 고양이 시장</h3><div class="qleft">몇 번 바꿀지 고르고 바꾸기를 눌러요. 셈 문제를 맞히면 한 번에 1개씩 덤을 줘요</div>${RS.DEALS.map(row).join('')}`;
+ $('pop').hidden=false;$('popC').innerHTML=`<button class="x" id="px">✕</button><h3>🛒 고양이 시장</h3><div class="qleft">몇 번 바꿀지 고르고 바꾸기를 눌러요. 예: 생선 3개씩 2번 내면 6개를 내고 장작 4개를 받아요</div>${RS.DEALS.map(row).join('')}`;
  $('px').onclick=()=>$('pop').hidden=true;
  document.querySelectorAll('#popC [data-m]').forEach(b=>b.onclick=()=>{const i=+b.dataset.m;st[i]=Math.max(1,(st[i]||1)-1);marketPanel()});
  document.querySelectorAll('#popC [data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;st[i]=Math.min(5,(st[i]||1)+1);marketPanel()});
  document.querySelectorAll('#popC .go').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,D=RS.DEALS[i],n=st[i]||1;if(myRes()[D.from]<D.a*n){toast(NO.res);return}
-  const giveQ=D.a>1;const a=giveQ?D.a:D.b,res=giveQ?D.from:D.to,ans=a*n;
-  const q={subj:'math',title:'시장 셈',text:`${RN[res]} ${a}개씩 ${n}번${giveQ?' 내면':' 받으면'} 모두 몇 개일까요?`,big:'🛒',choices:nums(ans,[a,-a,1,-1,2]),answer:ans,explain:`${a} × ${n} = ${ans}`};
-  askQ('🛒 시장에서 바꾸기','맞히면 덤을 줘요!',good=>{if(good!==null)act({t:'trade',i,n,good:!!good})},null,q)})}
+  act({t:'trade',i,n,good:false})})}
 function labPanel(){if(!V)return;const r=myRes();const up=V.up[mySide];const lab=(V.b||[]).find(b=>b[2]===mySide&&b[1]==='lab'&&b[7]>=100);
  if(!lab){toast('별빛 연구소를 먼저 지어요');return}
  const busy=lab[8]?`지금 연구 중: ${RS.UPG[lab[9].slice(3)].ko} ${lab[10]}%`:'';
  const ic={hp:'i_heart',atk:'i_star',carry:'w_fish'};
  const cards=Object.entries(RS.UPG).map(([k,U])=>{const lv=up[k];const mx=lv>=U.cost.length;return`<button class="pick" data-k="${k}"${mx||lab[8]?' disabled':''}><img src="rts/art/${ic[k]}.webp" alt=""><b>${U.ko} ${'★'.repeat(lv)}${'☆'.repeat(U.cost.length-lv)}</b><small>${U.d}</small><div>${mx?'다 키웠어요!':costHTML(U.cost[lv],r)}</div></button>`}).join('');
- $('pop').hidden=false;$('popC').innerHTML=`<button class="x" id="px">✕</button><h3>🔭 별빛 연구소</h3><div class="qleft">문제를 맞히면 3초, 틀리면 20초 걸려요${busy?' · '+busy:''}</div><div class="picks">${cards}</div>`;
+ $('pop').hidden=false;$('popC').innerHTML=`<button class="x" id="px">✕</button><h3>🔭 별빛 연구소</h3><div class="qleft">연구는 12초 걸려요${busy?' · '+busy:''}</div><div class="picks">${cards}</div>`;
  $('px').onclick=()=>$('pop').hidden=true;
  document.querySelectorAll('#popC .pick').forEach(b=>b.onclick=()=>{const k=b.dataset.k,U=RS.UPG[k];if(!RS.canPay(myRes(),U.cost[up[k]])){toast(NO.res);return}
-  askQ(`🔭 ${U.ko} 연구`,'맞히면 3초 만에 끝나요!',good=>act({t:'up',k,fast:!!good}))})}
+  act({t:'up',k})})}
 const DESC={knight:'방패와 국자로 싸우는 든든한 기사. 본부 2단계부터 아빠도 아이도 만들어요',dog:'튼튼해요. 맨 앞에서 막아요',sq:'멀리서 도토리를 던져요. 박쥐도 맞혀요',hog:'가시로 둘레 먼지를 밀어내요',owl:'날아다니며 그림자 먼지를 찾아요',bear:'아주 세요. 둥지와 웅덩이를 두 배로 쳐요',turtle:'엄청 튼튼해요. 먼지가 거북이를 먼저 노려요',rabbit:'다친 친구를 고쳐 줘요 (아빠 친구도!)',fox:'멀리서 불꽃을 쏘아 여럿을 한꺼번에'};
 function buildPanel(){const r=myRes();const mine=k=>(V.b||[]).filter(b=>b[2]===mySide&&b[1]===k);
  const card=k=>{const B=BLD[k];const n=mine(k).length;const needs=B.req&&!mine(B.req).some(b=>b[7]>=100);
@@ -262,7 +275,7 @@ $('resumeB').onclick=()=>{act({t:'pz',on:0});$('pause').hidden=true};
 $('quitB').onclick=leave;
 $('retryB').onclick=()=>{act({t:'retry'});$('lost').hidden=true};
 $('lostHome').onclick=leave;
-function helpUI(){$('helpList').innerHTML=[['u_dog','내 친구를 누르면 골라요. 두 번 누르면 같은 친구가 모두 골라져요'],['i_star','고른 다음 땅을 누르면 가요. 먼지나 둥지를 누르면 싸워요'],['w_fish','일꾼을 고르고 연못·장작·반짝돌을 누르면 그걸 캐요'],['r_gold','금빛 바위를 누르고 문제를 맞히면 자원을 듬뿍 받아요'],['b_nest','방패가 약해지면 아빠와 '+esc(whoName('kid'))+'의 친구가 함께 둥지로 가요'],['b_lab','별빛 연구소를 지으면 큰 굴을 지을 수 있고, 친구를 더 강하게 키워요'],['r_wood','자원 더미는 시간이 지나면 다시 자라요. 먼 곳에는 창고를 지어요'],['dad_idle','왼쪽 위 대장 고양이를 누르면 대장을 골라요. 기술 단추는 문제를 맞히면 더 세져요'],['guard','거점 깃발 곁에 친구들이 머물면 차지해서 자원이 저절로 들어와요'],['camp_nest','야생 친구 자리에 내 친구가 가까이 가서 문제를 맞히면 친구가 돼요'],['b_market','고양이 시장에서 자원을 바꿔요. 셈을 맞히면 덤을 줘요'],['g_cat','본부를 올리면 친구를 더 많이 데려오고 고양이 기사를 만나요'],['i_heart','아빠 친구와 '+esc(whoName('kid'))+' 친구가 가까이 있으면 💞 둘 다 세져요'],['w_wood','건물이 다치면 일꾼을 고르고 건물을 누르거나, 건물을 고르고 🔨 고치기를 눌러요 (체력 10마다 장작 1)'],['i_star','친구를 고른 채 왼쪽 아래 부대 단추를 누르면 저장돼요. 다시 누르면 한 번에 골라요. 다른 친구로 바꾸려면 친구를 고른 뒤 단추를 길게 눌러요'],['i_paw','지도를 길게 누르면 상대 화면에 별 표시가 떠요']].map(([i,t])=>`<div><img src="rts/art/${i}.webp" alt="">${t}</div>`).join('')}
+function helpUI(){$('helpList').innerHTML=[['u_dog','내 친구를 누르면 골라요. 두 번 누르면 같은 친구가 모두 골라져요'],['i_star','고른 다음 땅을 누르면 가요. 먼지나 둥지를 누르면 싸워요'],['w_fish','일꾼을 고르고 연못·장작·반짝돌을 누르면 그걸 캐요'],['r_gold','금빛 바위를 누르고 문제를 맞히면 자원을 듬뿍 받아요'],['b_nest','방패가 약해지면 아빠와 '+esc(whoName('kid'))+'의 친구가 함께 둥지로 가요'],['b_lab','별빛 연구소를 지으면 큰 굴을 지을 수 있고, 친구를 더 강하게 키워요'],['r_wood','자원 더미는 시간이 지나면 다시 자라요. 먼 곳에는 창고를 지어요'],['dad_idle','왼쪽 위 대장 고양이를 누르면 대장을 골라요. 옆의 기술 단추는 40초마다 쓸 수 있어요'],['guard','거점 깃발 곁에 친구들이 머물면 차지해서 자원이 저절로 들어와요'],['camp_nest','야생 친구 자리에 내 친구가 가까이 가서 누르면 영웅 친구가 돼요(3마리까지). 대장 고양이를 따라다니고 싸울수록 ⭐단계가 올라요'],['i_star','왼쪽에 가끔 나오는 ⭐ 보너스 문제를 맞히면 자원·바로 완성·회복 같은 선물을 받아요'],['b_market','고양이 시장에서 자원을 다른 자원으로 바꿔요'],['g_cat','본부를 올리면 친구를 더 많이 데려오고 고양이 기사를 만나요'],['i_heart','아빠 친구와 '+esc(whoName('kid'))+' 친구가 가까이 있으면 💞 둘 다 세져요'],['w_wood','건물이 다치면 일꾼을 고르고 건물을 누르거나, 건물을 고르고 🔨 고치기를 눌러요 (체력 10마다 장작 1)'],['i_star','친구를 고른 채 왼쪽 아래 부대 단추를 누르면 저장돼요. 다시 누르면 한 번에 골라요. 다른 친구로 바꾸려면 친구를 고른 뒤 단추를 길게 눌러요'],['i_paw','지도를 길게 누르면 상대 화면에 별 표시가 떠요']].map(([i,t])=>`<div><img src="rts/art/${i}.webp" alt="">${t}</div>`).join('')}
 
 /* 이김·짐 */
 let wonShown=false,lostShown=false;
@@ -308,7 +321,11 @@ function fsUI(){const on=fsOn();for(const id of ['fsB','fsH']){const b=$(id);if(
  $('fsB').textContent=on?'🗗':'⛶';$('fsH').textContent=on?'🗗 작게 보기':'⛶ 전체 화면';
  if(window.matchMedia&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches&&!on){$('fsH').hidden=true}
  setTimeout(()=>{if(!$('game').hidden)resize()},120)}
-$('fsB').onclick=toggleFS;$('fsH').onclick=toggleFS;
+$('fsB').onclick=toggleFS;
+if(typeof bgmToggle==='function'){$('musB').onclick=()=>{bgmToggle();toast(bgm.on?'🎵 배경 음악을 켰어요':'🔇 배경 음악을 껐어요')};$('musH').onclick=()=>bgmToggle();musIcon()}
+let musT=0;function musicPick(dt){if(typeof bgmSong!=='function'||!V)return;musT-=dt;if(musT>0)return;musT=1;
+ const hs=(V.b||[]).filter(b=>b[1]==='hq');const near=V.e.filter(e=>e[2]==='m'&&e[10]&&hs.some(h=>Math.hypot(h[3]-e[3],h[4]-e[4])<1400)).length;
+ bgmSong(V.ph!=='play'?'calm':V.sh===2?'boss':(V.met||near>=3)?'fight':'calm')}$('fsH').onclick=toggleFS;
 document.addEventListener('fullscreenchange',fsUI);document.addEventListener('webkitfullscreenchange',fsUI);fsUI();
 function clampCam(){const vw=CW/cam.z,vh=CH/cam.z;cam.x=vw>=W?(W-vw)/2:Math.max(0,Math.min(W-vw,cam.x));cam.y=vh>=H?(H-vh)/2:Math.max(0,Math.min(H-vh,cam.y))}
 function centerOn(x,y){cam.x=x-CW/cam.z/2;cam.y=y-CH/cam.z/2;clampCam()}
@@ -331,7 +348,7 @@ let lastWave=-1,lastSh=-1;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-(frame.t||now))/1000);frame.t=now;
  if($('game').hidden||!V)return;
  if(G&&ROLE!=='guest')hostTick(dt);
- updFog();hud();heroUI();metUI();endUI();
+ updFog();hud();heroUI();metUI();bonusTick(dt);musicPick(dt);endUI();
  ents=lerpMap();
  cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#1b2618';cx.fillRect(0,0,CW,CH);
  cx.save();cx.scale(cam.z,cam.z);cx.translate(-cam.x,-cam.y);
@@ -379,6 +396,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-(fra
    if(hit){cx.globalAlpha=.4;drawImg(im,x,y+bob+fy,h*sc,face===1);cx.globalAlpha=1}
    if(hp<mhp)bar(x,y-h+fy-6,h*.8,hp/mhp,s==='m'?'#b06cff':hp/mhp>.4?'#7fd25a':'#ff6a4a')
    if(bits&1){cx.font='18px Jua';cx.textAlign='center';cx.fillText('💞',x+h*.32,y-h*.75+fy)}
+   if(e[13]){cx.font='16px Jua';cx.textAlign='center';cx.fillStyle='#fff3b0';cx.strokeStyle='rgba(60,35,10,.8)';cx.lineWidth=4;const tx=`⭐ ${e[13]}`;cx.strokeText(tx,x,y-h-12+fy);cx.fillText(tx,x,y-h-12+fy)}
    if(UNIT[k]&&UNIT[k].hero&&V.hero){cx.font='17px Jua';cx.textAlign='center';cx.fillStyle='#fff6d8';cx.strokeStyle='rgba(60,35,10,.8)';cx.lineWidth=4;const tx=`👑 ${V.hero[s].lv}`;cx.strokeText(tx,x,y-h-14+fy);cx.fillText(tx,x,y-h-14+fy)}}})}
  L.sort((a,b)=>a.y-b.y);for(const o of L)o.f();
  drawFx(T,dt);
@@ -405,7 +423,7 @@ function addFx(f){if(!f||typeof f!=='object')return;const t=performance.now()/10
  else if(f.k==='heroback'){fx.push({k:'spark',x:f.x,y:f.y,t0:t,d:.8});if(f.s===mySide)toast('대장 고양이가 다시 왔어요! 👑')}
  else if(f.k==='cheer'){fx.push({k:'ring',x:f.x,y:f.y,c:'120,220,90',t0:t,d:.9,r:320});if(f.s!==mySide)toast(`📣 ${whoName(f.s)}의 대장 고양이가 응원했어요!`);ding(true)}
  else if(f.k==='starfall'){fx.push({k:'ring',x:f.x,y:f.y,c:'255,215,80',t0:t,d:.9,r:280});for(let i=0;i<8;i++)fx.push({k:'spark',x:f.x+Math.cos(i*.8)*140*Math.random(),y:f.y+Math.sin(i*.8)*120*Math.random(),t0:t+i*.05,d:.7});ding(true)}
- else if(f.k==='tame'){fx.push({k:'spark',x:f.x,y:f.y,big:1,t0:t,d:1});if(f.s===mySide){banner(`🍃 ${jo(UNIT[f.u].ko,'이','가')} 친구가 됐어요!`,'이제 내 친구예요',2600);ding(true);speak(UNIT[f.u].en)}else toast(`${whoName(f.s)}가 야생 ${jo(UNIT[f.u].ko,'을','를')} 길들였어요!`)}
+ else if(f.k==='tame'){fx.push({k:'spark',x:f.x,y:f.y,big:1,t0:t,d:1});if(f.s===mySide){banner(`🍃 ${jo(UNIT[f.u].ko,'이','가')} 영웅 친구가 됐어요!`,'대장 고양이를 따라다니고, 싸울수록 단계가 올라요',2800);ding(true);speak(UNIT[f.u].en)}else toast(`${whoName(f.s)}가 야생 ${jo(UNIT[f.u].ko,'을','를')} 길들였어요!`)}
  else if(f.k==='tamemiss')fx.push({k:'ring',x:f.x,y:f.y,t0:t,d:.4});
  else if(f.k==='flag'){fx.push({k:'spark',x:f.x,y:f.y-80,big:1,t0:t,d:1});banner(`🚩 ${whoName(f.s)}${f.s==='dad'?'가':'가'} 거점 깃발을 차지했어요!`,'4초마다 생선·장작 2개씩, 가끔 반짝돌도 들어와요',2800);ding(true)}
  else if(f.k==='flaglost'){if(f.s===mySide)toast('먼지가 거점 깃발을 빼앗았어요! 다시 가서 차지해요')}
@@ -414,6 +432,11 @@ function addFx(f){if(!f||typeof f!=='object')return;const t=performance.now()/10
  else if(f.k==='fixfx')fx.push({k:'txt',x:f.x+(Math.random()-.5)*60,y:f.y,txt:'🔨',t0:t,d:.7});
  else if(f.k==='fixed'){if(f.s===mySide){toast(`${f.b==='hq'?'본부':BLD[f.b].ko}를 다 고쳤어요! ✨`);ding()}}
  else if(f.k==='fixnow'){if(f.s===mySide)toast('장작이 없어서 고치기를 잠깐 멈췄어요')}
+ else if(f.k==='bonus'){if(f.s===mySide){banner('⭐ 보너스!',BONUS_TXT(f.r,f.n),2600);ding(true)}else toast(`${whoName(f.s)}가 보너스 문제를 맞혔어요! ⭐`)}
+ else if(f.k==='petlv'){fx.push({k:'spark',x:f.x,y:f.y,big:1,t0:t,d:1});if(f.s===mySide){toast(`⭐ 영웅 ${jo(UNIT[f.u].ko,'이','가')} ${f.lv}단계가 됐어요!`);ding(true)}}
+ else if(f.k==='petdown'){if(f.s===mySide)toast(`영웅 ${jo(UNIT[f.u].ko,'이','가')} 지쳐서 본부로 갔어요. 40초 뒤에 다시 와요 (단계는 그대로)`)}
+ else if(f.k==='petback'){fx.push({k:'spark',x:f.x,y:f.y,t0:t,d:.8});if(f.s===mySide)toast(`영웅 ${jo(UNIT[f.u].ko,'이','가')} 돌아왔어요!`)}
+ else if(f.k==='mheal')fx.push({k:'txt',x:f.x,y:f.y-50,txt:'+',t0:t,d:.6});
  else if(f.k==='boom')fx.push({k:'ring',x:f.x,y:f.y,c:'255,140,40',t0:t,d:.4});
  else if(f.k==='heal')fx.push({k:'txt',x:f.x,y:f.y-60,txt:'+',ic:'i_heart',t0:t,d:.8});
  else if(f.k==='up'){if(f.s===mySide){banner(`🔭 ${RS.UPG[f.u].ko} ${f.lv}단계!`,f.u==='carry'?'일꾼이 더 많이 날라요':'친구들이 더 강해졌어요',2400);ding(true)}}
@@ -425,7 +448,7 @@ function addFx(f){if(!f||typeof f!=='object')return;const t=performance.now()/10
  else if(f.k==='shield2'){banner('방패가 깨졌어요! 💥','회오리 대장이 나왔어요! 힘을 모아 둥지를 공격해요',3400);ding(true)}}
 function drawFx(T,dt){fx=fx.filter(f=>T<f.t0+f.d);
  for(const f of fx){const p=(T-f.t0)/f.d;if(p<0)continue;
-  if(f.k==='shot'){const x=f.a[0]+(f.b[0]-f.a[0])*p,y=f.a[1]+(f.b[1]-f.a[1])*p-Math.sin(p*3.14)*30;if(f.s==='feather'){cx.fillStyle='#c9a26a';cx.beginPath();cx.ellipse(x,y,9,4,p*6,0,6.29);cx.fill()}else if(f.s==='spark'){cx.fillStyle='#ffb347';cx.beginPath();cx.arc(x,y,9,0,6.29);cx.fill();cx.fillStyle='#fff3c0';cx.beginPath();cx.arc(x,y,4,0,6.29);cx.fill()}else 
+  if(f.k==='shot'){const x=f.a[0]+(f.b[0]-f.a[0])*p,y=f.a[1]+(f.b[1]-f.a[1])*p-Math.sin(p*3.14)*30;if(f.s==='feather'){cx.fillStyle='#c9a26a';cx.beginPath();cx.ellipse(x,y,9,4,p*6,0,6.29);cx.fill()}else if(f.s==='goo'){cx.fillStyle='#8fd14a';cx.beginPath();cx.arc(x,y,8,0,6.29);cx.fill();cx.fillStyle='#d8f7a8';cx.beginPath();cx.arc(x-2,y-2,3,0,6.29);cx.fill()}else if(f.s==='spark'){cx.fillStyle='#ffb347';cx.beginPath();cx.arc(x,y,9,0,6.29);cx.fill();cx.fillStyle='#fff3c0';cx.beginPath();cx.arc(x,y,4,0,6.29);cx.fill()}else 
    if(f.s==='acorn'){cx.fillStyle='#8a5a2b';cx.beginPath();cx.ellipse(x,y,8,10,0,0,6.29);cx.fill();cx.fillStyle='#5a3a18';cx.fillRect(x-8,y-12,16,5)}}
   else if(f.k==='poof'){cx.fillStyle=`rgba(80,80,90,${.5*(1-p)})`;for(let i=0;i<6;i++){const a=i*1.05,r=(f.big?60:28)*p;cx.beginPath();cx.arc(f.x+Math.cos(a)*r,f.y-20+Math.sin(a)*r*.6,(f.big?26:14)*(1-p*.5),0,6.29);cx.fill()}}
   else if(f.k==='txt'){cx.globalAlpha=1-p;drawImg(ART[f.ic],f.x-18,f.y-p*50,30);cx.fillStyle='#fff8e8';cx.strokeStyle='#5a3a18';cx.lineWidth=4;cx.font='26px "Baloo 2",Jua';cx.textAlign='left';cx.strokeText(f.txt,f.x,f.y-p*50-8);cx.fillText(f.txt,f.x,f.y-p*50-8);cx.globalAlpha=1}
@@ -465,7 +488,7 @@ function heroUI(){if(!V||!V.hero)return;const H=V.hero[mySide];const k=[H.lv,H.x
 $('hpB').onclick=()=>{const h=V&&V.e.find(e=>e[2]===mySide&&e[1]==='hero_'+mySide);if(!h){toast('대장 고양이가 본부에서 쉬는 중이에요');return}
  selBld=null;sel=new Set([h[0]]);drawSel();cam.x=h[3]-CW/cam.z/2;cam.y=h[4]-CH/cam.z/2;clampCam();speak('cat')};
 $('skB').onclick=()=>{if(!V||!V.hero)return;const H=V.hero[mySide];if(H.back){toast('대장 고양이가 쉬는 중이에요');return}if(H.cd){toast(`${H.cd}초 뒤에 다시 쓸 수 있어요`);return}
- const dad=mySide==='dad';askQ(dad?'📣 대장 고양이의 응원 함성':'✨ 대장 고양이의 별빛 소나기',dad?'곁의 친구들(둘 다!)이 낫고 더 세져요. 맞히면 두 배!':'곁의 먼지에게 별빛이 쏟아져요. 맞히면 두 배!',good=>{if(good!==null)act({t:'skill',good:!!good})})};
+ act({t:'skill',good:true})};
 /* ---------- 부대 단추 ---------- */
 function grpUI(){document.querySelectorAll('#grp button').forEach(b=>{const g=+b.dataset.g;const ids=groups[g].filter(id=>!V||V.e.some(e=>e[0]===id));groups[g]=ids;b.classList.toggle('has',!!ids.length);b.innerHTML=`${g+1}<small>${ids.length?ids.length+'마리':'부대'}</small>`})}
 {let lastG=-1,lastT=0,hold=null,held=false;
@@ -542,9 +565,10 @@ function tap(x,y){if(!V||V.ph!=='play')return;const T=performance.now()/1000;
  for(const c of V.camps||[]){if(Math.hypot(c[1]-x,c[2]-40-y)>100)continue;
   if(!c[3]){toast('야생 친구 자리예요. 조금 있으면 새 친구가 찾아와요');return}
   const near=V.e.some(e=>e[2]===mySide&&Math.hypot(e[3]-c[1],e[4]-c[2])<380);
-  if(!near){if(sel.size){act({t:'o',ids:[...sel],x:c[1],y:c[2]+120,tk:'',tid:0});marks.push({x:c[1],y:c[2]+120,t0:T});toast('가까이 가면 다시 눌러 길들여요')}else toast(`야생 ${UNIT[c[3]].ko}예요. 내 친구나 일꾼이 가까이 가야 길들일 수 있어요`);return}
+  if(!near){if(sel.size){act({t:'o',ids:[...sel],x:c[1],y:c[2]+120,tk:'',tid:0});marks.push({x:c[1],y:c[2]+120,t0:T});toast('가까이 가면 다시 눌러 길들여요')}else toast(`야생 ${UNIT[c[3]].ko}예요. 내 친구나 일꾼이 가까이 가서 누르면 영웅 친구가 돼요`);return}
   if(c[4]>0){toast(`${UNIT[c[3]].ko}가 숨어 있어요. ${c[4]}초 뒤에 다시 해 봐요`);return}
-  speak(UNIT[c[3]].en);askQ(`🍃 야생 ${UNIT[c[3]].ko} 길들이기`,'맞히면 내 친구가 돼요!',good=>{if(good!==null)act({t:'tame',id:c[0],good:!!good})});return}
+  if(V.pets&&V.pets[mySide]>=V.petMax){toast(`영웅 친구는 ${V.petMax}마리까지 데리고 다닐 수 있어요`);return}
+  speak(UNIT[c[3]].en);act({t:'tame',id:c[0],good:true});return}
  // 거점 깃발
  for(const f of V.flags||[]){if(Math.hypot(f[1]-x,f[2]-50-y)>90)continue;
   if(sel.size){act({t:'o',ids:[...sel],x:f[1],y:f[2]+60,tk:'',tid:0});marks.push({x:f[1],y:f[2]+60,t0:T});toast('깃발 곁에 머물면 차지해요')}
