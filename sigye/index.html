@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>냥냥 방학 시계</title>
+<meta name="claude:search" content="어린이가 방학 하루를 동그라미 생활계획표로 직접 만들고 지키는 태블릿 앱입니다. 활동 스티커로 24시간 원을 칠하고, 지금 할 일을 보고, 했어요를 눌러 별사탕을 모아 고양이 방을 꾸밉니다. 방학 도장판과 곱셈으로 잠근 부모 메뉴가 있습니다. 방학 생활계획표, 하루 시간표, 원형 계획표 앱.">
+<meta name="theme-color" content="#ff9f43">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon.svg">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff4d6;--card:#ffffff;--ink:#3b2a1f;--soft:#7a6656;--main:#ff9f43;--mint:#2ec4b6;--coral:#ff6b6b;--line:#f0dfb8}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Gowun Dodum',system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3,button,.jua{font-family:'Jua','Gowun Dodum',system-ui,sans-serif;font-weight:400}
+h1{font-size:30px;line-height:1.1;margin:0}
+h2{font-size:24px;margin:0 0 10px}
+h3{font-size:19px;margin:0 0 8px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--main);color:#fff}
+header h1{color:#fff}
+#starbox{background:#fff;color:var(--ink);border-radius:999px;padding:6px 16px;font-family:'Jua';font-size:20px;white-space:nowrap}
+main{max-width:1040px;margin:0 auto;padding:16px}
+.view[hidden]{display:none!important}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 2px 0 var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:820px){.grid2{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
+.clockwrap{position:relative;width:min(100%,480px);margin:0 auto}
+svg.clock{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font-size:18px;border:0;border-radius:16px;padding:10px 16px;min-height:48px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+button.pri{background:var(--mint);color:#fff;box-shadow:0 3px 0 #1f9a8f}
+button.warm{background:var(--main);color:#fff;box-shadow:0 3px 0 #d97c22}
+button.on{background:var(--ink);color:#fff;box-shadow:none}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,textarea{font:inherit;font-size:17px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink);min-height:44px}
+textarea{width:100%;min-height:64px;resize:vertical}
+label{display:block;margin:10px 0 4px;color:var(--soft)}
+.now{display:flex;gap:14px;align-items:center}
+.now .big{font-size:56px;line-height:1}
+.now .what{font-family:'Jua';font-size:26px;line-height:1.2}
+.muted{color:var(--soft);font-size:15px}
+.bubble{position:relative;background:#fff;border:2px solid var(--main);border-radius:18px;padding:8px 14px;font-family:'Jua';font-size:18px;margin-top:10px}
+.bubble[hidden]{display:none}
+.blk{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-top:2px dashed var(--line)}
+.blk:first-child{border-top:0}
+.blk .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px}
+.blk .nm{font-family:'Jua';font-size:19px}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chk button{font-size:16px;padding:6px 12px;min-height:44px}
+.res{font-family:'Jua';font-size:16px;border-radius:999px;padding:3px 12px;display:inline-block}
+.res.done{background:#d8f5e8;color:#1b7a52}.res.part{background:#fff0c2;color:#8a6100}.res.miss{background:#f1eaea;color:#8b6a6a}
+.pal{display:flex;flex-wrap:wrap;gap:8px}
+.pal button{font-size:16px;padding:6px 12px;display:flex;gap:6px;align-items:center;border:3px solid transparent}
+.pal button.sel{border-color:var(--ink)}
+.sw{width:40px;height:40px;min-height:40px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw.sel{box-shadow:0 0 0 3px var(--ink)}
+.bar{height:22px;background:#f3e6c4;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mint);border-radius:999px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.shop .it{background:#fff;border-radius:18px;padding:12px;text-align:center;box-shadow:0 2px 0 var(--line)}
+.shop .it .e{font-size:40px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal div{aspect-ratio:1;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:14px;position:relative}
+.cal div.h{background:transparent;aspect-ratio:auto;font-family:'Jua';color:var(--soft)}
+.cal div.off{background:transparent}
+.cal div.paw{background:#ffe2c4}
+.cal div.paw::after{content:'🐾';position:absolute;font-size:22px}
+.cal div.today{outline:3px solid var(--mint)}
+.cal div span{position:absolute;top:3px;left:6px;font-size:12px;color:var(--soft)}
+.stat{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -2px 0 var(--line);z-index:5}
+nav#tabs button{flex:1;max-width:150px;padding:6px 4px;font-size:15px;box-shadow:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav#tabs button b{font-size:24px;font-weight:400;line-height:1}
+nav#tabs button.on{background:#fff0d9;color:var(--ink)}
+#modal{position:fixed;inset:0;background:rgba(59,42,31,.45);display:grid;place-items:center;padding:16px;z-index:9}
+#modal[hidden]{display:none}
+#modal .card{width:min(100%,460px);max-height:90vh;overflow:auto}
+.lockmsg{background:#fff0d9;border-radius:14px;padding:10px 14px;margin:8px 0}
+#printArea{display:none}
+@media print{body{background:#fff;padding:0}body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea .pp{page-break-after:always;text-align:center}#printArea svg{width:15cm;height:15cm}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">냥냥 방학 시계</h1><div id="starbox" aria-label="모은 별사탕">⭐ <span id="stars">0</span></div></header>
+<main>
+  <section id="v-today" class="view">
+    <div class="grid2">
+      <div class="card"><div class="clockwrap"><svg id="todayClock" class="clock" viewBox="-125 -125 250 250" role="img" aria-label="오늘 계획표"></svg></div></div>
+      <div style="display:grid;gap:16px">
+        <div class="card" id="nowCard"></div>
+        <div class="card" id="rewardCard" hidden></div>
+        <div class="card"><h2>오늘 할 일</h2><div id="blockList"></div></div>
+        <div class="card" id="reviewCard"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-make" class="view" hidden>
+    <div class="grid2">
+      <div class="card">
+        <div class="row" id="modeRow" style="margin-bottom:10px"></div>
+        <div id="makeLock"></div>
+        <div class="clockwrap"><svg id="makeClock" class="clock" viewBox="-125 -125 250 250" role="img" aria-label="계획표 만들기"></svg></div>
+        <p class="muted" style="text-align:center;margin:6px 0 0">스티커를 고르고 동그라미를 손가락이나 펜으로 쓱 칠해요. 자물쇠 칸은 부모님이 정한 칸이에요.</p>
+      </div>
+      <div style="display:grid;gap:16px">
+        <div class="card">
+          <h3>계획표 이름</h3>
+          <input id="planName" maxlength="20" placeholder="나의 겨울방학 하루" style="width:100%">
+        </div>
+        <div class="card"><h3>활동 스티커</h3><div class="pal" id="palette"></div></div>
+        <div class="card">
+          <h3>꾸미기</h3>
+          <div class="muted" id="colorFor">고른 스티커 색</div>
+          <div class="row" id="colorRow" style="margin:6px 0 12px"></div>
+          <div class="muted">가운데 고양이 친구</div>
+          <div class="row" id="catRow" style="margin:6px 0 12px"></div>
+          <div class="muted">테두리</div>
+          <div class="row" id="borderRow" style="margin-top:6px"></div>
+        </div>
+        <div class="card">
+          <h3>도움이 필요하면</h3>
+          <div class="row" id="presetRow"></div>
+          <div class="row" style="margin-top:10px">
+            <button id="copyPlan">평일 계획을 주말에 복사</button>
+            <button id="clearPlan">다 지우기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-room" class="view" hidden>
+    <div class="grid2">
+      <div class="card"><h2>고양이 방</h2><svg id="roomSvg" viewBox="0 0 320 220" style="width:100%;height:auto;display:block" role="img" aria-label="고양이 방"></svg><p class="muted" id="roomInfo"></p></div>
+      <div class="card"><h2>별사탕 가게</h2><div class="shop" id="shop"></div></div>
+    </div>
+  </section>
+
+  <section id="v-stamp" class="view" hidden>
+    <div class="card" style="max-width:640px;margin:0 auto">
+      <h2 id="stampTitle">방학 도장판</h2>
+      <p class="muted" id="stampInfo"></p>
+      <div class="cal" id="cal"></div>
+      <p class="muted" style="margin-top:12px">하루 칸의 절반 이상을 했어요로 체크하면 발도장이 찍혀요.</p>
+    </div>
+  </section>
+
+  <section id="v-parent" class="view" hidden>
+    <div id="parentLocked" class="card" style="max-width:520px;margin:0 auto"></div>
+    <div id="parentBody" hidden class="grid2"></div>
+  </section>
+</main>
+
+<nav id="tabs">
+  <button data-v="today" class="on"><b>🕐</b>오늘</button>
+  <button data-v="make"><b>🖍️</b>만들기</button>
+  <button data-v="room"><b>🐱</b>고양이 방</button>
+  <button data-v="stamp"><b>🐾</b>도장판</button>
+  <button data-v="parent"><b>🔒</b>부모님</button>
+</nav>
+<div id="modal" hidden><div class="card" id="modalBody"></div></div>
+<div id="printArea"></div>
+
+<script>
+{
+// 아이 이름은 코드에 넣지 않습니다. 이름은 앱 안 부모 메뉴에서만 정하고 이 기기에만 저장합니다.
+const KEY = 'nyang-sigye-v1';
+const LULU = 'https://5kwqy82j4g-coder.github.io/lulu-english/';
+const ACTS = [
+  {id:'wake', n:'일어나기', e:'🌅', c:'#ffd166', k:'base'},
+  {id:'wash', n:'씻기', e:'🫧', c:'#9fd8ff', k:'base'},
+  {id:'breakfast', n:'아침밥', e:'🍚', c:'#ffb38a', k:'eat'},
+  {id:'lunch', n:'점심밥', e:'🍜', c:'#ff9f7a', k:'eat'},
+  {id:'dinner', n:'저녁밥', e:'🍛', c:'#f4a259', k:'eat'},
+  {id:'homework', n:'방학 숙제', e:'✏️', c:'#9b8cff', k:'study'},
+  {id:'read', n:'책 읽기', e:'📚', c:'#6fb1ff', k:'study', link:LULU + 'chaeknyang/', ln:'책냥이 열기'},
+  {id:'english', n:'영어 놀이', e:'🔤', c:'#5ec5c5', k:'study', link:LULU, ln:'Lulu 영어 열기'},
+  {id:'draw', n:'그림 그리기', e:'🎨', c:'#ff9ecf', k:'study', link:LULU + 'sseuksseuk/', ln:'쓱쓱 미술관 열기'},
+  {id:'piano', n:'피아노', e:'🎹', c:'#d39bff', k:'study'},
+  {id:'outside', n:'바깥 놀이', e:'⚽', c:'#7bd389', k:'play'},
+  {id:'free', n:'자유 놀이', e:'🧸', c:'#c5e17a', k:'play'},
+  {id:'tv', n:'TV·게임', e:'📺', c:'#ffcf5c', k:'play'},
+  {id:'tidy', n:'정리하기', e:'🧹', c:'#c9a27e', k:'base'},
+  {id:'snack', n:'간식', e:'🍪', c:'#ffc4a3', k:'eat'},
+  {id:'sleep', n:'잠자기', e:'🌙', c:'#8e9bd6', k:'sleep'}
+];
+const COLORS = ['#ff8fa3','#ffb347','#ffd166','#c5e17a','#7bd389','#5ec5c5','#6fb1ff','#9b8cff','#d39bff','#ff9ecf','#c9a27e','#b0b8c4'];
+const EXTRA_E = ['⭐','🚲','🏊','🧩','🎤','🧁','🎮','📝','🌱','🐶','🧘','🎵','🚗','🛝','🏠','💌'];
+const CATS = [{id:'cheese', n:'치즈냥', c:'#ffb347'}, {id:'gray', n:'회색냥', c:'#a7a9b4'}, {id:'black', n:'까망냥', c:'#4a4452'}];
+const BORDERS = [{id:'none', n:'없음'}, {id:'dots', n:'점점이'}, {id:'dash', n:'줄무늬'}, {id:'double', n:'두 줄'}];
+const SHOP = [
+  {id:'cushion', n:'폭신 방석', e:'🟣', p:10},
+  {id:'yarn', n:'털실 공', e:'🧶', p:8},
+  {id:'fish', n:'물고기 인형', e:'🐟', p:12},
+  {id:'plant', n:'화분', e:'🪴', p:10},
+  {id:'hat', n:'고깔모자', e:'🎉', p:15},
+  {id:'curtain', n:'창문 커튼', e:'🪟', p:20},
+  {id:'lights', n:'별 조명', e:'✨', p:25},
+  {id:'tower', n:'캣타워', e:'🗼', p:30}
+];
+const SOUND_ON = {done:'잘했어! 별사탕 2개!', part:'조금이라도 한 거 멋져! 별사탕 1개!', miss:'괜찮아, 내일 다시 해 보자.'};
+
+const base = () => ({
+  v: 1,
+  plans: {weekday: {name: '', slots: Array(48).fill(null)}, weekend: {name: '', slots: Array(48).fill(null)}},
+  days: {}, custom: [], colors: {}, cat: 'cheese', border: 'dots', spent: 0, owned: [], shown: [],
+  parent: {name: '', start: '', end: '', fixed: [], reward: {on: false, goal: 50, label: '', since: ''}, sound: true, lock: false}
+});
+let S;
+try { S = Object.assign(base(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = base(); }
+S.parent = Object.assign(base().parent, S.parent || {});
+S.parent.reward = Object.assign(base().parent.reward, S.parent.reward || {});
+S.plans = Object.assign(base().plans, S.plans || {});
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const nowIdx = () => { const d = new Date(); return Math.floor((d.getHours() * 60 + d.getMinutes()) / 30); };
+const fmt = i => { const h = Math.floor(i / 2) % 24, m = i % 2 ? '30' : '00'; return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${m}`; };
+const allActs = () => ACTS.concat(S.custom);
+const act = id => { const a = allActs().find(x => x.id === id); if (!a) return null; return Object.assign({}, a, {c: S.colors[id] || a.c}); };
+const isWeekend = d => d.getDay() === 0 || d.getDay() === 6;
+const planKey = d => isWeekend(d) ? 'weekend' : 'weekday';
+
+function fixedMap() {
+  const m = {};
+  for (const fx of S.parent.fixed) { let i = fx.f, guard = 0; while (i !== fx.t && guard++ < 48) { m[i] = fx.a; i = (i + 1) % 48; } }
+  return m;
+}
+function withFixed(slots) { const out = slots.slice(), m = fixedMap(); for (const i in m) out[i] = m[i]; return out; }
+function blocks(slots) {
+  const out = []; let i = 0;
+  while (i < 48) { const a = slots[i]; if (!a) { i++; continue; } let j = i; while (j < 48 && slots[j] === a) j++; out.push({a, s: i, e: j}); i = j; }
+  return out;
+}
+function day(k) {
+  const d = parseKey(k), pk = planKey(d);
+  let D = S.days[k];
+  if (!D) { D = S.days[k] = {slots: withFixed(S.plans[pk].slots), checks: {}, changed: false, note: ''}; }
+  else if (!D.changed && Object.keys(D.checks).length === 0) D.slots = withFixed(S.plans[pk].slots);
+  return D;
+}
+function dayStars(D) {
+  let n = 0, done = 0;
+  const bl = blocks(D.slots).filter(b => b.a !== 'sleep');
+  for (const b of bl) { const c = D.checks[b.s]; if (c === 'done') { n += 2; done++; } else if (c === 'part') n += 1; }
+  const bonus = bl.length > 0 && done >= Math.ceil(bl.length / 2);
+  return {n: n + (bonus ? 3 : 0), bonus, done, total: bl.length};
+}
+const earned = (since) => Object.entries(S.days).filter(([k]) => !since || k >= since).reduce((s, [, D]) => s + dayStars(D).n, 0);
+const balance = () => earned() - S.spent;
+
+// ---------- 소리 ----------
+let actx = null;
+const wakeAudio = () => { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} };
+document.addEventListener('pointerdown', wakeAudio, {once: true});
+function ding() {
+  if (!S.parent.sound || !actx) return;
+  try {
+    [660, 880].forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = 'sine';
+      const t = actx.currentTime + i * 0.18; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.4); });
+  } catch (e) {}
+}
+
+// ---------- 고양이 ----------
+function catSvg(cx, cy, s, pose) {
+  const C = CATS.find(c => c.id === S.cat) || CATS[0];
+  const eye = C.id === 'black' ? '#fff' : '#3b2a1f';
+  const sleep = pose === 'sleep';
+  const prop = {study: '📖', play: '🧶', eat: '🐟', sleep: '💤'}[pose] || '';
+  const hat = S.shown.includes('hat') && S.owned.includes('hat');
+  return `<g transform="translate(${cx} ${cy}) scale(${s})">
+    <path d="M-17 -6 L-15 -24 L-4 -14 Z M17 -6 L15 -24 L4 -14 Z" fill="${C.c}"/>
+    <path d="M-14 -10 L-13.5 -19 L-7 -13 Z M14 -10 L13.5 -19 L7 -13 Z" fill="#ffb3c1"/>
+    <ellipse cx="0" cy="0" rx="20" ry="17" fill="${C.c}"/>
+    ${sleep ? `<path d="M-11 -1 q4 3 8 0 M3 -1 q4 3 8 0" stroke="${eye}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+            : `<circle cx="-7" cy="-2" r="2.6" fill="${eye}"/><circle cx="7" cy="-2" r="2.6" fill="${eye}"/>`}
+    <path d="M-1.6 4 L1.6 4 L0 6 Z" fill="#ff8fa3"/>
+    <path d="M0 6 q-3 3 -6 1 M0 6 q3 3 6 1" stroke="${eye}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M-12 4 L-24 2 M-12 7 L-23 8 M12 4 L24 2 M12 7 L23 8" stroke="${eye}" stroke-width=".8" opacity=".6"/>
+    ${hat ? `<path d="M-6 -16 L0 -34 L6 -16 Z" fill="#ff6b6b"/><circle cx="0" cy="-34" r="2.5" fill="#ffd166"/>` : ''}
+    ${prop ? `<text x="16" y="18" font-size="13">${prop}</text>` : ''}
+  </g>`;
+}
+
+// ---------- 동그라미 시계 ----------
+const R = 100, R0 = 34;
+const pt = (r, deg) => { const a = deg * Math.PI / 180; return [(r * Math.sin(a)).toFixed(2), (-r * Math.cos(a)).toFixed(2)]; };
+function wedge(i, r0, r1) {
+  const a0 = i * 7.5, a1 = a0 + 7.5, [x0, y0] = pt(r0, a0), [x1, y1] = pt(r1, a0), [x2, y2] = pt(r1, a1), [x3, y3] = pt(r0, a1);
+  return `M${x0} ${y0}L${x1} ${y1}A${r1} ${r1} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r0} ${r0} 0 0 0 ${x0} ${y0}Z`;
+}
+function drawClock(svg, slots, o = {}) {
+  const fx = o.fixed || {}, checks = o.checks || {}, past = o.lockBefore ?? -1;
+  let h = '';
+  // 바깥 테두리
+  const bd = S.border;
+  h += `<circle r="${R + 4}" fill="#fff" stroke="${bd === 'none' ? '#f0dfb8' : '#ff9f43'}" stroke-width="${bd === 'none' ? 2 : 3}" ${bd === 'dots' ? 'stroke-dasharray="0.1 7" stroke-linecap="round" stroke-width="5"' : ''} ${bd === 'dash' ? 'stroke-dasharray="6 4"' : ''}/>`;
+  if (bd === 'double') h += `<circle r="${R + 9}" fill="none" stroke="#2ec4b6" stroke-width="2"/>`;
+  const bl = blocks(slots), stat = {};
+  for (const b of bl) for (let i = b.s; i < b.e; i++) stat[i] = checks[b.s];
+  for (let i = 0; i < 48; i++) {
+    const a = slots[i] ? act(slots[i]) : null;
+    const fill = a ? a.c : '#fffaf0';
+    const op = stat[i] === 'miss' ? 0.35 : 1;
+    h += `<path d="${wedge(i, R0, R)}" fill="${fill}" fill-opacity="${op}" stroke="#fff" stroke-width="${i % 2 ? 0.6 : 1.2}"/>`;
+    if (i <= past) h += `<path d="${wedge(i, R0, R)}" fill="#3b2a1f" fill-opacity=".12"/>`;
+  }
+  // 시간 눈금(12시간 표기)
+  for (let hr = 0; hr < 24; hr++) {
+    const [x, y] = pt(R + 15, hr * 15);
+    const lab = hr === 0 ? '🌙' : hr === 12 ? '☀️' : String(hr % 12 || 12);
+    h += `<text x="${x}" y="${(+y + 3).toFixed(2)}" text-anchor="middle" font-size="${hr % 6 === 0 ? 10 : 8}" fill="#7a6656" font-family="Jua">${lab}</text>`;
+  }
+  // 칸 그림과 이름
+  for (const b of bl) {
+    const a = act(b.a); if (!a) continue;
+    const len = b.e - b.s, mid = (b.s + len / 2) * 7.5;
+    const [ex, ey] = pt(len >= 2 ? 80 : 84, mid);
+    h += `<text x="${ex}" y="${(+ey + 4).toFixed(2)}" text-anchor="middle" font-size="${len >= 2 ? 12 : 8}">${esc(a.e)}</text>`;
+    if (len >= 3) { const [nx, ny] = pt(57, mid); h += `<text x="${nx}" y="${(+ny + 3).toFixed(2)}" text-anchor="middle" font-size="7.5" fill="#3b2a1f" font-family="Jua">${esc(a.n)}</text>`; }
+    if (checks[b.s] === 'done' || checks[b.s] === 'part') { const [sx, sy] = pt(95, mid); h += `<text x="${sx}" y="${(+sy + 3).toFixed(2)}" text-anchor="middle" font-size="8">⭐</text>`; }
+  }
+  for (const i in fx) { const [lx, ly] = pt(R - 7, (+i + 0.5) * 7.5); h += `<text x="${lx}" y="${(+ly + 2.5).toFixed(2)}" text-anchor="middle" font-size="6">🔒</text>`; }
+  h += `<circle r="${R0}" fill="#fff4d6" stroke="#fff" stroke-width="2"/>`;
+  const ni = nowIdx(), cur = slots[ni] ? act(slots[ni]) : null;
+  h += catSvg(0, 2, 0.95, o.hand && cur ? cur.k : 'base');
+  if (o.hand) {
+    const d = new Date(), deg = (d.getHours() * 60 + d.getMinutes()) / 1440 * 360, [hx, hy] = pt(R + 2, deg);
+    h += `<line x1="0" y1="0" x2="${hx}" y2="${hy}" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round" opacity=".9"/><circle cx="${hx}" cy="${hy}" r="4" fill="#ff6b6b"/>`;
+  }
+  svg.innerHTML = h;
+}
+
+// ---------- 탭 ----------
+let view = 'today';
+function show(v) {
+  view = v;
+  for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.v === v);
+  for (const s of document.querySelectorAll('.view')) s.hidden = s.id !== 'v-' + v;
+  render();
+  window.scrollTo(0, 0);
+}
+for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => show(b.dataset.v);
+
+function render() {
+  $('stars').textContent = balance();
+  const nm = S.parent.name.trim();
+  $('ttl').textContent = nm ? `${nm}의 방학 시계` : '냥냥 방학 시계';
+  if (view === 'today') renderToday();
+  if (view === 'make') renderMake();
+  if (view === 'room') renderRoom();
+  if (view === 'stamp') renderStamp();
+  if (view === 'parent') renderParent();
+}
+
+// ---------- 오늘 ----------
+let lastBlockKey = null, bubbleTimer = null;
+function say(t) {
+  const b = $('bubble'); if (!b) return;
+  b.textContent = t; b.hidden = false;
+  clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => { const x = $('bubble'); if (x) x.hidden = true; }, 5000);
+}
+function renderToday() {
+  const k = dkey(new Date()), D = day(k), ni = nowIdx();
+  drawClock($('todayClock'), D.slots, {hand: true, checks: D.checks});
+  const bl = blocks(D.slots), cur = bl.find(b => b.s <= ni && ni < b.e), next = bl.find(b => b.s > ni);
+  const empty = bl.length === 0;
+  let h = '';
+  if (empty) {
+    h = `<h2>아직 계획표가 없어요</h2><p>동그라미에 하루를 칠해서 나만의 방학 계획표를 만들어 볼까?</p><button class="pri" id="goMake">계획표 만들기</button>`;
+  } else {
+    if (cur) {
+      const a = act(cur.a), d = new Date(), left = cur.e * 30 - (d.getHours() * 60 + d.getMinutes());
+      h += `<div class="now"><div class="big">${esc(a.e)}</div><div><div class="what">지금은 ${esc(a.n)} 시간이에요</div>
+        <div class="muted">${fmt(cur.s)} ~ ${fmt(cur.e)} · ${left}분 남았어요</div></div></div>`;
+      if (a.link) h += `<div class="row" style="margin-top:10px"><a href="${esc(a.link)}" target="_blank" rel="noopener"><button class="warm">${esc(a.ln)}</button></a></div>`;
+    } else h += `<div class="what jua" style="font-size:24px">지금은 비어 있는 시간이에요</div>`;
+    if (next) { const n = act(next.a); h += `<p class="muted" style="margin:10px 0 0">다음 할 일: ${esc(n.e)} ${esc(n.n)} · ${fmt(next.s)}</p>`; }
+  }
+  h += `<div class="bubble" id="bubble" hidden></div>`;
+  $('nowCard').innerHTML = h;
+  if ($('goMake')) $('goMake').onclick = () => show('make');
+
+  // 진짜 보상
+  const rw = S.parent.reward, rc = $('rewardCard');
+  rc.hidden = !rw.on || !rw.label;
+  if (!rc.hidden) {
+    const got = earned(rw.since), pct = Math.min(100, Math.round(got / Math.max(1, rw.goal) * 100));
+    rc.innerHTML = `<h3>목표: ${esc(rw.label)}</h3><div class="bar"><i style="width:${pct}%"></i></div>
+      <p class="muted" style="margin:6px 0 0">${got >= rw.goal ? '목표 달성! 부모님께 보여 주세요.' : `별사탕 ${got}개 / ${rw.goal}개`}</p>`;
+  }
+
+  // 할 일 목록
+  const list = bl.filter(b => b.a !== 'sleep');
+  $('blockList').innerHTML = list.length ? list.map(b => {
+    const a = act(b.a), c = D.checks[b.s], started = b.s <= ni;
+    let tail;
+    if (c) tail = `<span class="res ${c}">${{done: '😻 했어요', part: '😺 조금 했어요', miss: '😿 못 했어요'}[c]}</span> <button data-re="${b.s}" style="min-height:36px;padding:2px 10px;font-size:14px">다시 고르기</button>`;
+    else if (started) tail = `<div class="chk"><button data-c="done" data-s="${b.s}">😻 했어요</button><button data-c="part" data-s="${b.s}">😺 조금 했어요</button><button data-c="miss" data-s="${b.s}">😿 못 했어요</button></div>`;
+    else tail = `<span class="muted">아직이에요</span>`;
+    return `<div class="blk"><div class="ic" style="background:${a.c}">${esc(a.e)}</div><div><div class="nm">${esc(a.n)} <span class="muted">${fmt(b.s)} ~ ${fmt(b.e)}</span></div>${tail}</div></div>`;
+  }).join('') : `<p class="muted">계획표를 만들면 여기에 할 일이 나와요.</p>`;
+  for (const btn of $('blockList').querySelectorAll('[data-c]')) btn.onclick = () => {
+    const D2 = day(k), before = dayStars(D2).bonus;
+    D2.checks[btn.dataset.s] = btn.dataset.c; save();
+    const after = dayStars(D2).bonus;
+    render(); say(SOUND_ON[btn.dataset.c] + (after && !before ? ' 오늘 발도장도 찍었어! 보너스 3개!' : ''));
+  };
+  for (const btn of $('blockList').querySelectorAll('[data-re]')) btn.onclick = () => { delete day(k).checks[btn.dataset.re]; save(); render(); };
+
+  // 저녁 돌아보기
+  const st = dayStars(D);
+  $('reviewCard').innerHTML = `<h2>오늘 돌아보기</h2>
+    <p style="margin:0 0 6px">오늘 모은 별사탕 <b class="jua" style="font-size:22px">${st.n}개</b>${st.bonus ? ' · 🐾 발도장' : ''}</p>
+    <div class="bar"><i style="width:${st.total ? Math.round(st.done / st.total * 100) : 0}%"></i></div>
+    <p class="muted" style="margin:4px 0 10px">했어요 ${st.done}칸 / ${st.total}칸</p>
+    <label for="note">오늘 한 줄 느낌 (써도 되고 안 써도 돼요)</label>
+    <textarea id="note" maxlength="100" placeholder="오늘은 바깥 놀이가 제일 재미있었다">${esc(D.note)}</textarea>
+    <div class="row" style="margin-top:10px"><a href="${LULU}maeum/" target="_blank" rel="noopener"><button>마음 일기에 기분 남기기</button></a></div>`;
+  $('note').oninput = e => { day(k).note = e.target.value; save(); };
+  lastBlockKey = cur ? cur.a + cur.s : 'none';
+}
+
+// ---------- 만들기 ----------
+let mode = 'weekday', brush = 'wake';
+function makeTarget() {
+  const k = dkey(new Date());
+  if (mode === 'today') return {slots: day(k).slots, today: true};
+  return {slots: S.plans[mode].slots, today: false};
+}
+function renderMake() {
+  const locked = S.parent.lock;
+  $('modeRow').innerHTML = [['weekday', '평일 계획표'], ['weekend', '주말 계획표'], ['today', '오늘만 바꾸기']]
+    .map(([m, n]) => `<button data-m="${m}" class="${mode === m ? 'on' : ''}">${n}</button>`).join('');
+  for (const b of $('modeRow').querySelectorAll('button')) b.onclick = () => { mode = b.dataset.m; renderMake(); };
+  $('makeLock').innerHTML = locked ? `<div class="lockmsg">부모님이 계획표를 잠가 두었어요. 고치고 싶으면 부모님께 말해 주세요.</div>`
+    : mode === 'today' ? `<div class="lockmsg">오늘 계획만 바뀌어요. 이미 지난 시간은 바꿀 수 없어요.</div>` : '';
+  const t = makeTarget(), view = t.today ? t.slots : withFixed(t.slots);
+  drawClock($('makeClock'), view, {fixed: fixedMap(), lockBefore: t.today ? nowIdx() : -1, checks: t.today ? day(dkey(new Date())).checks : {}});
+
+  const pn = $('planName');
+  pn.disabled = mode === 'today' || locked;
+  pn.value = mode === 'today' ? S.plans[planKey(new Date())].name : S.plans[mode].name;
+  pn.oninput = () => { if (mode !== 'today') { S.plans[mode].name = pn.value; save(); } };
+
+  $('palette').innerHTML = allActs().map(a => `<button data-b="${esc(a.id)}" class="${brush === a.id ? 'sel' : ''}" style="background:${act(a.id).c}">${esc(a.e)} ${esc(a.n)}</button>`).join('')
+    + `<button data-b="erase" class="${brush === 'erase' ? 'sel' : ''}">🧽 지우개</button><button id="addSticker">＋ 내 스티커</button>`;
+  for (const b of $('palette').querySelectorAll('[data-b]')) b.onclick = () => { brush = b.dataset.b; renderMake(); };
+  $('addSticker').onclick = stickerModal;
+
+  const ba = brush !== 'erase' ? act(brush) : null;
+  $('colorFor').textContent = ba ? `${ba.n} 스티커 색` : '색을 바꾸려면 스티커를 골라요';
+  $('colorRow').innerHTML = ba ? COLORS.map(c => `<button class="sw ${ba.c === c ? 'sel' : ''}" data-col="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join('') : '';
+  for (const b of $('colorRow').querySelectorAll('button')) b.onclick = () => { S.colors[brush] = b.dataset.col; save(); renderMake(); };
+  $('catRow').innerHTML = CATS.map(c => `<button data-cat="${c.id}" class="${S.cat === c.id ? 'on' : ''}">${c.n}</button>`).join('');
+  for (const b of $('catRow').querySelectorAll('button')) b.onclick = () => { S.cat = b.dataset.cat; save(); renderMake(); };
+  $('borderRow').innerHTML = BORDERS.map(c => `<button data-bd="${c.id}" class="${S.border === c.id ? 'on' : ''}">${c.n}</button>`).join('');
+  for (const b of $('borderRow').querySelectorAll('button')) b.onclick = () => { S.border = b.dataset.bd; save(); renderMake(); };
+
+  $('presetRow').innerHTML = PRESETS.map((p, i) => `<button data-p="${i}" ${locked ? 'disabled' : ''}>${p.n}</button>`).join('');
+  for (const b of $('presetRow').querySelectorAll('button')) b.onclick = () => confirmModal(`'${PRESETS[b.dataset.p].n}' 예시를 불러올까요? 지금 칠한 칸은 바뀌어요.`, () => {
+    const s = presetSlots(PRESETS[b.dataset.p].runs), t2 = makeTarget();
+    for (let i = 0; i < 48; i++) if (canPaint(i, t2)) t2.slots[i] = s[i];
+    if (t2.today) day(dkey(new Date())).changed = true;
+    save(); renderMake();
+  });
+  $('copyPlan').disabled = locked;
+  $('copyPlan').onclick = () => confirmModal('평일 계획표를 주말 계획표에 그대로 복사할까요?', () => { S.plans.weekend.slots = S.plans.weekday.slots.slice(); save(); mode = 'weekend'; renderMake(); });
+  $('clearPlan').disabled = locked;
+  $('clearPlan').onclick = () => confirmModal('이 계획표를 다 지울까요? 자물쇠 칸은 남아요.', () => {
+    const t2 = makeTarget(); for (let i = 0; i < 48; i++) if (canPaint(i, t2)) t2.slots[i] = null;
+    if (t2.today) day(dkey(new Date())).changed = true; save(); renderMake();
+  });
+}
+function canPaint(i, t) {
+  if (S.parent.lock) return false;
+  if (fixedMap()[i]) return false;
+  if (t.today && i <= nowIdx()) return false;
+  return true;
+}
+// 칠하기
+{
+  const svg = $('makeClock'); let painting = false;
+  const idxAt = e => {
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 250 - 125, y = (e.clientY - r.top) / r.height * 250 - 125;
+    const dist = Math.hypot(x, y); if (dist < R0 - 4 || dist > R + 12) return -1;
+    const deg = (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360; return Math.floor(deg / 7.5) % 48;
+  };
+  const paint = e => {
+    const i = idxAt(e); if (i < 0) return;
+    const t = makeTarget(); if (!canPaint(i, t)) return;
+    const v = brush === 'erase' ? null : brush; if (t.slots[i] === v) return;
+    t.slots[i] = v; if (t.today) day(dkey(new Date())).changed = true;
+    save(); renderMake();
+  };
+  svg.addEventListener('pointerdown', e => { painting = true; try { svg.setPointerCapture(e.pointerId); } catch (x) {} paint(e); e.preventDefault(); });
+  svg.addEventListener('pointermove', e => { if (painting) paint(e); });
+  const stop = () => { painting = false; };
+  svg.addEventListener('pointerup', stop); svg.addEventListener('pointercancel', stop); svg.addEventListener('pointerleave', stop);
+}
+const PRESETS = [
+  {n: '일찍 일어나는 날', runs: [['0000','sleep'],['0700','wash'],['0730','breakfast'],['0800','homework'],['0900','read'],['0930','outside'],['1100','english'],['1130','free'],['1230','lunch'],['1330','draw'],['1430','snack'],['1500','piano'],['1530','free'],['1700','tv'],['1800','dinner'],['1900','free'],['2000','tidy'],['2030','wash'],['2100','read'],['2130','sleep']]},
+  {n: '나가는 날', runs: [['0000','sleep'],['0730','wash'],['0800','breakfast'],['0830','homework'],['0930','english'],['1000','outside'],['1200','lunch'],['1300','outside'],['1600','snack'],['1630','free'],['1800','dinner'],['1900','tv'],['2000','wash'],['2030','read'],['2100','sleep']]},
+  {n: '푹 쉬는 날', runs: [['0000','sleep'],['0830','wake'],['0900','breakfast'],['0930','free'],['1100','homework'],['1130','read'],['1200','lunch'],['1300','draw'],['1400','tv'],['1500','snack'],['1530','outside'],['1700','piano'],['1730','free'],['1800','dinner'],['1900','free'],['2000','tidy'],['2030','wash'],['2100','sleep']]}
+];
+function presetSlots(runs) {
+  const s = Array(48).fill(null);
+  runs.forEach(([t, a], j) => { const st = +t.slice(0, 2) * 2 + (t.slice(2) === '30' ? 1 : 0); const en = j + 1 < runs.length ? +runs[j + 1][0].slice(0, 2) * 2 + (runs[j + 1][0].slice(2) === '30' ? 1 : 0) : 48; for (let i = st; i < en; i++) s[i] = a; });
+  return s;
+}
+
+// ---------- 창 ----------
+function openModal(html) { $('modalBody').innerHTML = html; $('modal').hidden = false; }
+function closeModal() { $('modal').hidden = true; $('modalBody').innerHTML = ''; }
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+function confirmModal(msg, yes) {
+  openModal(`<h3>${esc(msg)}</h3><div class="row" style="margin-top:14px"><button class="pri" id="mYes">네</button><button id="mNo">아니요</button></div>`);
+  $('mYes').onclick = () => { closeModal(); yes(); }; $('mNo').onclick = closeModal;
+}
+function stickerModal() {
+  if (S.custom.length >= 12) { openModal(`<h3>내 스티커는 12개까지 만들 수 있어요</h3><button id="mNo">알겠어요</button>`); $('mNo').onclick = closeModal; return; }
+  let pe = EXTRA_E[0], pc = COLORS[0];
+  const draw = () => {
+    openModal(`<h3>내 스티커 만들기</h3><label for="stName">이름</label><input id="stName" maxlength="8" placeholder="자전거 타기" style="width:100%">
+      <label>그림</label><div class="row" id="stE">${EXTRA_E.map(e => `<button data-e="${e}" class="${e === pe ? 'on' : ''}" style="font-size:22px;min-width:48px">${e}</button>`).join('')}</div>
+      <label>색</label><div class="row" id="stC">${COLORS.map(c => `<button class="sw ${c === pc ? 'sel' : ''}" data-c="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join('')}</div>
+      <div class="row" style="margin-top:14px"><button class="pri" id="stOk">만들기</button><button id="mNo">그만두기</button></div>`);
+    const keep = $('stName');
+    keep.value = draw.v || ''; keep.oninput = () => { draw.v = keep.value; };
+    for (const b of $('stE').querySelectorAll('button')) b.onclick = () => { pe = b.dataset.e; draw(); };
+    for (const b of $('stC').querySelectorAll('button')) b.onclick = () => { pc = b.dataset.c; draw(); };
+    $('mNo').onclick = closeModal;
+    $('stOk').onclick = () => { const n = keep.value.trim(); if (!n) { keep.focus(); return; } const id = 'c' + Date.now(); S.custom.push({id, n, e: pe, c: pc, k: 'base'}); brush = id; save(); closeModal(); renderMake(); };
+  };
+  draw.v = ''; draw();
+}
+
+// ---------- 고양이 방 ----------
+function renderRoom() {
+  const has = id => S.owned.includes(id) && S.shown.includes(id);
+  let h = `<rect width="320" height="150" fill="#ffe8c2"/><rect y="150" width="320" height="70" fill="#e8c79a"/>
+    <rect x="200" y="22" width="88" height="70" rx="6" fill="#bfe6ff" stroke="#fff" stroke-width="5"/><line x1="244" y1="22" x2="244" y2="92" stroke="#fff" stroke-width="4"/>`;
+  if (has('curtain')) h += `<path d="M196 18 h24 q-6 40 0 80 h-24 Z M292 18 h-24 q6 40 0 80 h24 Z" fill="#ff8fa3"/>`;
+  if (has('lights')) h += `<path d="M10 14 Q80 40 160 14 T310 14" stroke="#7a6656" fill="none"/>` + [30, 70, 110, 150, 190, 230, 270].map((x, i) => `<text x="${x}" y="${i % 2 ? 30 : 26}" font-size="14">⭐</text>`).join('');
+  if (has('tower')) h += `<rect x="22" y="70" width="12" height="110" fill="#c9a27e"/><rect x="8" y="64" width="44" height="12" rx="4" fill="#9b8cff"/><rect x="8" y="120" width="44" height="12" rx="4" fill="#9b8cff"/><rect x="4" y="176" width="54" height="14" rx="4" fill="#9b8cff"/>`;
+  if (has('plant')) h += `<text x="268" y="186" font-size="34">🪴</text>`;
+  if (has('cushion')) h += `<ellipse cx="160" cy="186" rx="52" ry="14" fill="#d39bff"/>`;
+  h += catSvg(160, 156, 1.6, 'base');
+  if (has('yarn')) h += `<text x="96" y="200" font-size="22">🧶</text>`;
+  if (has('fish')) h += `<text x="206" y="204" font-size="22">🐟</text>`;
+  $('roomSvg').innerHTML = h;
+  $('roomInfo').textContent = `쓸 수 있는 별사탕 ${balance()}개. 산 물건은 "놓기"를 누르면 방에 나와요.`;
+  $('shop').innerHTML = SHOP.map(it => {
+    const own = S.owned.includes(it.id), on = S.shown.includes(it.id);
+    return `<div class="it"><div class="e">${it.e}</div><div class="jua">${it.n}</div>
+      ${own ? `<button data-show="${it.id}" class="${on ? 'on' : ''}" style="margin-top:6px">${on ? '치우기' : '놓기'}</button>`
+            : `<button data-buy="${it.id}" class="warm" style="margin-top:6px" ${balance() < it.p ? 'disabled' : ''}>⭐ ${it.p}개로 사기</button>`}</div>`;
+  }).join('');
+  for (const b of $('shop').querySelectorAll('[data-buy]')) b.onclick = () => {
+    const it = SHOP.find(x => x.id === b.dataset.buy); if (balance() < it.p) return;
+    confirmModal(`별사탕 ${it.p}개로 ${it.n}을(를) 살까요?`, () => { S.spent += it.p; S.owned.push(it.id); S.shown.push(it.id); save(); render(); });
+  };
+  for (const b of $('shop').querySelectorAll('[data-show]')) b.onclick = () => {
+    const id = b.dataset.show; S.shown = S.shown.includes(id) ? S.shown.filter(x => x !== id) : S.shown.concat(id); save(); render();
+  };
+}
+
+// ---------- 도장판 ----------
+function renderStamp() {
+  const p = S.parent; let start, end;
+  if (p.start && p.end && p.start <= p.end) { start = parseKey(p.start); end = parseKey(p.end); $('stampTitle').textContent = '방학 도장판'; }
+  else { const n = new Date(); start = new Date(n.getFullYear(), n.getMonth(), 1); end = new Date(n.getFullYear(), n.getMonth() + 1, 0); $('stampTitle').textContent = `${n.getMonth() + 1}월 도장판`; }
+  const tk = dkey(new Date());
+  let h = ['일', '월', '화', '수', '목', '금', '토'].map(d => `<div class="h">${d}</div>`).join('');
+  for (let i = 0; i < start.getDay(); i++) h += '<div class="off"></div>';
+  let paws = 0, days = 0;
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const k = dkey(d), D = S.days[k], st = D ? dayStars(D) : null; days++;
+    if (st && st.bonus) paws++;
+    h += `<div class="${st && st.bonus ? 'paw' : ''} ${k === tk ? 'today' : ''}"><span>${d.getMonth() + 1}/${d.getDate()}</span></div>`;
+  }
+  $('cal').innerHTML = h;
+  $('stampInfo').textContent = p.start && p.end ? `${p.start} ~ ${p.end} · 발도장 ${paws}개 / ${days}일` : `발도장 ${paws}개. 부모님 메뉴에서 방학 기간을 정하면 방학 도장판이 돼요.`;
+}
+
+// ---------- 부모 메뉴 ----------
+let parentOpen = false, q = null;
+const newQ = () => { q = [12 + Math.floor(Math.random() * 87), 3 + Math.floor(Math.random() * 7)]; };
+function renderParent() {
+  $('parentLocked').hidden = parentOpen; $('parentBody').hidden = !parentOpen;
+  if (!parentOpen) {
+    if (!q) newQ();
+    $('parentLocked').innerHTML = `<h2>부모님 메뉴</h2><p>문제를 풀면 열려요.</p><p class="jua" style="font-size:32px;margin:6px 0">${q[0]} × ${q[1]} = ?</p>
+      <div class="row"><input id="pAns" type="number" inputmode="numeric" style="width:9em" aria-label="정답"><button class="pri" id="pGo">열기</button></div><p class="muted" id="pMsg"></p>`;
+    const go = () => { if (+$('pAns').value === q[0] * q[1]) { parentOpen = true; q = null; renderParent(); } else { newQ(); renderParent(); $('pMsg').textContent = '다시 해 볼까요? 새 문제가 나왔어요.'; } };
+    $('pGo').onclick = go; $('pAns').onkeydown = e => { if (e.key === 'Enter') go(); };
+    return;
+  }
+  const p = S.parent, opts = Array.from({length: 49}, (_, i) => `<option value="${i}">${i === 48 ? '오전 12:00(밤)' : fmt(i)}</option>`).join('');
+  const actOpts = allActs().map(a => `<option value="${esc(a.id)}">${esc(a.e)} ${esc(a.n)}</option>`).join('');
+  // 기록
+  const keys = Object.keys(S.days).sort().reverse().slice(0, 10);
+  const recRows = keys.map(k => { const st = dayStars(S.days[k]), pct = st.total ? Math.round(st.done / st.total * 100) : 0;
+    return `<div class="stat"><span>${k.slice(5).replace('-', '/')}${S.days[k].changed ? ' ✎' : ''}</span><div class="bar"><i style="width:${pct}%"></i></div><span>${st.done}/${st.total}칸</span></div>`; }).join('');
+  const mins = {}, today0 = new Date(); today0.setHours(0, 0, 0, 0);
+  for (let i = 0; i < 7; i++) { const d = new Date(today0); d.setDate(d.getDate() - i); const D = S.days[dkey(d)]; if (!D) continue;
+    for (const b of blocks(D.slots)) { const c = D.checks[b.s]; if (c === 'done') mins[b.a] = (mins[b.a] || 0) + (b.e - b.s) * 30; } }
+  const mx = Math.max(1, ...Object.values(mins));
+  const minRows = Object.entries(mins).sort((a, b) => b[1] - a[1]).map(([id, m]) => { const a = act(id) || {e: '', n: '지운 스티커'};
+    return `<div class="stat"><span>${esc(a.e)} ${esc(a.n)}</span><div class="bar"><i style="width:${Math.round(m / mx * 100)}%;background:var(--main)"></i></div><span>${Math.floor(m / 60)}시간${m % 60 ? ' 30분' : ''}</span></div>`; }).join('');
+  const notes = keys.filter(k => S.days[k].note).slice(0, 5).map(k => `<li>${k.slice(5).replace('-', '/')}: ${esc(S.days[k].note)}</li>`).join('');
+
+  $('parentBody').innerHTML = `
+  <div style="display:grid;gap:16px">
+    <div class="card"><h2>기본 설정</h2>
+      <label for="pName">아이 이름 (이 기기에만 저장돼요)</label><input id="pName" maxlength="10" value="${esc(p.name)}" style="width:100%">
+      <label>방학 기간</label><div class="row"><input id="pStart" type="date" value="${esc(p.start)}"> ~ <input id="pEnd" type="date" value="${esc(p.end)}"></div>
+      <label class="row" style="color:var(--ink)"><input type="checkbox" id="pSound" ${p.sound ? 'checked' : ''} style="min-height:0;width:22px;height:22px"> 할 일이 바뀔 때 소리 내기 (앱이 열려 있을 때)</label>
+      <label class="row" style="color:var(--ink)"><input type="checkbox" id="pLock" ${p.lock ? 'checked' : ''} style="min-height:0;width:22px;height:22px"> 아이가 계획표를 못 고치게 잠그기</label>
+    </div>
+    <div class="card"><h2>꼭 넣을 칸</h2><p class="muted" style="margin-top:0">아이가 지울 수 없는 칸이에요. 모든 계획표에 들어가요.</p>
+      <div id="fxList">${p.fixed.map((f, i) => { const a = act(f.a) || {e: '', n: '지운 스티커'}; return `<div class="row" style="margin:6px 0"><span>${esc(a.e)} ${esc(a.n)} · ${fmt(f.f)} ~ ${fmt(f.t)}</span><button data-del="${i}" style="min-height:36px;padding:2px 10px;font-size:14px">빼기</button></div>`; }).join('') || '<p class="muted">아직 없어요.</p>'}</div>
+      <div class="row" style="margin-top:8px"><select id="fxA" aria-label="활동">${actOpts}</select><select id="fxF" aria-label="시작">${opts}</select><span>~</span><select id="fxT" aria-label="끝">${opts}</select><button class="pri" id="fxAdd">넣기</button></div>
+    </div>
+    <div class="card"><h2>진짜 보상</h2>
+      <label class="row" style="color:var(--ink)"><input type="checkbox" id="rOn" ${p.reward.on ? 'checked' : ''} style="min-height:0;width:22px;height:22px"> 아이 화면에 목표 보이기</label>
+      <label for="rLabel">보상 이름</label><input id="rLabel" maxlength="20" value="${esc(p.reward.label)}" placeholder="주말에 영화 보기" style="width:100%">
+      <label for="rGoal">목표 별사탕</label><input id="rGoal" type="number" min="5" max="999" value="${p.reward.goal}" style="width:8em">
+      <p class="muted">보상을 켠 날부터 모은 별사탕으로 셉니다. <button id="rReset" style="min-height:36px;padding:2px 10px;font-size:14px">오늘부터 다시 세기</button></p>
+    </div>
+  </div>
+  <div style="display:grid;gap:16px">
+    <div class="card"><h2>지킨 기록</h2>${recRows || '<p class="muted">아직 기록이 없어요.</p>'}<p class="muted">✎ 표시는 그날 계획을 바꾼 날이에요.</p></div>
+    <div class="card"><h2>이번 주 했어요 시간</h2>${minRows || '<p class="muted">이번 주 체크가 아직 없어요.</p>'}</div>
+    ${notes ? `<div class="card"><h2>한 줄 느낌</h2><ul style="margin:0;padding-left:20px">${notes}</ul></div>` : ''}
+    <div class="card"><h2>인쇄</h2><p class="muted" style="margin-top:0">평일·주말 동그라미 계획표를 A4로 인쇄해요.</p><button id="pPrint">계획표 인쇄하기</button><p class="muted" id="printMsg"></p></div>
+    <button id="pClose">부모님 메뉴 닫기</button>
+  </div>`;
+  $('fxA').value = 'sleep'; $('fxF').value = '42'; $('fxT').value = '14';
+  $('pName').oninput = e => { p.name = e.target.value; save(); $('ttl').textContent = p.name.trim() ? `${p.name.trim()}의 방학 시계` : '냥냥 방학 시계'; };
+  $('pStart').onchange = e => { p.start = e.target.value; save(); };
+  $('pEnd').onchange = e => { p.end = e.target.value; save(); };
+  $('pSound').onchange = e => { p.sound = e.target.checked; save(); };
+  $('pLock').onchange = e => { p.lock = e.target.checked; save(); };
+  $('fxAdd').onclick = () => { const f = +$('fxF').value % 48, t = +$('fxT').value % 48; if (f === t) return; p.fixed.push({a: $('fxA').value, f, t}); save(); renderParent(); };
+  for (const b of $('fxList').querySelectorAll('[data-del]')) b.onclick = () => { p.fixed.splice(+b.dataset.del, 1); save(); renderParent(); };
+  $('rOn').onchange = e => { p.reward.on = e.target.checked; if (p.reward.on && !p.reward.since) p.reward.since = dkey(new Date()); save(); };
+  $('rLabel').oninput = e => { p.reward.label = e.target.value; save(); };
+  $('rGoal').oninput = e => { p.reward.goal = Math.max(1, +e.target.value || 1); save(); };
+  $('rReset').onclick = () => { p.reward.since = dkey(new Date()); save(); };
+  $('pClose').onclick = () => { parentOpen = false; show('today'); };
+  $('pPrint').onclick = () => {
+    const pa = $('printArea'), nm = p.name.trim();
+    pa.innerHTML = ['weekday', 'weekend'].map(k => `<div class="pp"><h1 style="color:#3b2a1f">${esc(nm ? nm + '의 ' : '')}${k === 'weekday' ? '평일' : '주말'} 계획표 ${esc(S.plans[k].name ? '· ' + S.plans[k].name : '')}</h1><svg viewBox="-125 -125 250 250" data-k="${k}"></svg></div>`).join('');
+    for (const s of pa.querySelectorAll('svg')) drawClock(s, withFixed(S.plans[s.dataset.k].slots), {fixed: {}});
+    try { window.print(); } catch (e) { $('printMsg').textContent = '이 화면에서는 인쇄가 막혀 있어요. 태블릿에 설치한 앱에서 해 주세요.'; }
+  };
+}
+
+// ---------- 시작 ----------
+render();
+setInterval(() => {
+  if (view !== 'today') return;
+  const D = day(dkey(new Date())), ni = nowIdx(), cur = blocks(D.slots).find(b => b.s <= ni && ni < b.e), key = cur ? cur.a + cur.s : 'none';
+  const changed = lastBlockKey !== null && key !== lastBlockKey;
+  renderToday();
+  if (changed && cur) { ding(); say(`이제 ${act(cur.a).n} 시간이야!`); }
+}, 20000);
+if ('serviceWorker' in navigator && /\/sigye\/(index\.html)?$/.test(location.pathname)) {
+  navigator.serviceWorker.register('sw.js', {scope: './'}).catch(() => {});
+}
+}
+</script>
+</body>
+</html>

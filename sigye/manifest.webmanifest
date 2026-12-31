@@ -1,0 +1,17 @@
+{
+  "name": "냥냥 방학 시계",
+  "short_name": "방학 시계",
+  "description": "방학 하루를 동그라미 생활계획표로 만들고 지키며 별사탕을 모으는 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff4d6",
+  "theme_color": "#ff9f43",
+  "icons": [
+    {"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ],
+  "id": "./"
+}
