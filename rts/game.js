@@ -130,6 +130,7 @@ function doAct(side,m){if(!G||!m||typeof m!=='object')return;
  else if(m.t==='tame'){const r=RS.tame(G,side,m.id|0,!!m.good);if(r==='tfar')tell(side,'내 친구나 일꾼이 더 가까이 가야 해요');else if(r==='miss')tell(side,'앗, 숨어 버렸어요. 8초 뒤에 다시 해 봐요');else if(r==='wait')tell(side,'아직 숨어 있어요');else if(r==='gone')tell(side,'벌써 다른 곳으로 갔어요');else if(r!=='ok')tell(side,NO[r]||NO.no)}
  else if(m.t==='skill'){const r=RS.skill(G,side,!!m.good);if(r==='cd')tell(side,'기술을 다시 쓰려면 조금 기다려요');else if(r==='nohero')tell(side,'대장 고양이가 쉬는 중이에요')}
  else if(m.t==='rally'){RS.rally(G,side,m.x,m.y)}
+ else if(m.t==='fix'){const r=RS.fix(G,side,m.id|0);tell(side,r==='ok'?'🔨 가까운 일꾼이 고치러 가요 (체력 10마다 장작 1)':r==='full'?'벌써 튼튼해요':r==='nowk'?'고칠 일꾼이 없어요':NO.no)}
  else if(m.t==='wk'){const r=RS.makeWorker(G,side);tell(side,r==='ok'?'꼬마 일꾼을 부르는 중이에요':NO[r]||NO.no)}
  else if(m.t==='bd'){const k=RS.BUILDABLE.includes(m.k)?m.k:'tower';const r=RS.build(G,side,k,m.x,m.y);tell(side,r==='ok'?`${jo(BLD[k].ko,'을','를')} 짓기 시작했어요!`:NO[r]||NO.no);if(r==='ok')ding()}
  else if(m.t==='gold'){const r=RS.gold(G,side,m.id|0);if(r==='ok'){tell(side,'금빛 바위! 생선 20·장작 20·반짝돌 10을 받았어요');ding(true)}else tell(side,NO[r]||NO.no)}
@@ -261,7 +262,7 @@ $('resumeB').onclick=()=>{act({t:'pz',on:0});$('pause').hidden=true};
 $('quitB').onclick=leave;
 $('retryB').onclick=()=>{act({t:'retry'});$('lost').hidden=true};
 $('lostHome').onclick=leave;
-function helpUI(){$('helpList').innerHTML=[['u_dog','내 친구를 누르면 골라요. 두 번 누르면 같은 친구가 모두 골라져요'],['i_star','고른 다음 땅을 누르면 가요. 먼지나 둥지를 누르면 싸워요'],['w_fish','일꾼을 고르고 연못·장작·반짝돌을 누르면 그걸 캐요'],['r_gold','금빛 바위를 누르고 문제를 맞히면 자원을 듬뿍 받아요'],['b_nest','방패가 약해지면 아빠와 '+esc(whoName('kid'))+'의 친구가 함께 둥지로 가요'],['b_lab','별빛 연구소를 지으면 큰 굴을 지을 수 있고, 친구를 더 강하게 키워요'],['r_wood','자원 더미는 시간이 지나면 다시 자라요. 먼 곳에는 창고를 지어요'],['dad_idle','왼쪽 위 대장 고양이를 누르면 대장을 골라요. 기술 단추는 문제를 맞히면 더 세져요'],['guard','거점 깃발 곁에 친구들이 머물면 차지해서 자원이 저절로 들어와요'],['camp_nest','야생 친구 자리에 내 친구가 가까이 가서 문제를 맞히면 친구가 돼요'],['b_market','고양이 시장에서 자원을 바꿔요. 셈을 맞히면 덤을 줘요'],['g_cat','본부를 올리면 친구를 더 많이 데려오고 고양이 기사를 만나요'],['i_heart','아빠 친구와 '+esc(whoName('kid'))+' 친구가 가까이 있으면 💞 둘 다 세져요'],['i_star','친구를 고른 채 왼쪽 아래 부대 단추를 누르면 저장돼요. 다시 누르면 한 번에 골라요'],['i_paw','지도를 길게 누르면 상대 화면에 별 표시가 떠요']].map(([i,t])=>`<div><img src="rts/art/${i}.webp" alt="">${t}</div>`).join('')}
+function helpUI(){$('helpList').innerHTML=[['u_dog','내 친구를 누르면 골라요. 두 번 누르면 같은 친구가 모두 골라져요'],['i_star','고른 다음 땅을 누르면 가요. 먼지나 둥지를 누르면 싸워요'],['w_fish','일꾼을 고르고 연못·장작·반짝돌을 누르면 그걸 캐요'],['r_gold','금빛 바위를 누르고 문제를 맞히면 자원을 듬뿍 받아요'],['b_nest','방패가 약해지면 아빠와 '+esc(whoName('kid'))+'의 친구가 함께 둥지로 가요'],['b_lab','별빛 연구소를 지으면 큰 굴을 지을 수 있고, 친구를 더 강하게 키워요'],['r_wood','자원 더미는 시간이 지나면 다시 자라요. 먼 곳에는 창고를 지어요'],['dad_idle','왼쪽 위 대장 고양이를 누르면 대장을 골라요. 기술 단추는 문제를 맞히면 더 세져요'],['guard','거점 깃발 곁에 친구들이 머물면 차지해서 자원이 저절로 들어와요'],['camp_nest','야생 친구 자리에 내 친구가 가까이 가서 문제를 맞히면 친구가 돼요'],['b_market','고양이 시장에서 자원을 바꿔요. 셈을 맞히면 덤을 줘요'],['g_cat','본부를 올리면 친구를 더 많이 데려오고 고양이 기사를 만나요'],['i_heart','아빠 친구와 '+esc(whoName('kid'))+' 친구가 가까이 있으면 💞 둘 다 세져요'],['w_wood','건물이 다치면 일꾼을 고르고 건물을 누르거나, 건물을 고르고 🔨 고치기를 눌러요 (체력 10마다 장작 1)'],['i_star','친구를 고른 채 왼쪽 아래 부대 단추를 누르면 저장돼요. 다시 누르면 한 번에 골라요. 다른 친구로 바꾸려면 친구를 고른 뒤 단추를 길게 눌러요'],['i_paw','지도를 길게 누르면 상대 화면에 별 표시가 떠요']].map(([i,t])=>`<div><img src="rts/art/${i}.webp" alt="">${t}</div>`).join('')}
 
 /* 이김·짐 */
 let wonShown=false,lostShown=false;
@@ -410,6 +411,9 @@ function addFx(f){if(!f||typeof f!=='object')return;const t=performance.now()/10
  else if(f.k==='flaglost'){if(f.s===mySide)toast('먼지가 거점 깃발을 빼앗았어요! 다시 가서 차지해요')}
  else if(f.k==='hqup'){if(f.s===mySide){banner(`🏰 본부 ${f.lv}단계!`,f.lv===2?'고양이 기사를 만날 수 있고, 친구도 더 많이 데려와요':'친구를 더 많이 데려오고 땅도 더 넓어졌어요',3000);ding(true)}else toast(`${whoName(f.s)}의 본부가 ${f.lv}단계가 됐어요!`)}
  else if(f.k==='trade'){if(f.s===mySide){toast(`🛒 ${jo(RN[f.r],'을','를')} ${f.n}개 받았어요`);ding()}}
+ else if(f.k==='fixfx')fx.push({k:'txt',x:f.x+(Math.random()-.5)*60,y:f.y,txt:'🔨',t0:t,d:.7});
+ else if(f.k==='fixed'){if(f.s===mySide){toast(`${f.b==='hq'?'본부':BLD[f.b].ko}를 다 고쳤어요! ✨`);ding()}}
+ else if(f.k==='fixnow'){if(f.s===mySide)toast('장작이 없어서 고치기를 잠깐 멈췄어요')}
  else if(f.k==='boom')fx.push({k:'ring',x:f.x,y:f.y,c:'255,140,40',t0:t,d:.4});
  else if(f.k==='heal')fx.push({k:'txt',x:f.x,y:f.y-60,txt:'+',ic:'i_heart',t0:t,d:.8});
  else if(f.k==='up'){if(f.s===mySide){banner(`🔭 ${RS.UPG[f.u].ko} ${f.lv}단계!`,f.u==='carry'?'일꾼이 더 많이 날라요':'친구들이 더 강해졌어요',2400);ding(true)}}
@@ -464,22 +468,27 @@ $('skB').onclick=()=>{if(!V||!V.hero)return;const H=V.hero[mySide];if(H.back){to
  const dad=mySide==='dad';askQ(dad?'📣 대장 고양이의 응원 함성':'✨ 대장 고양이의 별빛 소나기',dad?'곁의 친구들(둘 다!)이 낫고 더 세져요. 맞히면 두 배!':'곁의 먼지에게 별빛이 쏟아져요. 맞히면 두 배!',good=>{if(good!==null)act({t:'skill',good:!!good})})};
 /* ---------- 부대 단추 ---------- */
 function grpUI(){document.querySelectorAll('#grp button').forEach(b=>{const g=+b.dataset.g;const ids=groups[g].filter(id=>!V||V.e.some(e=>e[0]===id));groups[g]=ids;b.classList.toggle('has',!!ids.length);b.innerHTML=`${g+1}<small>${ids.length?ids.length+'마리':'부대'}</small>`})}
-{let downT=0,lastG=-1,lastT=0;document.querySelectorAll('#grp button').forEach(b=>{const g=+b.dataset.g;
- b.onpointerdown=()=>{downT=performance.now()};
- b.onclick=()=>{const now=performance.now(),long=now-downT>600;const ids=groups[g].filter(id=>V&&V.e.some(e=>e[0]===id));
-  if((long||!ids.length)&&sel.size){groups[g]=[...sel];toast(`${g+1}번 부대에 ${sel.size}마리를 저장했어요`);grpUI();return}
-  if(!ids.length){toast('친구를 고른 다음 누르면 부대로 저장돼요');return}
+{let lastG=-1,lastT=0,hold=null,held=false;
+ const saveG=g=>{groups[g]=[...sel];toast(`${g+1}번 부대를 지금 고른 ${sel.size}마리로 저장했어요`);ding();grpUI()};
+ document.querySelectorAll('#grp button').forEach(b=>{const g=+b.dataset.g;
+ b.oncontextmenu=e=>e.preventDefault();
+ b.onpointerdown=()=>{held=false;clearTimeout(hold);hold=setTimeout(()=>{held=true;
+   if(sel.size)saveG(g);else if(groups[g].length){groups[g]=[];toast(`${g+1}번 부대를 비웠어요`);grpUI()}else toast('친구를 고른 다음 누르면 부대로 저장돼요')},550)};
+ b.onpointerup=b.onpointerleave=b.onpointercancel=()=>clearTimeout(hold);
+ b.onclick=()=>{clearTimeout(hold);if(held){held=false;return}const now=performance.now();const ids=groups[g].filter(id=>V&&V.e.some(e=>e[0]===id));
+  if(!ids.length){if(sel.size)saveG(g);else toast('친구를 고른 다음 누르면 부대로 저장돼요');return}
+  const same=sel.size===ids.length&&ids.every(id=>sel.has(id));
   selBld=null;sel=new Set(ids);drawSel();
-  if(lastG===g&&now-lastT<450){const es=V.e.filter(e=>sel.has(e[0]));const mx=es.reduce((a,e)=>a+e[3],0)/es.length,my=es.reduce((a,e)=>a+e[4],0)/es.length;cam.x=mx-CW/cam.z/2;cam.y=my-CH/cam.z/2;clampCam()}
-  else toast(`${g+1}번 부대 ${ids.length}마리! 두 번 누르면 그곳으로 가요`);lastG=g;lastT=now}})}
+  if(same&&lastG===g&&now-lastT<450){const es=V.e.filter(e=>sel.has(e[0]));const mx=es.reduce((a,e)=>a+e[3],0)/es.length,my=es.reduce((a,e)=>a+e[4],0)/es.length;cam.x=mx-CW/cam.z/2;cam.y=my-CH/cam.z/2;clampCam()}
+  else toast(`${g+1}번 부대 ${ids.length}마리! 두 번 누르면 그곳으로 가요. 다른 친구로 바꾸려면 친구를 고른 뒤 길게 눌러요`);lastG=g;lastT=now}})}
 setInterval(()=>{if(!$('game').hidden&&V)grpUI()},1500);
 /* ---------- 고른 친구 ---------- */
 function drawSel(){const ids=[...sel];const es=V?V.e.filter(e=>sel.has(e[0])):[];sel=new Set(es.map(e=>e[0]));
  const el=$('selB');$('allB').classList.toggle('on',!!sel.size);
  if(!sel.size){const b=selBld&&V?V.b.find(b=>b[0]===selBld):null;if(!b){selBld=null;el.hidden=true;return}
   const nm=b[1]==='hq'?'본부':BLD[b[1]].ko,im=b[1]==='hq'?(b[2]==='dad'?'b_hq_dad':'b_hq_kid'):BIMG[b[1]];const busy=b[8]?` · 만드는 중 ${b[10]}%`:'';
-  el.hidden=false;el.innerHTML=`<img src="rts/art/${im}.webp" alt=""><span>${nm}</span> <span class="qleft">체력 ${Math.ceil(b[5])}/${b[6]}${busy}</span><button id="selO">열기</button>${['hq','house','den'].includes(b[1])?'<button id="selF">🚩 모이는 곳</button>':''}<button id="selX">✕</button>`;
-  $('selO').onclick=()=>openBld(b);if($('selF'))$('selF').onclick=()=>{rallying=true;banner('🚩 새 친구가 모일 곳을 눌러요','지도에서 원하는 자리를 누르면 깃발이 꽂혀요',2600)};$('selX').onclick=()=>{selBld=null;drawSel()};return}
+  el.hidden=false;el.innerHTML=`<img src="rts/art/${im}.webp" alt=""><span>${nm}</span> <span class="qleft">체력 ${Math.ceil(b[5])}/${b[6]}${busy}</span><button id="selO">열기</button>${b[7]>=100&&b[5]<b[6]?'<button id="selR">🔨 고치기</button>':''}${['hq','house','den'].includes(b[1])?'<button id="selF">🚩 모이는 곳</button>':''}<button id="selX">✕</button>`;
+  $('selO').onclick=()=>openBld(b);if($('selR'))$('selR').onclick=()=>act({t:'fix',id:b[0]});if($('selF'))$('selF').onclick=()=>{rallying=true;banner('🚩 새 친구가 모일 곳을 눌러요','지도에서 원하는 자리를 누르면 깃발이 꽂혀요',2600)};$('selX').onclick=()=>{selBld=null;drawSel()};return}
  const cnt={};for(const e of es)cnt[e[1]]=(cnt[e[1]]||0)+1;
  el.hidden=false;el.innerHTML=Object.entries(cnt).map(([k,n])=>`<img src="rts/art/${k==='worker'?'w_none':IMG[k]}.webp" alt=""><span><span class="en">${UNIT[k].en}</span> ${n}</span>`).join(' ')+` <span class="qleft">갈 곳을 눌러요</span><button id="selX">✕</button>`;
  $('selX').onclick=()=>{sel.clear();drawSel()}}
@@ -512,7 +521,9 @@ function tap(x,y){if(!V||V.ph!=='play')return;const T=performance.now()/1000;
   selBld=null;lastTap={id:e[0],k,t:T,x,y};drawSel();return}
  lastTap.t=0;
  // 내 건물: 친구를 고른 중이어도 건물로 바로 바꿔요
- {const b=bldHit(x,y,true);if(b){sel.clear();selBld=b[0];drawSel();openBld(b);return}}
+ {const b=bldHit(x,y,true);if(b){const onlyW=sel.size&&[...sel].every(id=>{const e=V.e.find(e=>e[0]===id);return e&&e[1]==='worker'});
+  if(onlyW&&b[7]>=100&&b[5]<b[6]){act({t:'o',ids:[...sel],x:b[3],y:b[4],tk:'bld',tid:b[0]});marks.push({x:b[3],y:b[4]+40,t0:T,c:'#7fd25a'});toast('🔨 일꾼이 건물을 고치러 가요 (체력 10마다 장작 1)');return}
+  sel.clear();selBld=b[0];drawSel();openBld(b);return}}
  // 먼지
  const mo=hitEnt(x,y,e=>e[2]==='m'&&e[10]);
  if(mo&&sel.size){act({t:'o',ids:[...sel],x:Math.round(mo.x),y:Math.round(mo.y),tk:'mon',tid:mo.a[0]});marks.push({x:mo.x,y:mo.y,t0:T,c:'#ff6a4a'});return}

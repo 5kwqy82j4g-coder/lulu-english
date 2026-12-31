@@ -53,6 +53,7 @@ const GOLD_BACK=150;
 const RK={fish:'f',wood:'w',gem:'g'};
 const CARRY=5,CAP_F=20,CAP_W=10,MET_T=18,MET_DMG=40,BUILD_R=760,GOLD={f:20,w:20,g:10},GIFT=10,DEN_PRIZE={f:40,w:40,g:20};
 const T_FAST=1,T_SLOW=10;
+const FIX_HP=10,FIX_PER=10; // 일꾼 한 마리가 1초에 체력 10 고침, 10 고칠 때마다 장작 1
 
 /* ---------- 칸 지도·길 찾기 ---------- */
 function grid(M){const g=new Uint8Array(GW*GH);const lakes=(M.lake?[M.lake]:[]).concat(M.ponds||[]);
@@ -166,7 +167,8 @@ function order(G,side,ids,x,y,tk,tid){if(!Array.isArray(ids))return'no';x=Math.m
  const fr=us.filter(u=>u.k!=='worker'),wk=us.filter(u=>u.k==='worker');
  fr.forEach((u,i)=>{const a=i*2.4,r=i?30*Math.sqrt(i):0;const p={x:x+Math.cos(a)*r,y:y+Math.sin(a)*r};
   if(tk==='mon'||tk==='nest'||tk==='den')u.o={t:'atk',id:tk==='nest'?-1:tid,den:tk==='den',x,y};else u.o={t:'go',x:p.x,y:p.y}});
- wk.forEach((u,i)=>{if(node){u.o={t:'gath',nid:node.id};u.carry=u.carry&&u.carry.k===RK[node.k]?u.carry:null}else u.o={t:'go',x:x+(i%3)*26-26,y:y+((i/3)|0)*26}});
+ const fb=tk==='bld'?G.blds.find(b=>b.id===tid&&b.side===side&&b.prog>=1):null;
+ wk.forEach((u,i)=>{if(fb){u.o={t:'fix',bid:fb.id,back:u.o&&u.o.t==='gath'?u.o.nid:0}}else if(node){u.o={t:'gath',nid:node.id};u.carry=u.carry&&u.carry.k===RK[node.k]?u.carry:null}else u.o={t:'go',x:x+(i%3)*26-26,y:y+((i/3)|0)*26}});
  return'ok'}
 function hqUp(G,side,n){const h=hq(G,side);if(!h)return'no';const lv=G.hqlv[side]+(h.q.some(q=>q.k.startsWith('hq:'))?1:0);if(lv>=3)return'max';if(h.q.some(q=>q.k.startsWith('hq:')))return'busy';
  const c=HQUP[lv+1];if(!canPay(G.res[side],c))return'res';pay(G.res[side],c);n=Math.max(0,Math.min(3,n|0));const t=n>=3?2:30-8*n;h.q.push({k:'hq:'+(lv+1),t,tot:t});return'ok'}
@@ -181,6 +183,10 @@ function skill(G,side,good){const h=heroOf(G,side);if(!h)return'nohero';const H=
  if(side==='dad'){for(const e of G.ents){if(e.side==='m'||e.k==='worker'||e.hp<=0||Math.hypot(e.x-h.x,e.y-h.y)>320)continue;e.hp=Math.min(e.mhp,e.hp+e.mhp*(good?.35:.18));e.buf=G.t+(good?10:5)}G.fx.push({k:'cheer',x:R(h.x),y:R(h.y),s:side})}
  else{for(const m of G.ents){if(m.side!=='m'||m.hp<=0||Math.hypot(m.x-h.x,m.y-h.y)>280)continue;hurt(G,m,good?45:22)}G.fx.push({k:'starfall',x:R(h.x),y:R(h.y),s:side})}
  return'ok'}
+function fix(G,side,id){const b=G.blds.find(b=>b.id===id&&b.side===side&&b.prog>=1);if(!b)return'no';if(b.hp>=b.mhp)return'full';
+ const ws=workers(G,side).filter(w=>!(w.o&&w.o.t==='fix')).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y)).slice(0,2);
+ const already=workers(G,side).filter(w=>w.o&&w.o.t==='fix'&&w.o.bid===id).length;if(!ws.length&&!already)return'nowk';
+ for(const w of ws)w.o={t:'fix',bid:b.id,back:w.o&&w.o.t==='gath'?w.o.nid:0};return'ok'}
 function rally(G,side,x,y){if(x===null||x===undefined){G.rally[side]=null;return'ok'}G.rally[side]={x:Math.max(40,Math.min(W-40,+x||0)),y:Math.max(40,Math.min(H-40,+y||0))};return'ok'}
 function meteor(G,side){const m=G.met;if(!m||m.done||G.t>m.until)return'late';m.ok[side]=true;
  if(SIDES.every(s=>m.ok[s]||!G.human[s])){m.done=1;let n=0;for(const e of G.ents)if(e.side==='m'&&e.w===m.w&&e.hp>0){hurt(G,e,MET_DMG);n++;G.fx.push({k:'meteor',x:e.x,y:e.y})}G.fx.push({k:'metgo',n});return'go'}
@@ -195,6 +201,10 @@ function nearestNode(G,k,x,y,minAmt){let best=null,bd=1e9;for(const n of G.nodes
 function dropAt(G,u){let best=null,bd=1e9;for(const b of G.blds){if(b.side!==u.side||b.prog<1||(b.k!=='hq'&&b.k!=='store'))continue;const d=Math.hypot(b.x-u.x,b.y-u.y);if(d<bd){bd=d;best=b}}return best}
 function workerStep(G,u,dt){const o=u.o;const U=UNIT.worker;
  if(o&&o.t==='go'){if(stepTo(G,u,o.x,o.y,U.sp,dt)<6)u.o=null;return}
+ if(o&&o.t==='fix'){const b=G.blds.find(b=>b.id===o.bid&&b.side===u.side&&b.hp>0);if(!b||b.prog<1||b.hp>=b.mhp){u.o=o.back?{t:'gath',nid:o.back}:null;return}
+  const d=stepTo(G,u,b.x+((u.id%3)-1)*40,b.y+40,U.sp,dt);if(d>BLD[b.k].r+50)return;
+  const r=G.res[u.side];o.acc=(o.acc||0)+FIX_HP*dt;if(o.acc>=FIX_PER){if(r.w<1){if(!o.warn){o.warn=1;G.fx.push({k:'fixnow',s:u.side})}return}r.w--;o.acc-=FIX_PER}
+  b.hp=Math.min(b.mhp,b.hp+FIX_HP*dt);u.atk=.2;if(G.rnd()<dt*1.5)G.fx.push({k:'fixfx',x:R(b.x),y:R(b.y-40)});if(b.hp>=b.mhp)G.fx.push({k:'fixed',s:u.side,b:b.k,x:R(b.x),y:R(b.y)});return}
  if(!o||o.t!=='gath')return;
  if(u.carry&&u.carry.n>0&&u.gt<=0){const h=dropAt(G,u);if(!h)return;if(stepTo(G,u,h.x,h.y+20,U.sp,dt)<BLD[h.k].r+30){G.res[u.side][u.carry.k]+=u.carry.n;G.fx.push({k:'dep',x:h.x,y:h.y-60,r:u.carry.k,n:u.carry.n,s:u.side});u.carry=null}return}
  let n=G.nodes.find(n=>n.id===o.nid);
@@ -313,6 +323,7 @@ function ai(G,s,dt){const A=G.ai[s];A.t-=dt;if(A.t>0)return;A.t=1;const r=G.res[
   else if(goal&&goal.den){if(!u.o||u.o.t!=='atk')u.o={t:'atk',id:goal.den.id,den:1,x:goal.den.x,y:goal.den.y}}
   else if(goal){if(!u.o||u.o.t!=='go'||Math.hypot(u.o.x-goal.x,u.o.y-goal.y)>140)u.o={t:'go',x:goal.x+(u.id%5-2)*30,y:goal.y+(u.id%3-1)*30}}
   else if(!u.o&&Math.hypot(u.home.x-gp.x,u.home.y-gp.y)>220)u.o={t:'go',x:gp.x+(u.id%5-2)*34,y:gp.y+(u.id%3-1)*34}}
+ if(A.fixT===undefined)A.fixT=0;if(G.t-A.fixT>8){A.fixT=G.t;const db=G.blds.find(b=>b.side===s&&b.prog>=1&&b.hp<b.mhp*.7&&!G.ents.some(m=>m.side==='m'&&m.hp>0&&Math.hypot(m.x-b.x,m.y-b.y)<350));if(db&&!workers(G,s).some(w=>w.o&&w.o.t==='fix'))fix(G,s,db.id)}
  for(const w of workers(G,s))if(!w.o)autoGather(G,w,null)}
 
 /* ---------- 한 번 돌리기 ---------- */
@@ -369,5 +380,5 @@ function view(G){const nx=waveAt(G,G.wave);
 function takeFx(G){const f=G.fx;G.fx=[];return f}
 
 return{W,H,CS,GW,GH,MAPS,CFG,UNIT,BLD,BUILDABLE,UPG,MON,FRIENDS,SIDES,CAP_F,CAP_W,BUILD_R,GOLD,GIFT,MET_DMG,T_SLOW,NODE_MAX,other,DEALS,HQUP,XPN,SKILL_CD,
- hqUp,trade,tame,skill,rally,newGame,step,DT,view,takeFx,makeUnit,makeWorker,research,build,buildOk,gold,gift,ping,order,meteor,setHuman,retry,grid,blockedAt,cellOf,canPay,waveAt}})();
+ hqUp,trade,tame,skill,rally,fix,FIX_HP,FIX_PER,newGame,step,DT,view,takeFx,makeUnit,makeWorker,research,build,buildOk,gold,gift,ping,order,meteor,setHuman,retry,grid,blockedAt,cellOf,canPay,waveAt}})();
 if(typeof module!=='undefined')module.exports=RS;

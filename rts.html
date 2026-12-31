@@ -82,7 +82,7 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
 #heroB button img{height:40px}#heroB .xp{display:block;height:6px;border-radius:4px;background:#e6d3ad;overflow:hidden;width:60px}#heroB .xp i{display:block;height:100%;background:#ffb347}
 #heroB button.off{filter:grayscale(.9);opacity:.75}#heroB #skB.ready{background:#fff2b0;border-color:#e0a32a}
 #grp{position:absolute;left:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:6px}
-#grp button{width:54px;height:46px;border:4px solid var(--wood);border-radius:14px;background:rgba(251,241,220,.92);font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.25);line-height:1}
+#grp button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;width:54px;height:46px;border:4px solid var(--wood);border-radius:14px;background:rgba(251,241,220,.92);font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.25);line-height:1}
 #grp button small{display:block;font-size:12px;color:#7a5a3a}#grp button.has{background:#e6f6d8}
 .deal{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#fbf1dc;border-radius:14px;padding:6px 10px;margin:6px 0;font-size:19px}
 .deal img{height:30px;vertical-align:middle}.deal .n{display:flex;align-items:center;gap:4px}.deal .n button{width:38px;height:38px;border-radius:10px;border:0;background:#f3e2bf;font-size:20px}
@@ -210,15 +210,15 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
 <div class="toast" id="toast" hidden></div>
 <div id="banner"></div>
 
-<script src="shared/content.js?v=20261231-090337"></script>
-<script src="shared/voice.js?v=20261231-090337"></script>
+<script src="shared/content.js?v=20261231-155139"></script>
+<script src="shared/voice.js?v=20261231-155139"></script>
 <script>/* Claude 앱 미리보기 안에서는 기기 음성(speechSynthesis)이 없을 수 있어 Claude 목소리를 씀: voice.js 의 T. GitHub Pages 에서는 claude 가 없어 그냥 넘어감 */
 (function(){var tried=0;function hook(){if(typeof T==='undefined'||T||tried>3)return;try{if(window.claude&&claude.use){tried++;claude.use('tts').then(function(t){if(t)T=t}).catch(function(){})}}catch(e){}}
 hook();window.addEventListener('pointerdown',hook,true)})();</script>
-<script src="camp/net.js?v=20261231-090337"></script>
-<script src="rts/quiz.js?v=20261231-090337"></script>
-<script src="rts/maps.js?v=20261231-090337"></script>
-<script src="rts/sim.js?v=20261231-090337"></script>
-<script src="rts/game.js?v=20261231-090337"></script>
+<script src="camp/net.js?v=20261231-155139"></script>
+<script src="rts/quiz.js?v=20261231-155139"></script>
+<script src="rts/maps.js?v=20261231-155139"></script>
+<script src="rts/sim.js?v=20261231-155139"></script>
+<script src="rts/game.js?v=20261231-155139"></script>
 </body>
 </html>
