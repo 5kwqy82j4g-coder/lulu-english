@@ -1020,7 +1020,7 @@ const plotsFor=cl=>[0,2,4,6,8,8][cl]|0,capFor=cl=>Math.max(1,Math.min(3,cl|0)),t
 const BLDS={saw:['🪚','목공소','the wood shop','아침마다 🟫 판자를 만들어요'],rock:['⛏️','채석장','the rock shop','아침마다 🧱 벽돌을 만들어요'],kitchen:['🍳','부엌','the kitchen','밤에 둘레 친구 하트가 차요'],
  bed:['🛏️','쉼터','the bed','성벽 안에서 쓰러지면 저절로 일어나요'],bell:['🔔','알림 종','the bell','밤에 몬스터가 오는 쪽을 화살표로 알려요'],book:['📚','공부방','the book room','새 기술이 열려요']};
 const BLDK=Object.keys(BLDS),BLD_COST=[null,{wood:6,stone:4},{wood:6,stone:6,plank:2},{stone:6,plank:3,brick:3}];
-const BOOKSK=['','🔧 아침마다 벽이 조금씩 고쳐져요','🏹 망루 화살이 두 배로 세고 더 멀리 가요','🛡️ 벽이 덜 다쳐요'];
+const BOOKSK=['','🔧 밤에 벽·울타리가 두 배 빨리 저절로 고쳐져요','🏹 망루 화살이 두 배로 세고 더 멀리 가요','🛡️ 벽이 덜 다쳐요'];
 const BELLSK=['','몬스터가 오는 쪽 화살표','더 먼 몬스터도 화살표','벽 앞 몬스터가 느려져요'];
 const CL_NEED=[null,null,{w:[1,6],b:1,t:0,c:{wood:10,stone:6}},{w:[1,16],b:2,t:1,c:{wood:10,stone:10,plank:2}},{w:[2,8],b:4,t:2,c:{stone:10,plank:3,brick:3}},{w:[3,8],b:6,t:3,c:{brick:6,plank:4,spark:1}}];
 const CL_LINE=['','','Our camp is a fort.','We have a strong wall.','Our fort is very big.','We live in a castle!'];
@@ -1045,16 +1045,23 @@ function fwFix(a){return a.map(w=>[w.lv,Math.round(w.hp)])}
 function nineDay(first){const n=G.night;G.b9=null;
  if(!first){const R={};const s=bLv('saw'),r=bLv('rock');if(s)R.plank=s;if(r)R.brick=r;
   Object.keys(R).forEach(k=>add(k,R[k]));G.bl.forEach(b=>{if(b.k==='saw'||b.k==='rock'){const q=PL9[b.p];setTimeout(()=>fxAll({k:'pop',x:q.x,y:q.y-70,s:`${BLDS[b.k][0]} ${b.k==='saw'?'🟫':'🧱'}+${b.lv}`}),1500)}});
-  if(bLv('book')>=1){let k=0;G.fw.forEach(w=>{if(w.lv&&w.hp<FWHP[w.lv]){w.hp=Math.min(FWHP[w.lv],w.hp+FWHP[w.lv]*.3);k++}});if(k)setTimeout(()=>msgAll('📚 공부방 기술: 밤새 다친 벽이 조금 고쳐졌어요'),2200)}}
+  /* 🔧 아침마다 캠프 친구들이 울타리·벽(부서진 벽도)을 모두 고쳐 놔요 */
+  let k=0;G.fences.forEach(f=>{const mx=FENCE_HP[f.lv]||40;if(f.hp<mx){f.hp=mx;k++}});G.fw.forEach(w=>{if(w.lv&&w.hp<FWHP[w.lv]){w.hp=FWHP[w.lv];k++}});
+  if(k)setTimeout(()=>{if(G&&G.ph==='day')msgAll(`🔧 밤새 다친 울타리·벽 ${k}곳을 캠프 친구들이 다 고쳐 놨어요`)},2600)}
  if(n>=2&&TUT&&!TUT.fw){TUT.fw=1;tutSave();setTimeout(()=>{if(G&&G.ph==='day')bannerAll('🏰 요새를 지어요!','모닥불 둘레 점선 자리에서 🪵 벽을 지어요 · 🚩 깃발에서 📐 설계도도 받아요',4400)},first?20000:14000)}
  G.resDirty=true}
 function msgAll(s){G.players.forEach(p=>{if(p&&p.on)msgTo(p.id,s)})}
 /* 밤: 🍳 부엌 하트 · 🛏️ 쉼터 저절로 일어나기 · 🗼 망루 위 자리 지키기 */
-function nineTick(dt,P){const night=G.ph==='night';
+function nineTick(dt,P){const night=G.ph==='night';autoFix(dt,night);
  const kb=G.bl.find(b=>b.k==='kitchen');if(kb&&night){G.kT=(G.kT||0)+dt;if(G.kT>=24-6*kb.lv){G.kT=0;const q=PL9[kb.p];P.forEach(p=>{if(!p.down&&p.hp<p.mhp&&Math.hypot(p.x-q.x,p.y-q.y)<380){p.hp++;fxAll({k:'pop',x:p.x,y:p.y-80,s:'🍳 💖+1'});sfxTo(p.id,'pop')}})}}
  const bd=G.bl.find(b=>b.k==='bed');
  for(const p of P){if(p.down&&bd&&night&&fwE(p.x,p.y)<1){p.dnT=(p.dnT||0)+dt;if(p.dnT>=16-4*bd.lv){p.down=false;p.hp=2;p.hurt=1.5;p.dnT=0;fxAll({k:'pop',x:p.x,y:p.y-80,s:'🛏️ 쉼터 덕분에 일어났다!'});sfxAll('day')}}else p.dnT=0;
   if(p.up){if(!G.wt[p.up-1]){p.up=0;continue}const q=fwPos(FW_TOWI[p.up-1],1);p.x=q.x;p.y=q.y}}}
+/* 🔧 밤: 4초 동안 안 맞은 울타리·벽은 조금씩 저절로 고쳐져요(부서진 벽은 아침에, 급하면 🔨) */
+const AFIX=4,AFIXT=4;
+function autoFix(dt,night){const r=AFIX*(bLv('book')>=1?2:1)*dt,t=G.clk;
+ for(const f of G.fences){if(f.ph!=null&&f.hp<f.ph)f.ht=t;if(night&&t-(f.ht||0)>AFIXT){const mx=FENCE_HP[f.lv]||40;if(f.hp<mx)f.hp=Math.min(mx,f.hp+r)}f.ph=f.hp}
+ for(const w of G.fw){if(!w.lv)continue;if(w.ph!=null&&w.hp<w.ph)w.ht=t;if(night&&w.hp>0&&t-(w.ht||0)>AFIXT&&w.hp<FWHP[w.lv])w.hp=Math.min(FWHP[w.lv],w.hp+r);w.ph=w.hp}}
 function fwHurt(i,a){if(!G.fw||towAt(G.wt,i))return;const w=G.fw[i];if(!w||!w.lv||w.hp<=0)return;w.hp-=a*(bLv('book')>=3?.75:1);
  if(w.hp<=0){w.hp=0;const q=fwPos(i);fxAll({k:'poof',x:q.x,y:q.y});fxAll({k:'pop',x:Math.round(q.x),y:Math.round(q.y-60),s:'💥 벽이 부서졌어요! 🔨'});sfxAll('hurt')}}
 function fwHurtNear(x,y,r,a){if(!G.fw||Math.abs(fwD(x,y))>r)return;fwHurt(fwIdx(x,y),a)}

@@ -131,7 +131,7 @@ function makeX(t,level){const easy=level==='easy';
 function buildUI(el,cfg,done){const toks=String(cfg.line).split(' ');let i=0,miss=0,tot=0,help=false,fin=false;const chips=shuffle(toks.map((t,k)=>({t,k})));
  const draw=()=>{el.innerHTML=(cfg.lead||'')+(cfg.e?`<div class="qbig sm">${cfg.e}</div>`:'')+(cfg.audio==='none'?'':`<button class="qsay" type="button">${cfg.audio==='hint'?'💡 들어 보기':SPK+' 다시 듣기'}</button>`)+
   `<div class="bline en">${toks.map((t,k)=>`<span class="bw${k<i?' on':''}">${k<i?esc(t):'＿'}</span>`).join(' ')}</div>
-  <div class="qopts bchips">${chips.map((c,j)=>c.k<i?'':`<button type="button" class="qo word en bchip${miss>=2&&toks[c.k]===toks[i]?' hint':''}" data-j="${j}">${esc(c.t)}</button>`).join('')}</div>`+(cfg.tail||'');
+  <div class="qopts bchips">${chips.map((c,j)=>c.k<i?'':`<button type="button" class="qo word en bchip${miss>=2&&toks[c.k]===toks[i]?' bhint':''}" data-j="${j}">${esc(c.t)}</button>`).join('')}</div>`+(cfg.tail||'');
   const sb=el.querySelector('.qsay');if(sb)sb.addEventListener('click',()=>{if(cfg.audio==='hint')help=true;speak(cfg.line)});
   el.querySelectorAll('.bchip').forEach(b=>b.addEventListener('click',()=>{if(fin)return;const c=chips[+b.dataset.j];
    if(toks[c.k]===toks[i]){if(c.k!==i){const o=chips.find(x=>x.k===i);o.k=c.k;c.k=i}i++;miss=0;try{sfxHop()}catch(e){}
