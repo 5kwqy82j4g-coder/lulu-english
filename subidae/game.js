@@ -239,8 +239,8 @@ function drawGate(c,g,t){const x=g.x-g.w/2,y=g.y-g.h/2;
  const col=g.kind==='mul'?['rgba(255,200,60,.55)','#d99a10']:good?['rgba(80,170,255,.5)','#2f78d0']:['rgba(255,110,120,.5)','#d0404c'];
  c.fillStyle=col[0];rr(c,x,y,g.w,g.h,20);c.fill();c.lineWidth=6;c.strokeStyle=col[1];c.stroke();
  c.fillStyle='rgba(255,255,255,.25)';rr(c,x+8,y+6,g.w-16,14,7);c.fill();
- outlined(c,gateLabel(g),g.x,g.y+3,58,'#fff',col[1]);
- const fl=GF[g.id];if(fl&&t-fl<0.3){const a=1-(t-fl)/0.3;c.fillStyle=`rgba(255,255,255,${0.55*a})`;rr(c,x,y,g.w,g.h,20);c.fill();c.lineWidth=10*a+2;c.strokeStyle=`rgba(255,240,150,${a})`;rr(c,x-4,y-4,g.w+8,g.h+8,24);c.stroke()}}
+ const fl=GF[g.id];if(fl&&t-fl<0.3){const a=1-(t-fl)/0.3;c.fillStyle=`rgba(255,255,255,${0.22*a})`;rr(c,x,y,g.w,g.h,20);c.fill();c.lineWidth=4+6*a;c.strokeStyle=`rgba(255,236,120,${0.9*a})`;rr(c,x-5,y-5,g.w+10,g.h+10,25);c.stroke()}
+ outlined(c,gateLabel(g),g.x,g.y+3,58,'#fff',col[1])}
 function drawBox(c,b,t){c.save();c.translate(b.x,b.y+Math.sin(t*3)*4);
  c.fillStyle='rgba(255,220,90,.35)';c.beginPath();c.arc(0,0,62+Math.sin(t*5)*4,0,7);c.fill();
  c.fillStyle='#a8743d';rr(c,-44,-30,88,62,10);c.fill();c.fillStyle='#8a5a2b';rr(c,-48,-38,96,24,10);c.fill();
