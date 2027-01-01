@@ -137,7 +137,7 @@ function pairSync(V,myId,send){const PB=V&&V.x&&V.x.PB,el=$('pbM');
  box.innerHTML=`<h2>🤝 둘이 같이 문장 만들기</h2><div class="qbig sm">${esc(e)}</div><button type="button" class="bksay">🔊 다시 듣기</button>
   <div class="bline en">${toks.map((t,j)=>`<span class="bw${j<i?' on':''}${j<i&&own[j]!==myId?' fr':''}">${j<i?esc(t):'＿'}</span>`).join(' ')}</div>
   <div class="pbturn">${myTurn?'👉 내 차례! 다음 낱말을 골라요':solo?'🐰 루루 차례예요…':'👂 친구 차례예요! 무슨 낱말인지 같이 말해요'}</div>
-  <div class="qopts bchips">${order.map(c=>`<button type="button" class="qo word en bchip${myTurn&&(mis|0)>=2&&c.t===toks[i]?' hint':''}" data-j="${c.j}">${esc(c.t)}</button>`).join('')}</div>${solo?`<div class="qopts luchips">${toks.map((t,j)=>({t,j})).filter(c=>own[c.j]===-1&&c.j>=i).map(c=>`<span class="qo word en luchip">🐰 ${esc(c.t)}</span>`).join('')}</div>`:''}
+  <div class="qopts bchips">${order.map(c=>`<button type="button" class="qo word en bchip${myTurn&&(mis|0)>=2&&c.t===toks[i]?' bhint':''}" data-j="${c.j}">${esc(c.t)}</button>`).join('')}</div>${solo?`<div class="qopts luchips">${toks.map((t,j)=>({t,j})).filter(c=>own[c.j]===-1&&c.j>=i).map(c=>`<span class="qo word en luchip">🐰 ${esc(c.t)}</span>`).join('')}</div>`:''}
   <p class="ph">${solo?'분홍 낱말은 루루가 들고 있어요':'내 낱말만 보여요. 친구 낱말은 친구 화면에!'}</p><button type="button" class="x" id="pbX">닫기</button>`;
  box.querySelector('.bksay').onclick=()=>say(line);$('pbX').onclick=()=>{el.hidden=true};
  box.querySelectorAll('.bchip').forEach(b=>b.onclick=()=>{if(!myTurn){b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),400);return}say(b.textContent.replace(/[.,!?]/g,''));send({t:'pb',j:+b.dataset.j})});
