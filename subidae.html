@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>냥냥 수비대</title>
+<meta name="theme-color" content="#2b3a24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="subidae.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="claude:search" content="그림책풍 고양이 수비 게임 미리보기. 화면 아래 고양이 대장이 좌우로만 움직이고 고양이들이 털뭉치를 저절로 던진다. 위에서 먼지 군단과 숫자 문(+ − ×)이 내려오고, 숫자 문을 지나면 고양이 수가 계산대로 늘거나 준다. 보너스 상자를 맞히면 영어·수학·넌센스·상식 문제를 풀고 불꽃·얼음·번개 고양이를 얻는다. 판마다 파도 3번 뒤 대장 먼지, 5판·10판은 영어 단어 방패를 쓰는 회오리 대장. 별사탕으로 고양이 강화, 태블릿 두 대 협동(방 번호).">
+<script>/* 설치한 Lulu 앱 창 안에서 열렸을 때 시작 화면에서 멈추지 않게: rts.html 과 같은 처리 */
+(function(){var sa=function(){return !!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)};
+var paint=function(){requestAnimationFrame(function(){document.documentElement.style.outline=document.documentElement.style.outline?'':'0 solid transparent'})};
+document.addEventListener('visibilitychange',function(){if(document.hidden){if(sa())setTimeout(function(){if(document.hidden)window.close()},50);return}paint()});
+window.addEventListener('pageshow',paint);window.addEventListener('load',paint)})();
+/* 다른 게임과 방 번호가 섞이지 않게 이 게임만의 중계 주제를 씀 (camp/net.js) */
+var NET_ROOT='lulusubi/v1/';</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--ink:#3b2a1a;--soft:#86704f;--wood:#8a5a2b;--paper:#fbf1dc;--fire:#ff8a2b;--pink:#f07ea3;--blue:#4f8dff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{background:#1f2d1b;color:var(--ink);font:18px/1.5 "Jua","Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+body.playing{overflow:hidden;touch-action:none}
+.en{font-family:"Baloo 2","Jua",sans-serif;font-weight:800}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+.scr{min-height:100%;padding:16px max(3vw,14px) 40px;background:#141d2b url(subidae/art/title.jpg) center/cover no-repeat fixed}
+.paper{max-width:760px;margin:0 auto;background:rgba(251,241,220,.95);border:6px solid var(--wood);border-radius:28px;padding:14px 18px 20px;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+h1{font-size:clamp(40px,8vw,72px);font-weight:400;margin:4vh 0 0;text-align:center;line-height:1.1;color:#fff4d6;text-shadow:0 4px 0 #6b4320,0 0 18px rgba(255,170,60,.8)}
+.tag{text-align:center;color:#fff4d6;font-size:clamp(20px,3.4vw,28px);margin:4px 0 16px;text-shadow:0 2px 0 #6b4320}
+h2{font-size:24px;font-weight:400;margin:6px 0 10px;text-align:center}
+.sub{text-align:center;color:var(--soft);margin:0 0 10px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.col{display:flex;flex-direction:column;gap:12px;align-items:center}
+.btn{border:0;border-radius:20px;background:linear-gradient(#a8743d,#8a5a2b);color:#fff8e8;padding:10px 24px;min-height:62px;font-size:23px;box-shadow:0 5px 0 #5a3a18;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn.fire{background:linear-gradient(#ffa64d,#f0782b);box-shadow:0 5px 0 #b8541a}
+.btn.leaf{background:linear-gradient(#7fb24f,#5c8f36);box-shadow:0 5px 0 #3d6322}
+.btn.night{background:linear-gradient(#6a6fd6,#4b4fb0);box-shadow:0 5px 0 #33368a}
+.btn.alt{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 #d3bd92;text-shadow:none}
+.btn.big{min-width:280px;font-size:27px;min-height:72px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.btn:disabled{opacity:.45}
+.corner{position:fixed;right:12px;top:10px;border:0;background:rgba(251,241,220,.88);border-radius:16px;padding:6px 12px;font-size:16px;color:var(--soft);z-index:5}
+.corner.l{right:auto;left:12px}
+.homebox{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:center}
+.me{display:flex;align-items:center;gap:10px;background:rgba(251,241,220,.92);border-radius:22px;padding:6px 16px 6px 8px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.me img{height:64px}.me b{font-weight:400;font-size:22px}.me small{color:var(--soft)}
+.candy{display:inline-flex;align-items:center;gap:4px}.candy img{height:26px}
+/* 대장 고르기 */
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.wh{background:#fffaf0;border:5px solid transparent;border-radius:24px;padding:8px;box-shadow:0 4px 0 #dcc597;display:flex;flex-direction:column;align-items:center}
+.wh img{height:120px;width:auto;object-fit:contain}.wh b{font-weight:400;font-size:21px}.wh small{color:var(--soft);font-size:14px;text-align:center;line-height:1.3}
+.wh.on{border-color:var(--fire);background:#fff0d8}
+.nm{font:inherit;font-size:24px;text-align:center;border:3px solid #dcc597;border-radius:16px;padding:6px 10px;width:220px;background:#fff}
+/* 지도 */
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:8px 0}
+.st{position:relative;border:0;border-radius:22px;background:#fffaf0;box-shadow:0 5px 0 #dcc597;padding:8px 4px;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.st b{font-weight:400;font-size:30px;line-height:1}.st .s{font-size:18px;letter-spacing:1px;color:#e0a100;min-height:1.2em}.st small{font-size:13px;color:var(--soft)}
+.st.boss{background:#efe7ff;box-shadow:0 5px 0 #c7b8ef}.st.boss small{color:#5b46b0}
+.st:disabled{opacity:.45}
+.st.next{outline:4px solid var(--fire)}
+/* 상점·도감 */
+.ups{display:flex;flex-direction:column;gap:10px}
+.up{display:flex;align-items:center;gap:12px;background:#fffaf0;border-radius:20px;padding:8px 12px;box-shadow:0 4px 0 #dcc597}
+.up .ic{font-size:38px;width:54px;text-align:center}.up .tx{flex:1}.up .tx b{font-weight:400;font-size:21px;display:block}.up .tx small{color:var(--soft);font-size:15px}
+.dots{color:#e0a100;letter-spacing:2px}
+.up .btn{min-height:52px;font-size:19px;padding:6px 14px}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.dx{background:#fffaf0;border-radius:18px;padding:8px;text-align:center;box-shadow:0 4px 0 #dcc597}
+.dx .pic{height:90px;display:flex;align-items:center;justify-content:center;font-size:46px;position:relative}
+.dx .pic img{max-height:86px;max-width:100%}.dx b{font-weight:400;font-size:18px;display:block}.dx small{color:var(--soft);font-size:13px;line-height:1.3;display:block}
+.dx.no .pic{filter:grayscale(1) brightness(.5)}.dx.no b{color:var(--soft)}
+.aura{position:absolute;right:8px;bottom:0;font-size:30px}
+/* 방 */
+.code{font-size:min(20vw,130px);letter-spacing:.12em;text-align:center;line-height:1.1;margin:6px 0;color:var(--fire)}
+.msg{text-align:center;font-size:20px;min-height:2.4em}
+.diag{display:block;margin-top:6px;font-size:12px;opacity:.55}
+.keys{display:grid;grid-template-columns:repeat(3,84px);gap:10px;justify-content:center}
+.keys .btn{min-height:70px;font-size:30px;padding:0}
+.typed{font-size:56px;letter-spacing:.2em;text-align:center;min-height:1.3em;color:var(--fire)}
+/* 부모 */
+.set{display:flex;flex-direction:column;gap:12px}
+.set .line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.chip{border:3px solid #dcc597;background:#fff;border-radius:16px;padding:6px 14px;font-size:19px}
+.chip.on{border-color:var(--fire);background:#fff0d8}
+.rec{background:#fffaf0;border-radius:16px;padding:10px 14px;font-size:17px;line-height:1.6}
+/* 놀이 화면 */
+#play{position:fixed;inset:0;background:#2f4524;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none;gap:8px}
+.hud>*{pointer-events:auto}
+.pill{background:rgba(251,241,220,.93);border-radius:18px;padding:4px 12px;font-size:19px;box-shadow:0 3px 0 rgba(0,0,0,.25);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pill img{height:24px}
+.hl{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.hr{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.hb{border:0;background:rgba(251,241,220,.93);border-radius:16px;width:50px;height:46px;font-size:22px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.hearts img{height:24px}.hearts .off{opacity:.25;filter:grayscale(1)}
+.bossbar{position:absolute;left:50%;transform:translateX(-50%);top:max(62px,calc(env(safe-area-inset-top) + 54px));width:min(60vw,420px);background:rgba(0,0,0,.45);border-radius:14px;padding:4px 8px;color:#fff;text-align:center;font-size:16px;pointer-events:none}
+.bossbar i{display:block;height:12px;border-radius:8px;background:linear-gradient(90deg,#ff7aa8,#ffb24d);margin-top:3px;transition:width .2s}
+.spec{position:absolute;left:10px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:6px;pointer-events:none}
+.spec span{background:rgba(251,241,220,.93);border-radius:14px;padding:2px 8px;font-size:22px}
+.partner{position:absolute;right:10px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.partner .card{background:rgba(251,241,220,.93);border-radius:18px;padding:6px 12px;font-size:17px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.partner .card img{height:42px}
+.partner .btn{min-height:52px;font-size:19px;padding:4px 14px}
+.banner{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:rgba(251,241,220,.96);border:5px solid var(--wood);border-radius:24px;padding:10px 22px;font-size:clamp(22px,4vw,32px);text-align:center;pointer-events:none;box-shadow:0 8px 0 rgba(0,0,0,.25);max-width:92vw;transition:opacity .3s}
+.banner .en{color:#5b46b0;font-size:1.3em}
+.tip{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);color:#fff;font-size:24px;text-shadow:0 2px 4px #000;pointer-events:none;text-align:center;white-space:nowrap}
+/* 모달 */
+.modal{position:fixed;inset:0;background:rgba(20,15,8,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
+.box{background:var(--paper);border:6px solid var(--wood);border-radius:28px;padding:14px 18px 18px;max-width:640px;width:100%;box-shadow:0 10px 0 rgba(0,0,0,.3);max-height:96vh;overflow:auto}
+.qt{font-size:18px;color:var(--soft);text-align:center}
+.qq{font-size:clamp(22px,4.2vw,30px);text-align:center;margin:4px 0;line-height:1.35}
+.qbig{font-size:clamp(46px,9vw,74px);text-align:center;line-height:1.15;word-break:break-all}
+.qshow{font-size:40px;text-align:center;color:#5b46b0}
+.qch{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.qch button{border:4px solid #dcc597;background:#fff;border-radius:22px;min-height:96px;font-size:clamp(22px,4vw,30px);padding:6px;box-shadow:0 4px 0 #dcc597;word-break:break-word}
+.qch button.em{font-size:clamp(46px,9vw,64px)}
+.qch button.ok{border-color:#5c8f36;background:#e3f6d2}.qch button.no{border-color:#e05a5a;background:#ffe1e1}
+.qres{text-align:center;font-size:24px;min-height:1.6em;margin-top:8px}
+.res h2{font-size:34px;margin:0}
+.res .stars{font-size:54px;text-align:center;letter-spacing:6px;color:#e0a100;line-height:1.2}
+.res p{text-align:center;margin:6px 0}
+.toast{position:fixed;left:50%;bottom:12%;transform:translateX(-50%);background:rgba(40,30,20,.88);color:#fff;border-radius:18px;padding:8px 18px;font-size:20px;z-index:30;pointer-events:none;text-align:center;max-width:90vw}
+</style>
+</head>
+<body>
+<button class="corner l" id="fsB" hidden>⛶ 전체 화면</button>
+
+<!-- 첫 화면 -->
+<div class="scr" id="home">
+ <button class="corner" id="parB">부모 메뉴</button>
+ <h1>냥냥 수비대</h1>
+ <div class="tag">먼지 군단을 막아라!</div>
+ <div class="homebox">
+  <div class="me" id="meCard"><img id="meImg" alt=""><div><b id="meName"></b><br><small class="candy"><img src="subidae/art/star.webp" alt="">별사탕 <span id="meCandy">0</span></small></div></div>
+  <button class="btn fire big" id="soloB">혼자 하기</button>
+  <button class="btn night big" id="coopB">둘이 같이 하기</button>
+  <div class="row"><button class="btn leaf" id="shopB">🐾 고양이 강화</button><button class="btn alt" id="dexB">📖 도감</button><button class="btn alt" id="pickB">🐱 대장 바꾸기</button></div>
+ </div>
+</div>
+
+<!-- 대장 고르기 -->
+<div class="scr" id="pick" hidden>
+ <div class="paper">
+  <h2>어떤 고양이가 대장을 할까요?</h2>
+  <div class="who" id="whoList"></div>
+  <p class="sub" style="margin-top:12px">대장 이름을 지어 주세요</p>
+  <div class="row"><input class="nm" id="nmIn" maxlength="6" placeholder="이름"></div>
+  <div class="row" style="margin-top:14px"><button class="btn fire" id="pickOk">좋아요!</button></div>
+ </div>
+</div>
+
+<!-- 지도 -->
+<div class="scr" id="map" hidden>
+ <div class="paper">
+  <h2 id="mapT">어느 판을 지킬까요?</h2>
+  <p class="sub" id="mapS">5판과 10판에는 회오리 대장이 나와요</p>
+  <div class="stages" id="stList"></div>
+  <div class="row"><button class="btn alt" id="mapBack">← 돌아가기</button></div>
+ </div>
+</div>
+
+<!-- 강화 -->
+<div class="scr" id="shop" hidden>
+ <div class="paper">
+  <h2>고양이 강화</h2>
+  <p class="sub candy"><img src="subidae/art/star.webp" alt="">별사탕 <b id="shopCandy">0</b>개</p>
+  <div class="ups" id="upList"></div>
+  <div class="row" style="margin-top:12px"><button class="btn alt" id="shopBack">← 돌아가기</button></div>
+ </div>
+</div>
+
+<!-- 도감 -->
+<div class="scr" id="dex" hidden>
+ <div class="paper">
+  <h2>냥냥 도감</h2>
+  <p class="sub">보너스 상자 문제를 맞히면 특별 친구를 만나요</p>
+  <div class="dex" id="dexList"></div>
+  <div class="row" style="margin-top:12px"><button class="btn alt" id="dexBack">← 돌아가기</button></div>
+ </div>
+</div>
+
+<!-- 둘이 같이 -->
+<div class="scr" id="coop" hidden>
+ <div class="paper">
+  <h2>둘이 같이 하기</h2>
+  <div id="coopPick">
+   <p class="sub">태블릿 두 대가 인터넷에 이어져 있어야 해요. 한 대에서 방을 만들고, 다른 한 대에서 방 번호를 넣어요.</p>
+   <div class="row"><button class="btn fire" id="hostB">방 만들기</button><button class="btn night" id="joinB">방 번호 넣기</button></div>
+  </div>
+  <div id="coopHost" hidden>
+   <p class="sub">다른 태블릿에서 이 번호를 넣어 주세요</p>
+   <div class="code" id="codeV">····</div>
+   <div class="msg" id="hostMsg">방을 만드는 중…</div>
+  </div>
+  <div id="coopJoin" hidden>
+   <div class="typed" id="typed"></div>
+   <div class="keys" id="keys"></div>
+   <div class="msg" id="joinMsg"></div>
+  </div>
+  <div id="coopWait" hidden>
+   <div class="msg" id="waitMsg"></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn alt" id="coopBack">← 돌아가기</button></div>
+ </div>
+</div>
+
+<!-- 부모 메뉴 -->
+<div class="scr" id="parent" hidden>
+ <div class="paper">
+  <h2>부모 메뉴</h2>
+  <div id="lockV">
+   <p class="sub">어른 확인 문제예요</p>
+   <div class="qq" id="lockQ"></div>
+   <div class="row"><input class="nm" id="lockIn" inputmode="numeric" maxlength="4"><button class="btn fire" id="lockOk">확인</button></div>
+   <div class="msg" id="lockMsg"></div>
+  </div>
+  <div id="setV" hidden class="set">
+   <div class="line"><b>문제 학년</b><span id="gradeC"></span></div>
+   <div class="line"><b>문제 종류</b><span id="subjC"></span></div>
+   <div class="line"><b>소리</b><span id="sndC"></span></div>
+   <div class="rec" id="recV"></div>
+   <div class="line"><button class="btn alt" id="resetB">기록 모두 지우기</button></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn alt" id="parBack">← 돌아가기</button></div>
+ </div>
+</div>
+
+<!-- 놀이 -->
+<div id="play" hidden>
+ <canvas id="cv"></canvas>
+ <div class="hud">
+  <div class="hl"><span class="pill" id="hStage">1판</span><span class="pill" id="hWave">파도 1/3</span></div>
+  <div class="hr"><div class="row" style="gap:6px"><span class="pill hearts" id="hHearts"></span><button class="hb" id="pauseB">⏸</button></div><span class="pill candy"><img src="subidae/art/star.webp" alt=""><b id="hCandy">0</b></span></div>
+ </div>
+ <div class="bossbar" id="bossBar" hidden><span id="bossName">대장 먼지</span><i id="bossHp"></i></div>
+ <div class="spec" id="specV"></div>
+ <div class="partner" id="partV" hidden>
+  <div class="card"><img id="partImg" alt=""><div><b id="partName"></b><br><small id="partInfo"></small></div></div>
+  <button class="btn leaf" id="helpB">🐾 응원 보내기</button>
+ </div>
+ <div class="banner" id="banner" hidden></div>
+ <div class="tip" id="tip">손가락을 대고 좌우로 움직여요</div>
+</div>
+
+<!-- 문제 -->
+<div class="modal" id="quizM" hidden><div class="box">
+ <div class="qt" id="qT"></div>
+ <div class="qq" id="qQ"></div>
+ <div class="qbig" id="qBig"></div>
+ <div class="qshow en" id="qShow" hidden></div>
+ <div class="row" id="qSayR"><button class="btn night" id="qSay">🔊 다시 듣기</button></div>
+ <div class="qch" id="qCh"></div>
+ <div class="qres" id="qRes"></div>
+</div></div>
+
+<!-- 멈춤 -->
+<div class="modal" id="pauseM" hidden><div class="box"><h2>잠깐 쉬어요</h2>
+ <div class="col"><button class="btn fire big" id="resumeB">계속하기</button><button class="btn alt" id="quitB">지도로 나가기</button></div></div></div>
+
+<!-- 결과 -->
+<div class="modal" id="resM" hidden><div class="box res">
+ <h2 id="rT"></h2>
+ <div class="stars" id="rStars"></div>
+ <p id="rCandy"></p>
+ <p id="rMsg" class="sub"></p>
+ <div class="row" id="rBtns"></div>
+</div></div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>/* Claude 앱 미리보기 안에서는 기기 음성이 없을 수 있어 Claude 목소리를 씀. GitHub Pages 에서는 claude 가 없어 그냥 넘어감 */
+var T=null;(function(){var tried=0;function hook(){if(T||tried>3)return;try{if(window.claude&&claude.use){tried++;claude.use('tts').then(function(t){if(t)T=t}).catch(function(){})}}catch(e){}}
+hook();window.addEventListener('pointerdown',hook,true)})();</script>
+<script src="camp/net.js?v=20270101-123815"></script>
+<script src="subidae/sim.js?v=20270101-123815"></script>
+<script src="subidae/quiz.js?v=20270101-123815"></script>
+<script src="subidae/game.js?v=20270101-123815"></script>
+</body>
+</html>
