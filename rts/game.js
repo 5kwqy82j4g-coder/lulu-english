@@ -14,7 +14,7 @@ function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}c
  if(!s||s.v!==1)s={v:1};s.set=s.set&&typeof s.set==='object'?s.set:{};
  if(typeof s.set.name!=='string')s.set.name='';s.set.name=String(s.set.name).slice(0,8);
  if(!SUBJ.some(x=>x[0]===s.set.subj))s.set.subj='mix';
- if(s.who!=='dad')s.who='kid';s.stars=s.stars&&typeof s.stars==='object'?s.stars:{};s.map=s.map===2?2:1;return s}
+ if(s.who!=='dad')s.who='kid';s.stars=s.stars&&typeof s.stars==='object'?s.stars:{};s.map=[1,2,3,4].includes(s.map)?s.map:1;s.open=s.open===1?1:0;return s}
 let SAVE=load();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}};
 const kidName=()=>SAVE.set.name||'아이';
@@ -23,21 +23,21 @@ const jo=(t,a,b)=>t+(bat(t)?a:b);
 /* 부를 때 이름: 아빠 / 아이 이름 (받침 있으면 '이'를 붙임) */
 const whoName=w=>w==='dad'?'아빠':kidName()+(bat(kidName())?'이':'');
 const {W,H,UNIT,BLD,MON,MAPS,CFG,other}=RS;
-const mapUnlocked=id=>id===1||(SAVE.stars[id-1]|0)>0;
+const mapUnlocked=id=>id===1||SAVE.open===1||(SAVE.stars[id-1]|0)>0;
 
 /* ---------- 그림 ---------- */
 const ART={};
-['m_rock.webp','m_spit.webp','m_mender.webp','m_mole.webp','b_market.webp','camp_nest.webp','guard.webp','g_cat.webp','world1_0.jpg','world1_1.jpg','world1_2.jpg','world1_3.jpg','world2_0.jpg','world2_1.jpg','world2_2.jpg','world2_3.jpg','mini1.jpg','mini2.jpg','u_bear.webp','u_turtle.webp','u_rabbit.webp','u_fox.webp','b_lab.webp','b_den.webp','b_store.webp','b_farm.webp','m_bat.webp','m_wind.webp','kid_idle.webp','dad_idle.webp','u_dog.webp','u_sq.webp','u_hog.webp','u_owl.webp',
+['u_goat.webp','u_beaver.webp','u_boar.webp','u_bee.webp','u_frog.webp','u_eagle.webp','u_penguin.webp','u_lion.webp','world3_0.jpg','world3_1.jpg','world3_2.jpg','world3_3.jpg','world4_0.jpg','world4_1.jpg','world4_2.jpg','world4_3.jpg','mini3.jpg','mini4.jpg','m_rock.webp','m_spit.webp','m_mender.webp','m_mole.webp','b_market.webp','camp_nest.webp','guard.webp','g_cat.webp','world1_0.jpg','world1_1.jpg','world1_2.jpg','world1_3.jpg','world2_0.jpg','world2_1.jpg','world2_2.jpg','world2_3.jpg','mini1.jpg','mini2.jpg','u_bear.webp','u_turtle.webp','u_rabbit.webp','u_fox.webp','b_lab.webp','b_den.webp','b_store.webp','b_farm.webp','m_bat.webp','m_wind.webp','kid_idle.webp','dad_idle.webp','u_dog.webp','u_sq.webp','u_hog.webp','u_owl.webp',
  'w_none.webp','w_fish.webp','w_wood.webp','w_gem.webp','b_hq_dad.webp','b_hq_kid.webp','b_house.webp','b_nest.webp','acorn.webp',
  'r_fish.webp','r_wood.webp','r_gem.webp','r_gold.webp','i_fish.webp','i_wood.webp','i_gem.webp','i_star.webp','i_heart.webp','i_paw.webp','star.webp',
  'm_soot.webp','m_bunny.webp','m_split.webp','m_shade.webp']
  .forEach(f=>{const im=new Image();im.decoding='async';im.src='rts/art/'+f;ART[f.replace(/\..*$/,'')]=im});
 const ok=im=>im&&im.complete&&im.naturalWidth>0;
-const IMG={rock:'m_rock',spit:'m_spit',mender:'m_mender',mole:'m_mole',hero_dad:'dad_idle',hero_kid:'kid_idle',knight:'g_cat',dog:'u_dog',sq:'u_sq',hog:'u_hog',owl:'u_owl',bear:'u_bear',turtle:'u_turtle',rabbit:'u_rabbit',fox:'u_fox',bat:'m_bat',wind:'m_wind',soot:'m_soot',bunny:'m_bunny',split:'m_split',mini:'m_soot',shade:'m_shade'};
-const HT={rock:84,spit:62,mender:72,mole:72,hero_dad:112,hero_kid:106,knight:94,dog:96,sq:90,hog:76,owl:86,bear:124,turtle:106,rabbit:86,fox:94,bat:70,wind:160,worker:62,soot:70,bunny:64,split:92,mini:44,shade:76};
+const IMG={goat:'u_goat',beaver:'u_beaver',boar:'u_boar',bee:'u_bee',frog:'u_frog',eagle:'u_eagle',penguin:'u_penguin',lion:'u_lion',rock:'m_rock',spit:'m_spit',mender:'m_mender',mole:'m_mole',hero_dad:'dad_idle',hero_kid:'kid_idle',knight:'g_cat',dog:'u_dog',sq:'u_sq',hog:'u_hog',owl:'u_owl',bear:'u_bear',turtle:'u_turtle',rabbit:'u_rabbit',fox:'u_fox',bat:'m_bat',wind:'m_wind',soot:'m_soot',bunny:'m_bunny',split:'m_split',mini:'m_soot',shade:'m_shade'};
+const HT={goat:92,beaver:88,boar:104,bee:70,frog:76,eagle:96,penguin:82,lion:118,rock:84,spit:62,mender:72,mole:72,hero_dad:112,hero_kid:106,knight:94,dog:96,sq:90,hog:76,owl:86,bear:124,turtle:106,rabbit:86,fox:94,bat:70,wind:160,worker:62,soot:70,bunny:64,split:92,mini:44,shade:76};
 const RI={f:'i_fish',w:'i_wood',g:'i_gem'},RN={f:'생선',w:'장작',g:'반짝돌'};
 const NI={fish:'r_fish',wood:'r_wood',gem:'r_gem',gold:'r_gold'},NH={fish:150,wood:120,gem:120,gold:118};
-const EM={knight:'🐱',hero_dad:'😺',hero_kid:'😺',dog:'🐶',sq:'🐿️',hog:'🦔',owl:'🦉',bear:'🐻',turtle:'🐢',rabbit:'🐰',fox:'🦊'};
+const EM={goat:'🐐',beaver:'🦫',boar:'🐗',bee:'🐝',frog:'🐸',eagle:'🦅',penguin:'🐧',lion:'🦁',knight:'🐱',hero_dad:'😺',hero_kid:'😺',dog:'🐶',sq:'🐿️',hog:'🦔',owl:'🦉',bear:'🐻',turtle:'🐢',rabbit:'🐰',fox:'🦊'};
 const BIMG={market:'b_market',house:'b_house',lab:'b_lab',den:'b_den',tower:'acorn',store:'b_store',farm:'b_farm'},BH={market:150,hq:210,house:150,lab:175,den:170,tower:150,store:140,farm:120};
 const icon=(r,h)=>`<img src="rts/art/${RI[r]}.webp" alt="${RN[r]}" style="height:${h||24}px">`;
 const costHTML=(c,res)=>['f','w','g'].filter(k=>c[k]).map(k=>`<span class="cost${res&&res[k]<c[k]?' no':''}">${icon(k)}${c[k]}</span>`).join(' ');
@@ -167,7 +167,7 @@ function storyQ(){const r=V&&V.res?V.res[mySide]:{f:40,w:30,g:10};const t=ri(0,3
  if(t===1){const n=ri(3,9);return{subj:'math',title:'곱셈 이야기',text:`일꾼 고양이가 생선을 5개씩 날라요. ${n}번 나르면 모두 몇 개일까요?`,choices:nums(5*n,[5,-5,1,10]),answer:5*n,explain:`5 × ${n} = ${5*n}`}}
  if(t===2){const n=ri(2,8);return{subj:'math',title:'장작 셈',text:`다람쥐 한 마리에 장작이 10개 들어요. 다람쥐 ${n}마리를 만들려면 장작이 몇 개 필요할까요?`,choices:nums(10*n,[10,-10,1,-1]),answer:10*n,explain:`10 × ${n} = ${10*n}`}}
  const a=ri(12,48),b=ri(11,39);return{subj:'math',title:'반짝돌 셈',text:`아빠 기지에 반짝돌 ${a}개, ${whoName('kid')} 기지에 ${b}개가 있어요. 모두 몇 개일까요?`,choices:nums(a+b,[10,-10,1,-1,2]),answer:a+b,explain:`${a} + ${b} = ${a+b}`}}
-const ANI=[['dog','🐶'],['cat','🐱'],['owl','🦉'],['squirrel','🐿️'],['hedgehog','🦔'],['bear','🐻'],['rabbit','🐰'],['fish','🐟'],['bird','🐦'],['fox','🦊']];
+const ANI=[['goat','🐐'],['frog','🐸'],['bee','🐝'],['eagle','🦅'],['penguin','🐧'],['lion','🦁'],['pig','🐗'],['dog','🐶'],['cat','🐱'],['owl','🦉'],['squirrel','🐿️'],['hedgehog','🦔'],['bear','🐻'],['rabbit','🐰'],['fish','🐟'],['bird','🐦'],['fox','🦊']];
 function animalQ(){const [a,...rest]=shuf(ANI);const ch=shuf([a,...rest.slice(0,2)]);return{subj:'en',title:'동물 영어 듣기',text:'잘 듣고 맞는 동물을 골라요',say:a[0],choices:ch.map(([w,e])=>({v:w,em:e,say:w})),answer:a[0],explain:`${a[1]} ${a[0]}`}}
 function makeQ(){const s=SAVE.set.subj,x=Math.random();
  if((s==='mix'&&x<.22)||(s==='math'&&x<.3))return storyQ();
@@ -223,7 +223,7 @@ function friendPanel(){if(!V)return;const r=myRes();const cnt=V.cnt[mySide];
  const busy=(V.b||[]).filter(b=>b[2]===mySide&&(b[1]==='house'||b[1]==='den')&&b[8]).map(b=>`${EM[b[9]]||''} ${b[10]}%`).join(' · ');
  const hl=V.hqlv?V.hqlv[mySide]:1;
  const cards=myUnits().map(k=>{const U=UNIT[k];const lk=U.from==='hq'?hl<(U.hqlv||1):!mb(U.from).length;
-  return`<button class="pick" data-k="${k}"${lk?' disabled':''}><img src="rts/art/${IMG[k]}.webp" alt=""><b>${esc(U.ko)}</b><small class="en">${U.en}</small><small>${esc(DESC[k])}</small><div>${lk?(U.from==='hq'?'🔒 본부를 2단계로 올리면 만나요':U.from==='den'?'🔒 큰 굴이 있어야 해요':'🔒 친구의 집이 있어야 해요'):costHTML(U.cost,r)}</div></button>`}).join('');
+  return`<button class="pick" data-k="${k}"${lk?' disabled':''}><img src="rts/art/${IMG[k]}.webp" alt=""><b>${esc(U.ko)}</b><small class="en">${U.en}</small><small>${esc(DESC[k])}</small><div>${lk?(U.from==='hq'?`🔒 본부를 ${U.hqlv||2}단계로 올리면 만나요`:U.from==='den'?'🔒 큰 굴이 있어야 해요':'🔒 친구의 집이 있어야 해요'):costHTML(U.cost,r)}</div></button>`}).join('');
  const lab=mb('lab').length;
  $('pop').hidden=false;$('popC').innerHTML=`<button class="x" id="px">✕</button><h3>친구 만들기</h3><div class="qleft">친구 ${cnt.f}/${V.cap[mySide]} · 친구의 집은 6초, 큰 굴은 9초 걸려요. 보너스 문제를 맞히면 바로 완성될 때도 있어요${busy?' · 만드는 중 '+busy:''}</div><div class="picks">${cards}</div>
   <div class="row"><button class="btn alt" id="pw"><img src="rts/art/w_none.webp" alt="" style="height:34px;vertical-align:middle"> 꼬마 일꾼 (${costHTML(UNIT.worker.cost,r)}) ${V.cnt[mySide].w}/${V.capW[mySide]}</button>${lab?'<button class="btn night" id="pl">🔭 연구소</button>':''}<button class="btn night" id="ph">🏰 본부 ${hl}단계${hl<3?' → 올리기':''}</button></div>`;
@@ -256,7 +256,7 @@ function labPanel(){if(!V)return;const r=myRes();const up=V.up[mySide];const lab
  $('px').onclick=()=>$('pop').hidden=true;
  document.querySelectorAll('#popC .pick').forEach(b=>b.onclick=()=>{const k=b.dataset.k,U=RS.UPG[k];if(!RS.canPay(myRes(),U.cost[up[k]])){toast(NO.res);return}
   act({t:'up',k})})}
-const DESC={knight:'방패와 국자로 싸우는 든든한 기사. 본부 2단계부터 아빠도 아이도 만들어요',dog:'튼튼해요. 맨 앞에서 막아요',sq:'멀리서 도토리를 던져요. 박쥐도 맞혀요',hog:'가시로 둘레 먼지를 밀어내요',owl:'날아다니며 그림자 먼지를 찾아요',bear:'아주 세요. 둥지와 웅덩이를 두 배로 쳐요',turtle:'엄청 튼튼해요. 먼지가 거북이를 먼저 노려요',rabbit:'다친 친구를 고쳐 줘요 (아빠 친구도!)',fox:'멀리서 불꽃을 쏘아 여럿을 한꺼번에'};
+const DESC={goat:'재빠르게 달려가서 첫 번째 박치기를 세 배로 세게 해요',beaver:'싸움이 없을 때 다친 건물을 저절로 고쳐요',boar:'쿵쿵 돌진해서 둘레 먼지를 밀어내요. 둥지를 두 배로 쳐요',bee:'아주 빨리 날아다녀요. 박쥐도 잘 잡아요',frog:'멀리서 독침을 쏘아 먼지를 느리게 해요',eagle:'튼튼하게 날아다니는 힘센 친구',penguin:'눈덩이로 여럿을 맞히고 얼려서 느리게 해요',lion:'가장 힘센 용사. 본부 3단계부터 아빠도 아이도 만들어요',knight:'방패와 국자로 싸우는 든든한 기사. 본부 2단계부터 아빠도 아이도 만들어요',dog:'튼튼해요. 맨 앞에서 막아요',sq:'멀리서 도토리를 던져요. 박쥐도 맞혀요',hog:'가시로 둘레 먼지를 밀어내요',owl:'날아다니며 그림자 먼지를 찾아요',bear:'아주 세요. 둥지와 웅덩이를 두 배로 쳐요',turtle:'엄청 튼튼해요. 먼지가 거북이를 먼저 노려요',rabbit:'다친 친구를 고쳐 줘요 (아빠 친구도!)',fox:'멀리서 불꽃을 쏘아 여럿을 한꺼번에'};
 function buildPanel(){const r=myRes();const mine=k=>(V.b||[]).filter(b=>b[2]===mySide&&b[1]===k);
  const card=k=>{const B=BLD[k];const n=mine(k).length;const needs=B.req&&!mine(B.req).some(b=>b[7]>=100);
   return`<button class="pick" data-k="${k}"${n>=B.max||needs?' disabled':''}><img src="rts/art/${BIMG[k]}.webp" alt=""><b>${B.ko}</b><small>${esc(B.d)}</small><div>${needs?'🔒 '+BLD[B.req].ko+'가 먼저 있어야 해요':costHTML(B.cost,r)+` <small>(${n}/${B.max})</small>`}</div></button>`};
@@ -275,7 +275,7 @@ $('resumeB').onclick=()=>{act({t:'pz',on:0});$('pause').hidden=true};
 $('quitB').onclick=leave;
 $('retryB').onclick=()=>{act({t:'retry'});$('lost').hidden=true};
 $('lostHome').onclick=leave;
-function helpUI(){$('helpList').innerHTML=[['u_dog','내 친구를 누르면 골라요. 두 번 누르면 같은 친구가 모두 골라져요'],['i_star','고른 다음 땅을 누르면 가요. 먼지나 둥지를 누르면 싸워요'],['w_fish','일꾼을 고르고 연못·장작·반짝돌을 누르면 그걸 캐요'],['r_gold','금빛 바위를 누르고 문제를 맞히면 자원을 듬뿍 받아요'],['b_nest','방패가 약해지면 아빠와 '+esc(whoName('kid'))+'의 친구가 함께 둥지로 가요'],['b_lab','별빛 연구소를 지으면 큰 굴을 지을 수 있고, 친구를 더 강하게 키워요'],['r_wood','자원 더미는 시간이 지나면 다시 자라요. 먼 곳에는 창고를 지어요'],['dad_idle','왼쪽 위 대장 고양이를 누르면 대장을 골라요. 옆의 기술 단추는 40초마다 쓸 수 있어요'],['guard','거점 깃발 곁에 친구들이 머물면 차지해서 자원이 저절로 들어와요'],['camp_nest','야생 친구 자리에 내 친구가 가까이 가서 누르면 영웅 친구가 돼요(3마리까지). 대장 고양이를 따라다니고 싸울수록 ⭐단계가 올라요'],['i_star','왼쪽에 가끔 나오는 ⭐ 보너스 문제를 맞히면 자원·바로 완성·회복 같은 선물을 받아요'],['b_market','고양이 시장에서 자원을 다른 자원으로 바꿔요'],['g_cat','본부를 올리면 친구를 더 많이 데려오고 고양이 기사를 만나요'],['i_heart','아빠 친구와 '+esc(whoName('kid'))+' 친구가 가까이 있으면 💞 둘 다 세져요'],['w_wood','건물이 다치면 일꾼을 고르고 건물을 누르거나, 건물을 고르고 🔨 고치기를 눌러요 (체력 10마다 장작 1)'],['i_star','친구를 고른 채 왼쪽 아래 부대 단추를 누르면 저장돼요. 다시 누르면 한 번에 골라요. 다른 친구로 바꾸려면 친구를 고른 뒤 단추를 길게 눌러요'],['i_paw','지도를 길게 누르면 상대 화면에 별 표시가 떠요']].map(([i,t])=>`<div><img src="rts/art/${i}.webp" alt="">${t}</div>`).join('')}
+function helpUI(){$('helpList').innerHTML=[['u_lion','친구 만들기에서 새 친구를 만나요: 산양·비버·멧돼지(아빠), 꿀벌·개구리·독수리·펭귄(아이), 사자 용사(본부 3단계)'],['u_dog','내 친구를 누르면 골라요. 두 번 누르면 같은 친구가 모두 골라져요'],['i_star','고른 다음 땅을 누르면 가요. 먼지나 둥지를 누르면 싸워요'],['w_fish','일꾼을 고르고 연못·장작·반짝돌을 누르면 그걸 캐요'],['r_gold','금빛 바위를 누르고 문제를 맞히면 자원을 듬뿍 받아요'],['b_nest','방패가 약해지면 아빠와 '+esc(whoName('kid'))+'의 친구가 함께 둥지로 가요'],['b_lab','별빛 연구소를 지으면 큰 굴을 지을 수 있고, 친구를 더 강하게 키워요'],['r_wood','자원 더미는 시간이 지나면 다시 자라요. 먼 곳에는 창고를 지어요'],['dad_idle','왼쪽 위 대장 고양이를 누르면 대장을 골라요. 옆의 기술 단추는 40초마다 쓸 수 있어요'],['guard','거점 깃발 곁에 친구들이 머물면 차지해서 자원이 저절로 들어와요'],['camp_nest','야생 친구 자리에 내 친구가 가까이 가서 누르면 영웅 친구가 돼요(3마리까지). 대장 고양이를 따라다니고 싸울수록 ⭐단계가 올라요'],['i_star','왼쪽에 가끔 나오는 ⭐ 보너스 문제를 맞히면 자원·바로 완성·회복 같은 선물을 받아요'],['b_market','고양이 시장에서 자원을 다른 자원으로 바꿔요'],['g_cat','본부를 올리면 친구를 더 많이 데려오고 고양이 기사를 만나요'],['i_heart','아빠 친구와 '+esc(whoName('kid'))+' 친구가 가까이 있으면 💞 둘 다 세져요'],['w_wood','건물이 다치면 일꾼을 고르고 건물을 누르거나, 건물을 고르고 🔨 고치기를 눌러요 (체력 10마다 장작 1)'],['i_star','친구를 고른 채 왼쪽 아래 부대 단추를 누르면 저장돼요. 다시 누르면 한 번에 골라요. 다른 친구로 바꾸려면 친구를 고른 뒤 단추를 길게 눌러요'],['i_paw','지도를 길게 누르면 상대 화면에 별 표시가 떠요']].map(([i,t])=>`<div><img src="rts/art/${i}.webp" alt="">${t}</div>`).join('')}
 
 /* 이김·짐 */
 let wonShown=false,lostShown=false;
@@ -297,10 +297,11 @@ $('parentB').onclick=()=>{$('parent').hidden=false;parentUI()};
 function parentUI(){const s=SAVE.set;$('parentC').innerHTML=`<button class="x" id="pcx">✕</button><h3>부모 메뉴</h3><div class="set">
  <label>아이 이름 (8글자까지)</label><input id="pName" maxlength="8" value="${esc(s.name)}" placeholder="아이">
  <label>문제 과목</label><div class="seg" id="pSubj">${SUBJ.map(([k,t])=>`<button data-k="${k}" class="${s.subj===k?'on':''}">${t}</button>`).join('')}</div>
- <label>기록</label><div class="row"><button class="btn alt" id="pReset" style="min-height:48px;font-size:18px">지도 기록 지우기</button></div></div>
+ <label>기록</label><div class="row"><button class="btn alt" id="pOpen" style="min-height:48px;font-size:18px">${SAVE.open?'지도 차례대로 열기':'지도 모두 열기'}</button><button class="btn alt" id="pReset" style="min-height:48px;font-size:18px">지도 기록 지우기</button></div></div>
  <p class="qleft">문제는 초등 3학년 수준이고, 맞힌 문제가 이어지면 조금씩 어려워져요. 동물 이름 영어 듣기와 게임 속 숫자로 내는 셈 문제가 섞여 나와요.</p>`;
  $('pcx').onclick=()=>{s.name=$('pName').value.trim().slice(0,8);save();$('parent').hidden=true;homeUI()};
  document.querySelectorAll('#pSubj button').forEach(b=>b.onclick=()=>{s.subj=b.dataset.k;save();parentUI()});
+ $('pOpen').onclick=()=>{SAVE.open=SAVE.open?0:1;save();toast(SAVE.open?'지도 네 장을 모두 열었어요':'앞 지도를 깨야 다음 지도가 열려요');parentUI()};
  $('pReset').onclick=()=>{SAVE.stars={};SAVE.map=1;save();toast('지도 기록을 지웠어요');parentUI()}}
 
 /* ---------- 그리기 ---------- */
@@ -388,6 +389,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-(fra
    if(s!=='m'){cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(x,y+2,h*.32,h*.12,0,0,6.29);cx.fill();
     cx.strokeStyle=SIDECOL[s];cx.lineWidth=3;cx.beginPath();cx.ellipse(x,y+2,h*.34,h*.13,0,0,6.29);cx.stroke()}
    if(sel.has(id)){cx.strokeStyle='#ffe14a';cx.lineWidth=4;cx.beginPath();cx.ellipse(x,y+2,h*.45,h*.18,0,0,6.29);cx.stroke()}
+   if(bits&4){cx.save();cx.globalAlpha=.4;cx.fillStyle='#9fd8ff';cx.beginPath();cx.ellipse(x,y+2,h*.42,h*.16,0,0,6.29);cx.fill();cx.restore()}
    if(bits&2){cx.save();cx.globalAlpha=.35+.15*Math.sin(T*8);cx.fillStyle='#ffd84a';cx.beginPath();cx.ellipse(x,y+2,h*.5,h*.2,0,0,6.29);cx.fill();cx.restore()}
    const im=k==='worker'?ART[carry?RI[carry].replace('i_','w_'):'w_none']:ART[IMG[k]];
    const fy=UNIT[k]&&UNIT[k].fly?-36+Math.sin(T*4+id)*5:0;
@@ -429,6 +431,8 @@ function addFx(f){if(!f||typeof f!=='object')return;const t=performance.now()/10
  else if(f.k==='flaglost'){if(f.s===mySide)toast('먼지가 거점 깃발을 빼앗았어요! 다시 가서 차지해요')}
  else if(f.k==='hqup'){if(f.s===mySide){banner(`🏰 본부 ${f.lv}단계!`,f.lv===2?'고양이 기사를 만날 수 있고, 친구도 더 많이 데려와요':'친구를 더 많이 데려오고 땅도 더 넓어졌어요',3000);ding(true)}else toast(`${whoName(f.s)}의 본부가 ${f.lv}단계가 됐어요!`)}
  else if(f.k==='trade'){if(f.s===mySide){toast(`🛒 ${jo(RN[f.r],'을','를')} ${f.n}개 받았어요`);ding()}}
+ else if(f.k==='charge')fx.push({k:'txt',x:f.x,y:f.y-40,txt:'💥',t0:t,d:.6});
+ else if(f.k==='raid'){if(f.tgt===mySide)toast('작은 먼지 떼가 우리 기지 쪽으로 와요!')}
  else if(f.k==='fixfx')fx.push({k:'txt',x:f.x+(Math.random()-.5)*60,y:f.y,txt:'🔨',t0:t,d:.7});
  else if(f.k==='fixed'){if(f.s===mySide){toast(`${f.b==='hq'?'본부':BLD[f.b].ko}를 다 고쳤어요! ✨`);ding()}}
  else if(f.k==='fixnow'){if(f.s===mySide)toast('장작이 없어서 고치기를 잠깐 멈췄어요')}
@@ -448,7 +452,7 @@ function addFx(f){if(!f||typeof f!=='object')return;const t=performance.now()/10
  else if(f.k==='shield2'){banner('방패가 깨졌어요! 💥','회오리 대장이 나왔어요! 힘을 모아 둥지를 공격해요',3400);ding(true)}}
 function drawFx(T,dt){fx=fx.filter(f=>T<f.t0+f.d);
  for(const f of fx){const p=(T-f.t0)/f.d;if(p<0)continue;
-  if(f.k==='shot'){const x=f.a[0]+(f.b[0]-f.a[0])*p,y=f.a[1]+(f.b[1]-f.a[1])*p-Math.sin(p*3.14)*30;if(f.s==='feather'){cx.fillStyle='#c9a26a';cx.beginPath();cx.ellipse(x,y,9,4,p*6,0,6.29);cx.fill()}else if(f.s==='goo'){cx.fillStyle='#8fd14a';cx.beginPath();cx.arc(x,y,8,0,6.29);cx.fill();cx.fillStyle='#d8f7a8';cx.beginPath();cx.arc(x-2,y-2,3,0,6.29);cx.fill()}else if(f.s==='spark'){cx.fillStyle='#ffb347';cx.beginPath();cx.arc(x,y,9,0,6.29);cx.fill();cx.fillStyle='#fff3c0';cx.beginPath();cx.arc(x,y,4,0,6.29);cx.fill()}else 
+  if(f.k==='shot'){const x=f.a[0]+(f.b[0]-f.a[0])*p,y=f.a[1]+(f.b[1]-f.a[1])*p-Math.sin(p*3.14)*30;if(f.s==='feather'){cx.fillStyle='#c9a26a';cx.beginPath();cx.ellipse(x,y,9,4,p*6,0,6.29);cx.fill()}else if(f.s==='dart'){cx.strokeStyle='#5aa83a';cx.lineWidth=3;cx.beginPath();cx.moveTo(x-8,y);cx.lineTo(x+8,y);cx.stroke()}else if(f.s==='snow'){cx.fillStyle='#f4fbff';cx.strokeStyle='#9cc8e6';cx.lineWidth=2;cx.beginPath();cx.arc(x,y,10,0,6.29);cx.fill();cx.stroke()}else if(f.s==='goo'){cx.fillStyle='#8fd14a';cx.beginPath();cx.arc(x,y,8,0,6.29);cx.fill();cx.fillStyle='#d8f7a8';cx.beginPath();cx.arc(x-2,y-2,3,0,6.29);cx.fill()}else if(f.s==='spark'){cx.fillStyle='#ffb347';cx.beginPath();cx.arc(x,y,9,0,6.29);cx.fill();cx.fillStyle='#fff3c0';cx.beginPath();cx.arc(x,y,4,0,6.29);cx.fill()}else 
    if(f.s==='acorn'){cx.fillStyle='#8a5a2b';cx.beginPath();cx.ellipse(x,y,8,10,0,0,6.29);cx.fill();cx.fillStyle='#5a3a18';cx.fillRect(x-8,y-12,16,5)}}
   else if(f.k==='poof'){cx.fillStyle=`rgba(80,80,90,${.5*(1-p)})`;for(let i=0;i<6;i++){const a=i*1.05,r=(f.big?60:28)*p;cx.beginPath();cx.arc(f.x+Math.cos(a)*r,f.y-20+Math.sin(a)*r*.6,(f.big?26:14)*(1-p*.5),0,6.29);cx.fill()}}
   else if(f.k==='txt'){cx.globalAlpha=1-p;drawImg(ART[f.ic],f.x-18,f.y-p*50,30);cx.fillStyle='#fff8e8';cx.strokeStyle='#5a3a18';cx.lineWidth=4;cx.font='26px "Baloo 2",Jua';cx.textAlign='left';cx.strokeText(f.txt,f.x,f.y-p*50-8);cx.fillText(f.txt,f.x,f.y-p*50-8);cx.globalAlpha=1}

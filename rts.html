@@ -47,7 +47,7 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
 .wh{background:#fffaf0;border:5px solid transparent;border-radius:24px;padding:8px;box-shadow:0 4px 0 #dcc597;display:flex;flex-direction:column;align-items:center}
 .wh img{height:110px;width:auto}.wh b{font-weight:400;font-size:23px}.wh small{color:var(--soft);font-size:15px;text-align:center;line-height:1.3}
 .wh.on{border-color:var(--fire);background:#fff0d8}
-.maps{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px;margin:0 auto}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;max-width:880px;margin:0 auto}
 .mp{background:#fffaf0;border:5px solid transparent;border-radius:20px;padding:6px;box-shadow:0 4px 0 #dcc597;display:flex;flex-direction:column;align-items:center}
 .mp img{width:100%;border-radius:12px;aspect-ratio:4/3;object-fit:cover}.mp b{font-weight:400;font-size:21px}.mp small{color:#e0a100;font-size:18px;min-height:1.4em}
 .mp.on{border-color:var(--fire);background:#fff0d8}.mp:disabled{opacity:.5}
@@ -218,16 +218,16 @@ h2{font-size:21px;font-weight:400;margin:8px 0 8px;text-align:center}
 <div class="toast" id="toast" hidden></div>
 <div id="banner"></div>
 
-<script src="shared/content.js?v=20270101-130344"></script>
-<script src="shared/voice.js?v=20270101-130344"></script>
+<script src="shared/content.js?v=20270102-222557"></script>
+<script src="shared/voice.js?v=20270102-222557"></script>
 <script>/* Claude 앱 미리보기 안에서는 기기 음성(speechSynthesis)이 없을 수 있어 Claude 목소리를 씀: voice.js 의 T. GitHub Pages 에서는 claude 가 없어 그냥 넘어감 */
 (function(){var tried=0;function hook(){if(typeof T==='undefined'||T||tried>3)return;try{if(window.claude&&claude.use){tried++;claude.use('tts').then(function(t){if(t)T=t}).catch(function(){})}}catch(e){}}
 hook();window.addEventListener('pointerdown',hook,true)})();</script>
-<script src="rts/bgm.js?v=20270101-130344"></script>
-<script src="camp/net.js?v=20270101-130344"></script>
-<script src="rts/quiz.js?v=20270101-130344"></script>
-<script src="rts/maps.js?v=20270101-130344"></script>
-<script src="rts/sim.js?v=20270101-130344"></script>
-<script src="rts/game.js?v=20270101-130344"></script>
+<script src="rts/bgm.js?v=20270102-222557"></script>
+<script src="camp/net.js?v=20270102-222557"></script>
+<script src="rts/quiz.js?v=20270102-222557"></script>
+<script src="rts/maps.js?v=20270102-222557"></script>
+<script src="rts/sim.js?v=20270102-222557"></script>
+<script src="rts/game.js?v=20270102-222557"></script>
 </body>
 </html>
